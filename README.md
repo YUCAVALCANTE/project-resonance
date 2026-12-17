@@ -1,8 +1,10 @@
 # Project Resonance
 
-[Simular uma queda no setor financeiro](https://yucavalcante.com/project-resonance/)
+[Investigar como o Ibovespa e o dólar se moveram em dias de choque nos EUA](https://yucavalcante.com/project-resonance/)
 
-Quanto muda a perda de uma carteira de 12 setores quando o setor financeiro cai? A fase 1 compara quatro cenários sintéticos com os mesmos sorteios. A demonstração não constitui previsão nem recomendação financeira.
+O estudo de eventos compara bolsa e câmbio em 3.837 datas elegíveis de 2003 a 2018. O simulador usa uma carteira fictícia de 12 setores, com 201 variações de −10% a +10% e os mesmos sorteios. A demonstração não constitui previsão nem recomendação financeira.
+
+Para reproduzir o estudo após obter os arquivos locais dos EUA, rode `python -m resonance.events --online --output private/events.json`. O comando baixa os fechamentos da B3 e as cotações do BCB para private/br. Omita --online para usar os arquivos já salvos. Confira os agregados e os hashes antes de atualizar docs/events.json. A consulta de indicadores atuais é automática. O estudo histórico permanece congelado.
 
 ## Reproduzir
 
@@ -54,7 +56,7 @@ O [protocolo](VALIDATION.md) descreve os cortes temporais. Os pesos e as observa
 
 ## Rede neural interativa
 
-[Explore o estudo A](https://yucavalcante.com/project-resonance/#rede). A demonstração usa o modelo da janela de 2018, semente de treino 11, em quatro cenários da carteira sintética de semente 42. Os números são pré-calculados. Não há treinamento no navegador. Para reproduzir após validate, execute `python -m resonance.trace private/research/A-11.npz docs/trace.json` e confira os testes antes de publicar.
+[Explore o estudo A](https://yucavalcante.com/project-resonance/#rede). A demonstração usa o modelo da janela de 2018, semente de treino 11, em 201 cenários da carteira sintética de semente 42. Os números são pré-calculados. Não há treinamento no navegador. Para reproduzir após validate, execute `python -m resonance.trace private/research/A-11.npz docs/trace.json` e confira os testes antes de publicar.
 
 ## Atualizações
 

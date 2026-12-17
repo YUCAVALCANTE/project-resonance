@@ -73,3 +73,13 @@ Amostra de 542 linhas de treino, com alvos até 20/08/2026. As 60 decisões de 2
 A pequena redução no RMSE veio com aumento do MAE. A BR1 não passou no critério conjunto. Dois downloads locais reproduziram o mesmo identificador e as métricas. A recuperação local reproduziu os resultados a partir das amostras preservadas.
 
 A auditoria separada do COTAHIST leu 980 cotações em 245 sessões do arquivo anual de 2018, 76 em 19 sessões de novembro de 2026 e quatro em 16/12/2026. Os testes de eventos usam exemplos fictícios. Nenhuma série de retorno total de ação individual foi liberada.
+
+## EUA e Brasil · Estudo de eventos
+
+Usamos os anos completos de 2003 a 2018. A consulta inicial da B3 para 2002 não retornou uma grade diária, por isso adotamos o intervalo contínuo posterior. O teste reservado não entra na análise. A carteira americana Money é ponderada por valor de mercado. A referência é o conjunto das 3.837 datas elegíveis, incluindo os eventos. Uma variação negativa seleciona retornos iguais ou inferiores ao limiar. Uma positiva seleciona retornos iguais ou superiores. Zero remove o filtro.
+
+Consideramos apenas datas com observação americana, fechamento da B3 e câmbio disponível em todos os pontos necessários. Para o mesmo dia, o denominador é o pregão anterior da B3. Para 1, 5 e 20 pregões, o denominador é o próprio dia do evento. Os retornos são variações percentuais simples. A data de apuração do câmbio não assegura simultaneidade com o fechamento de bolsa.
+
+Em 37 datas de queda de pelo menos 5%, o Ibovespa caiu em 34 no mesmo dia e em 19 no pregão seguinte. O dólar subiu em 27 no mesmo dia. Dezesseis eventos ocorreram em 2008. O filtro de sensibilidade exclui datas iniciais daquele ano. Medianas e quartis descrevem a distribuição empírica. As janelas sobrepostas e a concentração em crises impedem interpretar essas frequências como probabilidades independentes ou efeitos causais. Não há controle por fatores globais ou notícias locais. O limite de dez observações para exibir resultados é uma escolha de apresentação.
+
+Em [events.json](docs/events.json), stats contém pares de linhas do Ibovespa e do dólar na ordem dos horizontes. As colunas são P25, P50, P75 em porcentagem, número de quedas e número de altas. Os hashes identificam as fontes locais. Não há linhas individuais da base americana. Os resultados do simulador e da rede usam dados sintéticos independentes deste estudo.

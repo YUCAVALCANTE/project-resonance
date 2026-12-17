@@ -96,7 +96,7 @@
     b.onclick = () => { stop(); step=i; paint(); };
     $('.steps').append(b);
   }
-  for (const n of [0,-2,-5,-10]) {
+  for (const n of [-10,-5,-2,0,5,10]) {
     const b = document.createElement('button');
     b.dataset.n = n;
     b.textContent = n ? n+'%' : 'Sem choque';
@@ -116,7 +116,7 @@
   };
   document.addEventListener('scenario', e => {state=e.detail; paint();});
   new ResizeObserver(paint).observe(svg);
-  fetch('trace.json').then(r=>r.json()).then(t=>{ trace=t; paint(); })
+  fetch('trace.json?v=8').then(r=>r.json()).then(t=>{ trace=t; paint(); })
     .catch(()=>$('#readout').textContent='Não foi possível carregar a rede.');
 })();
 
@@ -151,6 +151,7 @@
     last=report.checked;
     const when = new Date(last).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
     $('#checked').textContent=(fallback?'Cópia local · ':'')+'Consulta em '+when+' (Brasília) · Kenneth French e BCB/SGS';
+    document.dispatchEvent(new CustomEvent('source-update',{detail:{report,when,fallback}}));
   }
   async function update() {
     try {

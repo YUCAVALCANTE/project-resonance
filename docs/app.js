@@ -85,13 +85,22 @@ $('#expand').onclick = () => {
 };
 
 let url, activeScenario;
+$('#download').onclick = () => {
+  if (!activeScenario) return;
+  const {data,shock}=activeScenario;
+  const manifest = {...data, scenarios:{0:data.scenarios[0],[shock]:data.scenarios[shock]}, shock_pct:shock};
+  document.dispatchEvent(new CustomEvent('export-study',{detail:manifest}));
+  if (url) URL.revokeObjectURL(url);
+  url = URL.createObjectURL(new Blob([JSON.stringify(manifest, null, 2)], {type:'application/json'}));
+  $('#download').href = url;
+};
 function show(data, shock) {
   document.dispatchEvent(new CustomEvent('scenario', {detail:activeScenario={data,shock}}));
   const base = data.scenarios[0], chosen = data.scenarios[shock];
   for (const button of document.querySelectorAll('button[value]')) {
     button.setAttribute('aria-pressed', Number(button.value) === shock);
   }
-  const name = shock ? 'Choque de '+shock+'%' : 'Sem choque';
+  const name = shock ? (shock<0?'Queda de ':'Alta de ')+String(Math.abs(shock)).replace('.',',')+'%' : 'Sem choque';
   $('#active').textContent = name;
   $('#unit').textContent = name + ' · USD';
   $('#var').textContent = fmt(chosen.var95)+'%';
@@ -108,12 +117,10 @@ function show(data, shock) {
     '<td>'+signed(m-ref[i])+'</td></tr>').join('');
   rows();
   draw(base,chosen);
-  if (url) URL.revokeObjectURL(url);
-  url = URL.createObjectURL(new Blob([JSON.stringify({...data, shock_pct:shock}, null, 2)], {type:'application/json'}));
-  $('#download').href = url;
+  $('#download').href = '#';
 }
 
-fetch('demo.json').then(r => r.json()).then(data => {
+fetch('demo.json?v=8').then(r => r.json()).then(data => {
   const names = ['Consumo básico','Bens duráveis','Manufatura','Energia','Química','Equipamentos',
     'Telecomunicações','Serviços públicos','Comércio','Saúde','Financeiro','Outros'];
   $('#sectors').innerHTML = data.sectors.map((id,i) =>
@@ -121,17 +128,17 @@ fetch('demo.json').then(r => r.json()).then(data => {
   let current = -5;
   document.addEventListener('select-shock', e => show(data, current = e.detail));
   const max = Math.max(...Object.values(data.scenarios).map(s => s.var95));
-  for (const n of [0,-2,-5,-10]) {
+  for (const n of [-10,-5,-2,0,2,5,10]) {
     const value = data.scenarios[n].var95;
     for (const target of ['#controls','#choices']) {
       const button = document.createElement('button');
       button.value = n;
       button.innerHTML = target==='#choices'
-        ? icon(n?'down':'flat')+(n?'Queda de '+Math.abs(n)+'%':'Sem choque')
+        ? icon(n?'down':'flat')+(n?(n<0?'Queda de ':'Alta de ')+Math.abs(n)+'%':'Sem choque')
         : `<span>${n?n+'%':'Sem choque'}</span><i style="--size:${100*value/max}%"></i><b>${fmt(value)}%</b>`;
       button.onclick = () => {
         show(data, current = n);
-        if (target==='#choices') location.hash = 'painel';
+        if (target==='#choices' && !['painel','caixa','cenarios','rede'].includes(document.body.dataset.view)) location.hash = 'painel';
       };
       $(target).append(button);
     }
