@@ -15,21 +15,29 @@ def network(history):
     return np.maximum(weights, weights.T)
 
 
-def pulse(weights, shock):
+def pulse(weights, shock, dt=DT, steps=DAYS):
     lap = np.diag(weights.sum(axis=1)) - weights
-    if DT * np.sqrt(KAPPA * np.linalg.eigvalsh(lap).max()) >= 2:
+    if dt <= 0 or dt * np.sqrt(KAPPA * np.linalg.eigvalsh(lap).max()) >= 2:
         raise ValueError("Passo instável")
-    u = np.zeros((DAYS, len(weights)))
+    u = np.zeros((steps, len(weights)))
     u[0, SECTORS.index("Money")] = np.log1p(shock)
-    u[1] = u[0] - 0.5 * DT**2 * KAPPA * lap @ u[0]
-    b = GAMMA * DT / 2
-    for i in range(1, DAYS - 1):
-        u[i+1] = (2*u[i] - (1-b)*u[i-1] - DT**2*KAPPA*lap @ u[i]) / (1+b)
+    u[1] = u[0] - 0.5 * dt**2 * KAPPA * lap @ u[0]
+    b = GAMMA * dt / 2
+    for i in range(1, steps - 1):
+        u[i+1] = (2*u[i] - (1-b)*u[i-1] - dt**2*KAPPA*lap @ u[i]) / (1+b)
     return np.diff(u, axis=0, prepend=np.zeros_like(u[:1]))
 
 
 def portfolio(gross):
     return gross.mean(axis=-1).cumprod(axis=-1)
+
+
+def bootstrap(history, seed, paths=PATHS):
+    """Amostra quatro blocos de cinco sessões do histórico até o corte."""
+    if len(history) < 5 or not np.isfinite(history).all():
+        raise ValueError("Histórico insuficiente ou incompleto")
+    starts = np.random.default_rng(seed).integers(len(history)-4, size=(paths, 4, 1))
+    return history[(starts + np.arange(5)).reshape(paths, DAYS)]
 
 
 def run(seed):

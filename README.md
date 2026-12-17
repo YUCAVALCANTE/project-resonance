@@ -17,6 +17,17 @@ python -m http.server 8000 --directory docs
 
 Abra http://localhost:8000. Para experimentar outras sementes, use outro arquivo de saída. A página publicada e a CI usam 42.
 
+## Pesquisa histórica dos EUA
+
+Confira os [termos e os formatos](DATA_SOURCES.md). A primeira chamada consulta o catálogo oficial e grava os dois arquivos em private/us. A segunda usa as cópias locais. Use --folder para outro diretório privado.
+
+```sh
+python -m resonance refresh --profile research_us --online
+python -m resonance refresh --profile research_us
+```
+
+O estado compara impressões digitais por data. Os eventos são initial (primeira coleta), unchanged (mesmas observações), append (novas datas) e revision (alteração, remoção ou inclusão histórica). Execute uma coleta por vez. O comando não treina modelos nem altera a demonstração.
+
 ## Plano por fases
 
 Estimativa inicial de oito semanas, condicionada à validação de cada entrega.
