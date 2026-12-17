@@ -63,12 +63,12 @@ function draw(base, chosen) {
     svg += `<text x="${x(i)}" y="170" text-anchor="middle">D${i}</text>`;
   }
   $('#plot').innerHTML = `<defs><pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse">
-      <rect width="4" height="4" fill="#ebfafb"/><circle cx="2" cy="2" r=".85" fill="#76ccd6"/></pattern></defs>
+      <rect width="4" height="4" fill="#eef2ff"/><circle cx="2" cy="2" r=".85" fill="#8aa2f6"/></pattern></defs>
     <g font-size="11" font-family="Consolas,monospace" fill="#596a7e">${svg}</g>
-    <polygon points="${points(high).concat(points(low).reverse()).join(' ')}" fill="url(#dots)" stroke="#92d7df"/>
+    <polygon points="${points(high).concat(points(low).reverse()).join(' ')}" fill="url(#dots)" stroke="#84a0ff"/>
     <polyline points="${points(base.bands[1]).join(' ')}" fill="none" stroke="#586b81" stroke-width="1.8" stroke-dasharray="5 4"/>
-    <polyline points="${points(mid).join(' ')}" fill="none" stroke="#008a9e" stroke-width="2.4"/>
-    <circle cx="${x(20)}" cy="${y(mid.at(-1))}" r="4" fill="#009bad" stroke="white"/>`;
+    <polyline points="${points(mid).join(' ')}" fill="none" stroke="#173dce" stroke-width="2.4"/>
+    <circle cx="${x(20)}" cy="${y(mid.at(-1))}" r="4" fill="#113ac9" stroke="white"/>`;
 }
 
 let expanded = false;
