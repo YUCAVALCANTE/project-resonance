@@ -24,7 +24,9 @@
   "end": "2026-11-17",
   "label_end": "2026-12-16",
   "decision": "hold",
-  "version": "e0efa794210c4f7e4394e0dc55ccfeafcf42d2c1cfaa955ced3b902ad0859efb",
+  "previous": "e0efa794210c4f7e4394e0dc55ccfeafcf42d2c1cfaa955ced3b902ad0859efb",
+  "mae_change": 0.0,
+  "version": "54a04f5f53a5298f44f328787e39a2a534f7fb57fc1e91eb02eb355e988fe0eb",
   "seeds": [
     11,
     23,
@@ -33,6 +35,6 @@
     71
   ],
   "numpy": "2.2.0",
-  "run": "50105756054",
-  "code": "a09ee3c4e6a75ac7b72e75ad2ec17493f63b171d"
+  "run": "50106349130",
+  "code": "742536a7a45b7ff664a2a210e7cdc5ad9694a448"
 }
