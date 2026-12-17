@@ -26,10 +26,17 @@ function menu(open) {
   document.body.classList.toggle('collapsed',!compact.matches && !open);
   document.body.classList.toggle('open',compact.matches && open);
   $('#toggle').setAttribute('aria-expanded',open);
+  $('main').inert=compact.matches && open;
+  document.querySelectorAll('header a').forEach(a=>a.inert=compact.matches && open);
 }
 menu(!compact.matches);
 compact.onchange = () => menu(!compact.matches);
-$('#toggle').onclick = () => menu($('#toggle').getAttribute('aria-expanded') !== 'true');
+$('#toggle').onclick = () => {
+  const open=$('#toggle').getAttribute('aria-expanded') !== 'true';
+  menu(open);
+  if(open) $('.tabs [aria-current]').focus();
+};
+$('.skip').onclick=e=>{e.preventDefault();if(compact.matches)menu(false);$('main').focus();};
 document.addEventListener('click', e => {
   if (compact.matches && !e.target.closest('#toggle') &&
       (!e.target.closest('aside') || e.target.closest('a,button'))) menu(false);

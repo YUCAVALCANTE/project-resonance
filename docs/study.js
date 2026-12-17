@@ -1,14 +1,15 @@
 (() => {
   const pages = {
     projeto: [],
+    analise: ['O que analisamos　/　02 de 03', 'Do movimento dos mercados ao risco de uma carteira', 'Seguimos três perguntas. Os exemplos em reais são hipotéticos e servem para mostrar como uma mesma mudança pode ter efeitos diferentes.'],
     gestores: ['Pesquisa · Carteiras públicas','Vale a pena copiar uma carteira?', 'Compare o retorno com o índice e confira o risco assumido. As amostras têm moedas, prazos e métodos próprios. A seleção é retrospectiva e não representa todos os gestores.'],
     carteiras: ['Ações · Estados Unidos','Oito ações, três formas de distribuir US$ 10 mil','Escolhemos dois bancos, duas empresas de tecnologia e duas de consumo. Acrescentamos TKO e ORKA, duas posições divulgadas pelo GURU em 11/12/2026, para incluir entretenimento e biotecnologia. Teste o choque financeiro e explore a rede e o treino 3D logo abaixo.'],
     b3: ['Ações · Brasil','Como oito ações se comportam frente ao Ibovespa?', 'Partimos dos quatro papéis monitorados pelo projeto e acrescentamos as quatro ações locais da Top 5 do Itaú de dezembro. Excluímos o BDR da XP. Os pesos são nossos. Cada carteira começa com R$ 10 mil virtuais.'],
-    metodo: ['Desenho da pesquisa', 'Como testamos as hipóteses', 'Cada etapa responde a uma pergunta diferente. Selecione uma etapa para consultar os dados, os cálculos e o critério de comparação.'],
+    metodo: ['Como analisamos　/　03 de 03', 'Como chegamos ao resultado da abertura?', 'Comparamos os dias de choque com a frequência de quedas em todo o período. Também separamos o que ocorreu na mesma data do que veio depois.'],
     painel: [],
     caixa: ['Mercados · Aplicação', 'O que muda no caixa de uma empresa?', 'Escolha o movimento nos EUA e o prazo. Aplicamos a variação histórica do dólar ou do índice a um valor que você define. Também é possível testar uma hipótese manual.'],
     cenarios: ['Laboratório · Simulação', 'Quanto pode perder uma carteira de US$ 100?', 'Aqui o choque é aplicado exatamente uma vez ao setor financeiro de uma carteira fictícia americana. Compare o limite de perda com e sem o choque.'],
-    rede: ['Laboratório · Estudo A', 'Como a rede calcula o risco?', 'A rede tenta reproduzir o VaR do simulador. Escolha uma variação e acompanhe como os 45 valores de entrada são combinados em uma estimativa.'],
+    rede: ['Laboratório · Estudo A', 'Como a rede calcula o risco?', 'A rede estima a perda que só 5% das simulações ultrapassam, chamada VaR de 95%. Escolha uma variação e acompanhe como a rede combina 45 informações para chegar à estimativa.'],
     treino: ['Laboratório · Estudo A', 'Superfície de perda em 3D', 'Cada época é uma passagem por todos os exemplos de treino. Siga a linha amarela para ver como os ajustes dos pesos mudaram o erro.'],
     modelos: ['Resultados · Estados Unidos', 'Quando vale a pena usar a rede?', 'No estudo A, procuramos reproduzir um cálculo simulado. No estudo B, tentamos antecipar a volatilidade observada. Compare os métodos dentro de cada estudo e veja se a conclusão muda por ano.'],
     brasil: ['Resultados · Brasil', 'Prever o risco do Ibovespa', 'Este teste mensal investiga se dólar, juros e inflação acrescentam informação ao histórico do índice. O modelo tenta prever a intensidade das oscilações, sem indicar uma direção de compra ou venda.'],
@@ -35,10 +36,13 @@
     $('#chapter').hidden=!pages[view].length;
     pages[view].forEach((t,i)=>$('#chapter').children[i].textContent=t);
     $('#download').hidden=!['painel','caixa','cenarios','rede'].includes(view);
-    const next=links[(index+1)%links.length];
-    const prev=links[(index+links.length-1)%links.length];
-    $('#next').innerHTML='<a href="'+prev.hash+'">← '+prev.textContent+'</a><a href="'+next.hash+'">'+next.textContent+' →</a>';
+    const next=links[index+1], prev=links[index-1];
+    $('#next').innerHTML=(prev?'<a href="'+prev.hash+'">← '+prev.textContent+'</a>':'')+
+      (next?'<a href="'+next.hash+'">Continuar para '+next.textContent+' →</a>':'<a href="#projeto">Voltar à apresentação ↑</a>');
     if (compact.matches) menu(false);
+    if(key==='historico') $('.deeper').open=true;
+    const heading=[...document.querySelectorAll('main h1')].find(el=>el.getClientRects().length);
+    if(heading && key){heading.tabIndex=-1;heading.focus({preventScroll:true});}
     window.scrollTo(0,0);
     if (['historico','pregoes','observado'].includes(key)) $('#'+key).scrollIntoView();
     document.dispatchEvent(new CustomEvent('viewchange',{detail:view}));
@@ -79,6 +83,25 @@
   const displayDate = d => d.split('-').reverse().join('/');
   const periods = ['no mesmo dia','no pregão seguinte','nos 5 pregões seguintes','nos 20 pregões seguintes'];
   let study, selected = activeScenario, horizon=0, quote, sample, exposure;
+  function example(i) {
+    const all=study.all[0], filtered=study.all[-5];
+    const n=filtered.n, count=filtered.stats[2*i][3];
+    document.querySelectorAll('[data-when]').forEach(b=>{
+      b.setAttribute('aria-pressed',+b.dataset.when===i);
+      b.onclick=()=>example(+b.dataset.when);
+    });
+    $('#first-total').textContent=count+' de '+n;
+    $('#first-dots').innerHTML=Array.from({length:n},(_,j)=>j<count?'<b></b>':'<i></i>').join('');
+    $('#first-text').textContent=(i?'No pregão seguinte, ':'No mesmo dia, ')+
+      'o Ibovespa caiu em '+count+' casos. Cada marca preenchida representa uma queda.';
+    $('#frequencies').innerHTML=[
+      ['Todas as datas · mesmo dia',all.stats[0][3],all.n],
+      ['Quedas fortes nos EUA · mesmo dia',filtered.stats[0][3],n],
+      ['Quedas fortes nos EUA · pregão seguinte',filtered.stats[2][3],n]
+    ].map(([label,x,total])=>'<div><span>'+label+'</span><b>'+x.toLocaleString('pt-BR')+' de '+total.toLocaleString('pt-BR')+
+      ' · '+(100*x/total).toFixed(1).replace('.',',')+'%</b><progress max="'+total+'" value="'+x+'" aria-label="'+label+'"></progress></div>').join('');
+  }
+  $('#repeat').onclick=()=>{horizon=0;$('#exclude').checked=false;select(-5);};
   document.addEventListener('export-study', e=>{
     e.detail.history={period:'2003–2018', exclude_event_year_2008:$('#exclude').checked,
       horizon_sessions:study?.horizons[horizon], threshold_pct:selected.shock,
@@ -93,7 +116,14 @@
     document.dispatchEvent(new CustomEvent('select-shock',{detail:n}));
   }
   $('#slide').oninput = e => select(Number(e.target.value)/10);
-  $('#shock').onchange = e => select(e.target.valueAsNumber || 0);
+  $('#shock').onchange = e => {
+    if(!e.target.validity.valid) {
+      e.target.value=selected?.shock ?? -5;
+      $('#shock-help').textContent='Use −10 a 10, com uma casa decimal. Mantivemos o valor anterior.';
+      return;
+    }
+    select(e.target.valueAsNumber);
+  };
   $('#shock').onkeydown = e => {if(e.key==='Enter') e.target.blur();};
   $('#reset').onclick = () => select(0);
   $('#exclude').onchange = render;
@@ -157,6 +187,7 @@
     if(!selected) return;
     const {data,shock:n}=selected;
     const current=data.scenarios[n];
+    $('#shock-help').textContent='';
     $('#shock').value=n;
     $('#slide').value=n*10;
     $('#slide').setAttribute('aria-valuetext',pct(n));
@@ -217,7 +248,10 @@
     cash();
   }
   document.addEventListener('scenario',e=>{selected=e.detail;render();});
-  fetch('events.json').then(r=>r.json()).then(d=>{study=d;render();})
-    .catch(()=>$('#outcome').textContent='Estudo indisponível. Tente recarregar a página.');
+  fetch('events.json').then(r=>r.json()).then(d=>{study=d;example(0);render();})
+    .catch(()=>{
+      for(const id of ['#outcome','#first-text','#frequencies']) $(id).textContent='Estudo indisponível. Tente recarregar a página.';
+      $('.switch-time').hidden=true;
+    });
   render();
 })();

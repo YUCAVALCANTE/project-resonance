@@ -1,7 +1,7 @@
 (() => {
   const pct = n => signed(n*100)+'%';
   const day = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split('-').reverse().join('/') : '—';
-  const colors = ['#00827e','#4264c5','#b05026','#738395','#8653a5','#946509'];
+  const colors = ['#00827e','#4264c5','#b05026','#536679','#8653a5','#946509'];
   const labels = ['Menor risco','Equilibrada','Maior risco'];
   const names = {
     us:['JPMorgan Chase','Bank of America','Microsoft','NVIDIA','Walmart','Coca-Cola','TKO Group','Oruka Therapeutics'],
@@ -22,8 +22,9 @@
   function graph(rows,series,titles) {
     const all=series.flat(), lo=Math.min(...all,1)-.003, hi=Math.max(...all,1)+.003;
     const y=v=>16+184*(hi-v)/(hi-lo);
-    const paths=series.map((a,i)=>'<polyline fill="none" stroke="'+colors[i]+'" stroke-width="2.7" points="'+a.map((v,j)=>(65+720*j/(a.length-1))+','+y(v)).join(' ')+'"/>').join('');
-    return '<div class="lines">'+titles.map((v,i)=>'<b style="color:'+colors[i]+'">'+v+' '+pct(series[i].at(-1)-1)+'</b>').join('')+'</div>'+
+    const dashes=['none','12 5','3 4','12 4 3 4','5 3','16 4 3 4 3 4'];
+    const paths=series.map((a,i)=>'<polyline fill="none" stroke-dasharray="'+dashes[i]+'" stroke="'+colors[i]+'" stroke-width="2.7" points="'+a.map((v,j)=>(65+720*j/(a.length-1))+','+y(v)).join(' ')+'"/>').join('');
+    return '<div class="lines">'+titles.map((v,i)=>'<b style="color:'+colors[i]+'"><svg aria-hidden="true" viewBox="0 0 38 8"><path d="M0 4H38" stroke="currentColor" stroke-width="3" stroke-dasharray="'+dashes[i]+'"/></svg>'+v+' '+pct(series[i].at(-1)-1)+'</b>').join('')+'</div>'+
       '<svg viewBox="0 0 800 230" role="img" aria-label="Retorno acumulado desde o início do período">'+
       [hi,1,lo].map(v=>'<path d="M62 '+y(v)+'H790" stroke="#ccd7e1" stroke-dasharray="4 4"/><text x="0" y="'+(y(v)+4)+'">'+pct(v-1)+'</text>').join('')+
       paths+'<text x="65" y="223">'+day(rows[0][0])+'</text><text x="785" text-anchor="end" y="223">'+day(rows.at(-1)[0])+'</text></svg>';

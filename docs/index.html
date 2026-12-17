@@ -6,9 +6,9 @@
 <meta name="description" content="Investigue o que aconteceu com o Ibovespa e o dólar em dias de choque no setor financeiro americano. Compare cenários e calcule o impacto no caixa.">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="network.css">
-<script src="app.js?v=9" defer></script>
-<script src="study.js?v=10" defer></script>
-<script src="portfolios.js" defer></script>
+<script src="app.js?v=11" defer></script>
+<script src="study.js?v=11" defer></script>
+<script src="portfolios.js?v=11" defer></script>
 <link rel="stylesheet" href="portfolios.css">
 <script src="network.js?v=9" defer></script>
 <script src="brasil.js?v=9" defer></script>
@@ -17,25 +17,28 @@
 
 <link rel="stylesheet" href="research.css">
 <script src="landscape.js" defer></script>
+<link rel="stylesheet" href="guide.css">
 <body>
-<aside aria-label="Navegação do projeto">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<aside id="sidebar" aria-label="Navegação do projeto">
   <a href="#projeto" class="brand" data-icon="wave">Resonance</a>
   <nav aria-label="Seções" class="tabs">
     <h2>Comece aqui</h2>
     <a href="#projeto" data-icon="home">O projeto</a>
-    <a href="#metodo" data-icon="book">Metodologia</a>
-    <h2>Mercados</h2>
+    <a href="#analise" data-icon="grid">O que analisamos</a>
+    <a href="#metodo" data-icon="book">Como analisamos</a>
+    <h2>01 · Mercados</h2>
     <a href="#painel" data-icon="grid">EUA e Brasil</a>
     <a href="#caixa" data-icon="wallet">Impacto no caixa</a>
-    <h2>Carteiras em estudo</h2>
-    <a href="#gestores" data-icon="book">Quem superou o índice?</a>
+    <h2>02 · Carteiras</h2>
+    <a href="#gestores" data-icon="book">Carteiras públicas</a>
     <a href="#carteiras" data-icon="layers">Carteiras EUA</a>
-    <a href="#b3" data-icon="wallet">Carteira B3</a>
-    <h2>Laboratório</h2>
+    <a href="#b3" data-icon="wallet">Carteiras da B3</a>
+    <h2>03 · Laboratório</h2>
     <a href="#cenarios" data-icon="layers">Simular uma carteira</a>
     <a href="#rede" data-icon="net">Rede neural</a>
     <a href="#treino" data-icon="wave">Treinamento 3D</a>
-    <h2>Resultados</h2>
+    <h2>04 · Resultados</h2>
     <a href="#modelos" data-icon="table">Validação nos EUA</a>
     <a href="#brasil" data-icon="table">Modelo brasileiro</a>
     <a href="#dados" data-icon="db">Dados e horários</a>
@@ -45,20 +48,130 @@
 </aside>
 <div class="workspace">
 <header>
-  <button id="toggle" aria-label="Alternar menu lateral" aria-expanded="true" data-icon="panel"></button>
+  <button id="toggle" aria-controls="sidebar" aria-label="Alternar menu lateral" aria-expanded="true" data-icon="panel"></button>
   <div class="crumb"><span>Project Resonance　/　</span><b id="pageTitle">O projeto</b></div>
   <a href="#dados" class="live"><i></i><span>Atualização automática</span><span class="short">Horários</span></a>
   <a id="download" download="resonance-demo.json" data-icon="download">Exportar cenário</a>
 </header>
-<main>
+<main id="conteudo" tabindex="-1">
   <section class="opening" data-page="projeto">
-    <div class="kicker">Project Resonance　/　Pesquisa em finanças computacionais</div>
-    <h1>Como um choque financeiro se espalha?</h1>
-    <p>Quando o setor financeiro dos EUA cai, o que acontece com a bolsa e o dólar no Brasil? O Resonance investiga essa relação e testa se simular choques ajuda a prever risco. Você pode refazer as comparações e acompanhar o aprendizado de uma rede neural.</p>
-    <div class="actions"><a href="#painel">Explorar o estudo EUA e Brasil →</a><a href="#metodo">Ler a metodologia</a></div>
+    <div class="welcome">
+      <div class="kicker">Project Resonance　/　01 de 03</div>
+      <h1>Quando o setor financeiro dos EUA cai, o que muda no Brasil?</h1>
+      <p>Imagine que uma empresa brasileira precise pagar uma compra em dólares. Se o dólar subir, ela vai precisar de mais reais para pagar a mesma conta. E se, nesse dia, os bancos dos Estados Unidos também perderem valor na bolsa?</p>
+      <p>O Resonance investiga quando esses movimentos coincidem, quanto podem pesar no bolso de empresas e investidores e até onde conseguimos antecipar o risco.</p>
+      <div class="actions"><a href="#analise">Entender o que analisamos →</a></div>
+    </div>
+    <div class="first-example">
+      <small>Um exemplo real　/　2003–2018</small>
+      <h3>Nos EUA, o setor financeiro caiu pelo menos 5% em 37 datas da amostra.</h3>
+      <p>Em quantas delas a bolsa brasileira caiu?</p>
+      <div class="switch-time" role="group" aria-label="Quando observar a bolsa brasileira">
+        <button aria-pressed="true" data-when="0">No mesmo dia</button><button aria-pressed="false" data-when="1">No pregão seguinte</button>
+      </div>
+      <div aria-live="polite"><strong id="first-total"></strong><div aria-hidden="true" id="first-dots"></div><p id="first-text">Carregando a comparação…</p></div>
+    </div>
+  </section>
+  <section class="guide start-note" data-page="projeto">
+    <h2>O que esse exemplo ensina?</h2>
+    <p>O prazo muda a resposta. Uma queda frequente no mesmo dia pode dizer pouco sobre o dia seguinte. Os dois mercados também podem reagir à mesma notícia. Por isso, separamos o que aconteceu, o que poderia acontecer e o que conseguimos prever.</p>
   </section>
   <section id="chapter" hidden><small></small><h1></h1><p></p></section>
-  <section data-page="projeto treino carteiras" id="terrain">
+  <section class="story" data-page="analise">
+    <article><small>01　/　Mercados</small><h3>O que aconteceu com a bolsa e o dólar?</h3>
+      <p>Olhamos o setor financeiro dos Estados Unidos, que inclui bancos e outras empresas financeiras. Chamamos uma alta ou queda brusca de <b>choque</b>. No Brasil, acompanhamos o <b>Ibovespa</b>, índice que resume o desempenho de uma carteira de ações da B3, a bolsa brasileira. Também medimos quanto custa um dólar em reais.</p>
+      <p class="case">Se o dólar passa de R$ 5,00 para R$ 5,10, uma conta de US$ 10 mil passa de R$ 50 mil para R$ 51 mil. São R$ 1.000 a mais para quem paga e R$ 1.000 a mais para quem recebe, antes de custos.</p>
+    </article>
+    <article><small>02　/　Carteiras</small><h3>Quem fica mais exposto à mudança?</h3>
+      <p>Uma carteira é um conjunto de investimentos. O <b>peso</b> é a parcela do dinheiro em cada ação. Acompanhamos as mesmas oito ações em cada país com três distribuições diferentes. Comparamos a variação do saldo, as oscilações diárias e a maior queda desde um pico.</p>
+      <p class="case">Se uma ação cai 10% e todo o resto fica igual, uma carteira de R$ 10 mil perde R$ 50 com peso de 5% ou R$ 200 com peso de 20%.</p>
+    </article>
+    <article><small>03　/　Laboratório e resultados</small><h3>É possível estimar o risco antes da perda?</h3>
+      <p>No laboratório, criamos milhares de caminhos possíveis para uma carteira fictícia. Uma <b>rede neural</b> é um modelo que aprende com exemplos. Testamos se ela consegue repetir o cálculo das perdas e, em outra análise, se ajuda a prever a <b>volatilidade</b>, a intensidade das oscilações do mercado.</p>
+      <p class="case">Um modelo pode acertar que os preços vão oscilar muito e ainda assim errar a direção da próxima mudança. Avaliamos cada tarefa separadamente.</p>
+    </article>
+  </section>
+  <section class="story" data-page="metodo">
+    <article><small>Primeiro passo　/　Escolher os dias</small><h3>De 3.837 datas a 37 quedas fortes</h3><p>Reunimos os dias com dados suficientes dos dois países entre 2003 e 2018. Um pregão é um dia de negociação na bolsa. Para reproduzir o exemplo inicial, separamos os 37 dias em que o setor financeiro americano caiu 5% ou mais.</p></article>
+    <article><small>Segundo passo　/　Comparar</small><h3>Com que frequência o Ibovespa caiu?</h3>
+      <div id="frequencies"></div>
+      <p>A primeira linha inclui todas as datas, inclusive as 37 selecionadas. A diferença entre as duas últimas linhas mostra por que precisamos dizer <b>quando</b> medimos a reação. Em 16 dos 37 casos, o ano era 2008. Uma única crise pesa bastante nessa amostra.</p>
+    </article>
+    <article><small>Terceiro passo　/　Interpretar</small><h3>O que podemos concluir?</h3>
+      <p>Nos dias selecionados, a bolsa brasileira caiu com mais frequência que no conjunto das datas. No pregão seguinte, a proporção ficou próxima da metade. Esses números descrevem o passado. Eles não demonstram que a queda americana causou a brasileira.</p>
+      <p class="case">No próximo painel, comece com −5% e alterne entre o mesmo dia e o pregão seguinte. Depois, exclua 2008 e observe quantos casos restam. A mediana que aparece ali é o valor do meio quando ordenamos as variações.</p>
+      <div class="actions"><a href="#painel" id="repeat">Reproduzir o exemplo →</a></div>
+    </article>
+  </section>
+  <details data-page="metodo" class="study-info deeper"><summary>Metodologia detalhada de cada estudo</summary>
+    <p>Escolha um tema para consultar as fontes, os cálculos e as limitações.</p>
+  <section class="protocol">
+    <div class="protocol-nav" role="group" aria-label="Etapa da pesquisa">
+      <button data-part="0">Mercados</button><button data-part="1">Carteiras</button>
+      <button data-part="2">Simulação</button>
+      <button data-part="3">Rede neural</button><button data-part="4">Validação</button>
+    </div>
+    <article>
+      <h3>Em quais dias comparamos os dois países?</h3>
+      <p><b>Hipótese.</b> Nos dias de fortes quedas do setor financeiro americano, a bolsa brasileira cai com maior frequência e o dólar se valoriza em reais.</p>
+      <p><b>Amostra.</b> Cruzamos o setor financeiro americano (Money), o fechamento do Ibovespa e a cotação de venda do dólar. Restaram 3.837 datas de 2003 a 2018 com os quatro horizontes completos. Usamos o intervalo contínuo posterior a 2002, ano em que a consulta da B3 não devolveu a série diária completa.</p>
+      <p><b>Filtro e medida.</b> −5% seleciona todas as quedas de pelo menos 5%. +5% seleciona altas de pelo menos 5%. Zero inclui todas as datas. O retorno percentual é 100 × (valor final / valor inicial − 1). No mesmo dia, partimos do pregão anterior. Em 1, 5 e 20 pregões, partimos da data selecionada.</p>
+      <p><b>Comparação.</b> Mostramos medianas, percentis 25 e 75 e contagens de altas e quedas. Para testar a influência de uma crise, retire as datas iniciais de 2008. Com menos de dez casos, ocultamos a estimativa. Datas próximas compartilham pregões e não são observações independentes.</p>
+      <a href="#painel">Repetir a comparação →</a>
+    </article>
+    <article hidden>
+      <h3>Como acompanhamos as carteiras?</h3>
+      <p>Primeiro consultamos resultados públicos de carteiras brasileiras e de fundos americanos. Esse histórico dá contexto para o estudo. As ações e os pesos do nosso teste foram escolhidos separadamente.</p>
+      <p>Em cada país, ordenamos oito ações pela volatilidade dos 20 pregões até 16/12/2026. Na carteira de menor risco, cada uma das quatro menos voláteis recebe 20% do capital e cada uma das demais recebe 5%. Na equilibrada, cada papel recebe 12,5%. A de maior risco inverte a primeira distribuição. O risco futuro pode mudar.</p>
+      <p>Aplicamos 10 mil unidades virtuais da moeda local, sem custos nem mudanças de posição, de 18/12/2026 a 18/06/2027. O histórico usado para escolher os pesos fica fora da avaliação. A contribuição de uma ação é seu peso inicial vezes seu retorno.</p>
+      <p>Comparamos as carteiras dos EUA com o SPY, fundo que acompanha o S&amp;P 500. Na B3, os preços das ações não têm ajuste para dividendos e outros eventos, enquanto o Ibovespa inclui proventos. Essa diferença limita a comparação.</p>
+      <a href="#carteiras">Carteiras dos EUA →</a> <a href="#b3">Carteiras da B3 →</a>
+    </article>
+    <article hidden>
+      <h3>Quanto uma carteira pode perder em 20 pregões?</h3>
+      <p><b>Carteira.</b> Dividimos US$ 100 igualmente entre 12 setores. Os pesos voltam a 1/12 a cada pregão, sem custos. O histórico é sintético, com 800 pregões. Usamos os 126 finais para estimar a covariância e as relações entre setores.</p>
+      <p><b>Propagação.</b> Cada setor seleciona até três correlações positivas mais fortes. As ligações são simétricas. Aplicamos o choque uma vez ao setor financeiro e propagamos a perturbação com uma equação de onda amortecida. A correlação define as ligações, sem demonstrar contágio causal.</p>
+      <p><b>Simulação.</b> O movimento browniano geométrico gera 4.096 trajetórias correlacionadas com taxa de crescimento anual hipotética de 5%. Repetimos os sorteios em 201 cenários para isolar o efeito do choque. O VaR é o percentil 95 da perda final e o ES é a média da cauda a partir desse limite.</p>
+      <a href="#cenarios">Testar uma carteira →</a>
+    </article>
+    <article hidden>
+      <h3>Uma rede consegue reproduzir o simulador?</h3>
+      <p><b>Estudo A.</b> A rede recebe 28 medidas do histórico, 12 impulsos setoriais, três parâmetros e dois resumos da onda. As duas camadas ocultas têm 32 e 16 neurônios. A saída estima o VaR, em 20 pregões, de um cenário específico.</p>
+      <p><b>Treino.</b> A cada época, a rede percorre os exemplos em lotes de até 64. Comparamos a saída ao VaR calculado por Monte Carlo e ajustamos os pesos com Adam para reduzir a média dos erros ao quadrado. A padronização usa apenas a amostra de treino.</p>
+      <p><b>Teste da hipótese.</b> Treinamos em quedas de 2% e 10%. Na validação, aplicamos quedas de 5% em datas posteriores e comparamos o erro absoluto com regressão linear e Monte Carlo de 256 trajetórias. As altas do painel ficam fora da faixa de treino.</p>
+      <a href="#treino">Percorrer as 100 épocas →</a>
+    </article>
+    <article hidden>
+      <h3>A simulação melhora a previsão de volatilidade?</h3>
+      <p><b>Estudo B.</b> A resposta é o desvio padrão dos retornos dos 20 pregões seguintes, anualizado por √252. Comparamos uma janela móvel e uma média exponencial com quatro redes que usam histórico, simulações ou ambos.</p>
+      <p><b>Corte temporal.</b> 1998 e 1999 preparam as janelas. O treino inicial usa 2000–2006. Para cada ano de 2007 a 2018, só entram no treino alvos já concluídos. Retiramos ainda as 20 últimas decisões anteriores ao ano avaliado. Os anos de 2019 a 2025 permanecem reservados.</p>
+      <p><b>Erro e incerteza.</b> Calculamos o erro absoluto médio em pontos percentuais nas mesmas datas, com cinco sementes. Reamostramos blocos de 20 e 60 pregões mil vezes. A rede completa errou 0,17 p.p. a mais que a rede só com histórico. O intervalo de 95% com blocos de 20 foi de −0,064 a +0,431 p.p. O ganho não foi consistente.</p>
+      <p><b>Brasil.</b> A comparação brasileira é separada. Avalia o Ibovespa nas últimas 60 decisões com resposta conhecida, com e sem dólar, Selic e IPCA. A inflação só entra depois da divulgação. Os indicadores vêm de séries revisadas.</p>
+      <a href="#modelos">Abrir resultados →</a>
+    </article>
+  </section>
+  <section class="explain">
+    <div class="bar"><h2>Fontes e limites</h2></div>
+    <p>Cruzamos a carteira Money da <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">biblioteca de Kenneth French</a>, os fechamentos do <a href="https://sistemaswebb3-listados.b3.com.br/indexStatisticsPage/daily-evolution/IBOVESPA?language=pt-br">Ibovespa na B3</a> e o <a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/3?formato=json">dólar de venda do BCB</a>. <a href="events.json" download>Baixar estatísticas ↓</a></p>
+    <p><b>Até onde vai a leitura econômica?</b> O dólar pode alterar preços de insumos e o custo de uma dívida em moeda estrangeira. A capacidade de repassar custos, a proteção cambial e o prazo dos contratos afetam o resultado. Uma variação na bolsa não mede diretamente a produção ou o emprego. O estudo não estima o efeito sobre o PIB, a inflação ou a Selic. <a href="https://www.bcb.gov.br/controleinflacao/transmissaopoliticamonetaria">Canais de transmissão segundo o Banco Central ↗</a></p>
+    <p><a href="#painel">Voltar ao estudo →</a></p>
+  </section>
+  <div class="grid notes">
+    <section id="termos">
+      <div class="bar"><h2>Como interpretar</h2></div>
+      <p>O <b>VaR 95%</b> é o limite de perda que 5% das trajetórias ultrapassam. O <b>ES 95%</b> é a perda média nesse grupo. A diferença entre os valores de VaR é calculada antes do arredondamento.</p>
+      <p>A faixa entre os percentis 5 e 95 contém os 90% centrais dos valores de cada pregão. P50 é a mediana. A diferença na tabela é a mediana do cenário menos a mediana sem choque, em dólares.</p>
+      <p>A variação inicial atinge o setor financeiro (Money). As relações entre setores vêm dos últimos 126 dos 800 pregões fictícios. Os 201 cenários usam os mesmos sorteios, sem custos de negociação. O experimento não prevê o mercado.</p>
+    </section>
+    <section id="historico">
+      <div class="bar"><h2>Pesquisa · EUA</h2><small>Séries revisadas</small></div>
+      <p><b>7.043 pregões · 1998 a 2025</b></p>
+      <p>Os 12 setores e os fatores de mercado coincidiram de 02/01/1998 a 31/12/2025, sem preenchimento. A conferência usa a <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">biblioteca de Kenneth French</a>. A simulação da carteira usa apenas dados sintéticos.</p>
+      <p><a href="https://github.com/YUCAVALCANTE/project-resonance/blob/main/VALIDATION.md">Consultar validação ↗</a></p>
+    </section>
+  </div>
+  </details>
+  <section data-page="treino carteiras" id="terrain">
     <div class="terrain-head">
       <div><h2>Experimento A · Treino da rede</h2><h3>Como a rede aprende a estimar perdas</h3></div>
       <a id="full" href="#treino">Ampliar gráfico ↗</a>
@@ -94,14 +207,6 @@
       <p>Este é um treino fixo da rede A, com semente 11 e dados até dezembro de 2017. Mudar o choque no simulador não refaz o treino. <a href="landscape.json" download>Baixar a malha e as métricas ↓</a></p>
     </details>
   </section>
-  <section class="guide" data-page="projeto">
-    <h2>O que aprendemos</h2>
-    <div class="findings">
-      <a href="#painel"><small>01　/　Mercados</small><b>34 de 37 dias</b><p>Quando o setor financeiro americano caiu 5% ou mais, o Ibovespa caiu em 34 dessas datas. No pregão seguinte, foram 19. O horizonte muda a interpretação.</p><strong>Examinar os eventos →</strong></a>
-      <a href="#cenarios"><small>02　/　Cenário fictício</small><b>De 4,40% a 4,79%</b><p>Com uma queda de 5% no setor financeiro, o limite de perda excedido por 5% das trajetórias aumentou em uma carteira simulada de 12 setores.</p><strong>Alterar o choque →</strong></a>
-      <a href="#modelos"><small>03　/　Previsão</small><b>A referência venceu</b><p>De 2007 a 2018, a média móvel exponencial errou menos ao prever a volatilidade americana que as redes testadas. Aprender o simulador não garante prever o mercado.</p><strong>Conferir a validação →</strong></a>
-    </div>
-  </section>
   <a class="auto-strip" data-page="projeto" href="#dados"><b>Consultas automáticas · Brasília</b><span>Segunda a sexta　08h17 · 19h17 · 22h47</span><span class="next-time"></span>Ver agenda →</a>
   <section class="intro" data-page="painel">
     <div>
@@ -116,7 +221,7 @@
       <span class="next-time"></span>
     </a>
   </section>
-  <section data-page="projeto cenarios metodo" class="folio-link"><b>Seis meses de acompanhamento</b><a href="#gestores">Estudar gestores →</a><a href="#carteiras">Comparar carteiras dos EUA →</a><a href="#b3">Explorar ações da B3 →</a></section>
+  <section data-page="cenarios" class="folio-link"><b>Seis meses de acompanhamento</b><a href="#gestores">Estudar gestores →</a><a href="#carteiras">Comparar carteiras dos EUA →</a><a href="#b3">Explorar ações da B3 →</a></section>
   <section data-page="gestores" id="managers" class="folio"></section>
   <section data-page="carteiras b3" class="folio" id="holdings">Consultando a amostra de formação…</section>
   <section data-page="b3" class="folio" id="mixed"></section>
@@ -124,7 +229,8 @@
   <section id="driver" data-page="painel caixa cenarios rede carteiras">
     <div class="shockbox">
       <label for="shock">Variação diária nos EUA</label>
-      <div><input type="number" id="shock" min="-10" max="10" step="0.1" value="-5" aria-label="Variação do setor financeiro em percentual">%</div>
+      <div><input type="number" id="shock" min="-10" max="10" step="0.1" required value="-5" aria-label="Variação do setor financeiro em percentual" aria-describedby="shock-help">%</div>
+      <span id="shock-help" role="status"></span>
     </div>
     <div class="track">
       <input id="slide" type="range" min="-100" max="100" step="1" value="-50" aria-label="Variação do setor financeiro americano">
@@ -214,7 +320,7 @@
     </div>
     <div class="net-grid">
       <div class="stage">
-        <div class="steps" aria-label="Etapas da rede"></div>
+        <div class="steps" role="group" aria-label="Etapas da rede"></div>
         <svg id="brain" role="img" aria-label="Seis grupos de entradas, duas camadas de neurônios e a saída do VaR"></svg>
         <div class="key"><span>Positiva</span><span>Negativa</span><span>Inativo</span>
           <button id="play">▶ Ver o percurso</button></div>
@@ -257,7 +363,7 @@
     <div class="br-grid">
       <div>
         <h3>Os indicadores ajudam a prever a volatilidade?</h3>
-        <p>Comparamos a volatilidade anualizada dos 20 pregões seguintes com quatro estimativas. A rede BR1 acrescenta dólar, Selic e IPCA ao histórico do índice.</p>
+        <p>Comparamos quatro estimativas de quanto os preços oscilaram nos 20 pregões seguintes, em escala anual. A rede BR1 acrescenta o dólar, a taxa de juros Selic e a inflação medida pelo IPCA ao histórico do índice.</p>
         <div class="br-tools"><label>Erro <select id="br-metric"><option value="mae">Absoluto médio</option><option value="rmse">Raiz do erro quadrático médio</option></select></label><small>Menor é melhor</small></div>
         <div id="br-bars" aria-live="polite">Carregando validação…</div>
       </div>
@@ -292,64 +398,8 @@
     <p id="checked"></p>
     <p>As datas indicam o período de referência de cada fonte. O estudo brasileiro usa séries históricas do Banco Central. O simulador americano continua com dados sintéticos.</p>
   </section>
-  <section class="protocol" data-page="metodo">
-    <div class="protocol-nav" role="group" aria-label="Etapa da pesquisa">
-      <button data-part="0">01　Observação</button><button data-part="1">02　Simulação</button>
-      <button data-part="2">03　Aprendizado</button><button data-part="3">04　Validação</button>
-    </div>
-    <article>
-      <h3>Em quais dias comparamos os dois países?</h3>
-      <p><b>Hipótese.</b> Nos dias de fortes quedas do setor financeiro americano, a bolsa brasileira cai com maior frequência e o dólar se valoriza em reais.</p>
-      <p><b>Amostra.</b> Cruzamos o setor financeiro americano (Money), o fechamento do Ibovespa e a cotação de venda do dólar. Restaram 3.837 datas de 2003 a 2018 com os quatro horizontes completos. Usamos o intervalo contínuo posterior a 2002, ano em que a consulta da B3 não devolveu a série diária completa.</p>
-      <p><b>Filtro e medida.</b> −5% seleciona todas as quedas de pelo menos 5%. +5% seleciona altas de pelo menos 5%. Zero inclui todas as datas. O retorno percentual é 100 × (valor final / valor inicial − 1). No mesmo dia, partimos do pregão anterior. Em 1, 5 e 20 pregões, partimos da data selecionada.</p>
-      <p><b>Comparação.</b> Mostramos medianas, percentis 25 e 75 e contagens de altas e quedas. Para testar a influência de uma crise, retire as datas iniciais de 2008. Com menos de dez casos, ocultamos a estimativa. Datas próximas compartilham pregões e não são observações independentes.</p>
-      <a href="#painel">Repetir a comparação →</a>
-    </article>
-    <article hidden>
-      <h3>Quanto uma carteira pode perder em 20 pregões?</h3>
-      <p><b>Carteira.</b> Dividimos US$ 100 igualmente entre 12 setores. Os pesos voltam a 1/12 a cada pregão, sem custos. O histórico é sintético, com 800 pregões. Usamos os 126 finais para estimar a covariância e as relações entre setores.</p>
-      <p><b>Propagação.</b> Cada setor seleciona até três correlações positivas mais fortes. As ligações são simétricas. Aplicamos o choque uma vez ao setor financeiro e propagamos a perturbação com uma equação de onda amortecida. A correlação define as ligações, sem demonstrar contágio causal.</p>
-      <p><b>Simulação.</b> O movimento browniano geométrico gera 4.096 trajetórias correlacionadas com taxa de crescimento anual hipotética de 5%. Repetimos os sorteios em 201 cenários para isolar o efeito do choque. O VaR é o percentil 95 da perda final e o ES é a média da cauda a partir desse limite.</p>
-      <a href="#cenarios">Testar uma carteira →</a>
-    </article>
-    <article hidden>
-      <h3>Uma rede consegue reproduzir o simulador?</h3>
-      <p><b>Estudo A.</b> A rede recebe 28 medidas do histórico, 12 impulsos setoriais, três parâmetros e dois resumos da onda. As duas camadas ocultas têm 32 e 16 neurônios. A saída estima o VaR, em 20 pregões, de um cenário específico.</p>
-      <p><b>Treino.</b> A cada época, a rede percorre os exemplos em lotes de até 64. Comparamos a saída ao VaR calculado por Monte Carlo e ajustamos os pesos com Adam para reduzir a média dos erros ao quadrado. A padronização usa apenas a amostra de treino.</p>
-      <p><b>Teste da hipótese.</b> Treinamos em quedas de 2% e 10%. Na validação, aplicamos quedas de 5% em datas posteriores e comparamos o erro absoluto com regressão linear e Monte Carlo de 256 trajetórias. As altas do painel ficam fora da faixa de treino.</p>
-      <a href="#treino">Percorrer as 100 épocas →</a>
-    </article>
-    <article hidden>
-      <h3>A simulação melhora a previsão de volatilidade?</h3>
-      <p><b>Estudo B.</b> A resposta é o desvio padrão dos retornos dos 20 pregões seguintes, anualizado por √252. Comparamos uma janela móvel e uma média exponencial com quatro redes que usam histórico, simulações ou ambos.</p>
-      <p><b>Corte temporal.</b> 1998 e 1999 preparam as janelas. O treino inicial usa 2000–2006. Para cada ano de 2007 a 2018, só entram no treino alvos já concluídos. Retiramos ainda as 20 últimas decisões anteriores ao ano avaliado. Os anos de 2019 a 2025 permanecem reservados.</p>
-      <p><b>Erro e incerteza.</b> Calculamos o erro absoluto médio em pontos percentuais nas mesmas datas, com cinco sementes. Reamostramos blocos de 20 e 60 pregões mil vezes. A rede completa errou 0,17 p.p. a mais que a rede só com histórico. O intervalo de 95% com blocos de 20 foi de −0,064 a +0,431 p.p. O ganho não foi consistente.</p>
-      <p><b>Brasil.</b> A comparação brasileira é separada. Avalia o Ibovespa nas últimas 60 decisões com resposta conhecida, com e sem dólar, Selic e IPCA. A inflação só entra depois da divulgação. Os indicadores vêm de séries revisadas.</p>
-      <a href="#modelos">Abrir resultados →</a>
-    </article>
-  </section>
-  <section class="explain" data-page="metodo">
-    <div class="bar"><h2>Fontes e limites</h2></div>
-    <p>Cruzamos a carteira Money da <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">biblioteca de Kenneth French</a>, os fechamentos do <a href="https://sistemaswebb3-listados.b3.com.br/indexStatisticsPage/daily-evolution/IBOVESPA?language=pt-br">Ibovespa na B3</a> e o <a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/3?formato=json">dólar de venda do BCB</a>. <a href="events.json" download>Baixar estatísticas ↓</a></p>
-    <p><b>Até onde vai a leitura econômica?</b> O dólar pode alterar preços de insumos e o custo de uma dívida em moeda estrangeira. A capacidade de repassar custos, a proteção cambial e o prazo dos contratos afetam o resultado. Uma variação na bolsa não mede diretamente a produção ou o emprego. O estudo não estima o efeito sobre o PIB, a inflação ou a Selic. <a href="https://www.bcb.gov.br/controleinflacao/transmissaopoliticamonetaria">Canais de transmissão segundo o Banco Central ↗</a></p>
-    <p><a href="#painel">Voltar ao estudo →</a></p>
-  </section>
-  <div class="grid notes" data-page="metodo">
-    <section id="metodo">
-      <div class="bar"><h2>Como interpretar</h2></div>
-      <p>O <b>VaR 95%</b> é o limite de perda que 5% das trajetórias ultrapassam. O <b>ES 95%</b> é a perda média nesse grupo. A diferença entre os valores de VaR é calculada antes do arredondamento.</p>
-      <p>A faixa entre os percentis 5 e 95 contém os 90% centrais dos valores de cada pregão. P50 é a mediana. A diferença na tabela é a mediana do cenário menos a mediana sem choque, em dólares.</p>
-      <p>A variação inicial atinge o setor financeiro (Money). As relações entre setores vêm dos últimos 126 dos 800 pregões fictícios. Os 201 cenários usam os mesmos sorteios, sem custos de negociação. O experimento não prevê o mercado.</p>
-    </section>
-    <section id="historico">
-      <div class="bar"><h2>Pesquisa · EUA</h2><small>Séries revisadas</small></div>
-      <p><b>7.043 pregões · 1998 a 2025</b></p>
-      <p>Os 12 setores e os fatores de mercado coincidiram de 02/01/1998 a 31/12/2025, sem preenchimento. A conferência usa a <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">biblioteca de Kenneth French</a>. A simulação da carteira usa apenas dados sintéticos.</p>
-      <p><a href="https://github.com/YUCAVALCANTE/project-resonance/blob/main/VALIDATION.md">Consultar validação ↗</a></p>
-    </section>
-  </div>
   <details data-page="cenarios" class="study-info"><summary>Ver os 12 setores da carteira</summary><div id="sectors"></div></details>
-  <div id="next"></div>
+  <div id="next" role="navigation" aria-label="Sequência de leitura"></div>
   <footer><a href="https://yucavalcante.com/#project-resonance">← Portfólio</a><a href="https://github.com/YUCAVALCANTE/project-resonance">GitHub ↗</a></footer>
 </main>
 </div>
