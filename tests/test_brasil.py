@@ -7,7 +7,12 @@ import numpy as np
 import pytest
 
 from resonance.brasil import adjusted, cotahist, index_prices, released_ipca
-from resonance.br_train import examples, partition, recover, fingerprint, evaluate
+from resonance.br_train import examples, partition, recover, fingerprint, evaluate, canonical
+
+
+def test_canonical():
+    assert fingerprint(canonical([.1+.2, -0.0])) == fingerprint(canonical([.3, 0.0]))
+    assert fingerprint(canonical([.31])) != fingerprint(canonical([.3]))
 
 
 def archive(count=1):
