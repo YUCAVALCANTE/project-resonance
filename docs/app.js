@@ -21,14 +21,6 @@ const icons = {
 const icon = key => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[key]}"/></svg>`;
 document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
 
-function markSection() {
-  for (const link of document.querySelectorAll('a[href^="#"]')) {
-    if (link.hash === (location.hash || '#painel')) link.setAttribute('aria-current','location');
-    else link.removeAttribute('aria-current');
-  }
-}
-markSection();
-window.addEventListener('hashchange',markSection);
 const compact = matchMedia('(max-width:1150px)');
 function menu(open) {
   document.body.classList.toggle('collapsed',!compact.matches && !open);
@@ -130,17 +122,14 @@ fetch('demo.json?v=8').then(r => r.json()).then(data => {
   const max = Math.max(...Object.values(data.scenarios).map(s => s.var95));
   for (const n of [-10,-5,-2,0,2,5,10]) {
     const value = data.scenarios[n].var95;
-    for (const target of ['#controls','#choices']) {
+    {
       const button = document.createElement('button');
       button.value = n;
-      button.innerHTML = target==='#choices'
-        ? icon(n?'down':'flat')+(n?(n<0?'Queda de ':'Alta de ')+Math.abs(n)+'%':'Sem choque')
-        : `<span>${n?n+'%':'Sem choque'}</span><i style="--size:${100*value/max}%"></i><b>${fmt(value)}%</b>`;
+      button.innerHTML = `<span>${n?n+'%':'Sem choque'}</span><i style="--size:${100*value/max}%"></i><b>${fmt(value)}%</b>`;
       button.onclick = () => {
         show(data, current = n);
-        if (target==='#choices' && !['painel','caixa','cenarios','rede'].includes(document.body.dataset.view)) location.hash = 'painel';
       };
-      $(target).append(button);
+      $('#controls').append(button);
     }
   }
   show(data,current);
@@ -162,7 +151,9 @@ function renderScores(report) {
   const target = study === 'B'
     ? 'Previsão da volatilidade anualizada observada nos 20 pregões seguintes.'
     : 'Estimativa do VaR de uma queda setorial de 5%. A referência usa 4.096 trajetórias simuladas.';
-  $('#scores').innerHTML = '<p>'+target+'</p>'+sorted.map(([key, row]) =>
+  const best = sorted[0];
+  $('#scores').innerHTML = '<p>'+target+'</p><div class="conclusion"><b>Menor erro em '+(year||'2007–2018')+
+    ' · '+names[best[0]]+'</b> A diferença absoluta média foi de '+fmt(best[1].mae)+' p.p.</div>'+sorted.map(([key, row]) =>
     '<div class="score"><span>'+names[key]+'</span><i style="--size:'+(100*row.mae/max)+'%"></i><b>'+
     fmt(row.mae)+' p.p.</b></div>').join('');
 }

@@ -19,7 +19,7 @@ def gradients(x, y, params):
     return [x.T@dh, dh.sum(0), h.T@dg, dg.sum(0), g.T@dz, dz.sum(0)]
 
 
-def fit(x, y, key, seed, epochs=12):
+def fit(x, y, key, seed, epochs=12, history=None):
     if x.shape != (len(y), len(SCHEMAS[key])) or not len(y):
         raise ValueError("Dimensão incompatível")
     rng = np.random.default_rng(seed)
@@ -34,6 +34,8 @@ def fit(x, y, key, seed, epochs=12):
         params.extend([rng.normal(0, np.sqrt(2/n), (n, k)), np.zeros(k)])
     m, v = [[np.zeros_like(p) for p in params] for _ in range(2)]
     t = 0
+    if history is not None:
+        history.append([p.copy() for p in params])
     for _ in range(epochs):
         order = rng.permutation(len(x))
         for start in range(0, len(x), 64):
@@ -43,6 +45,8 @@ def fit(x, y, key, seed, epochs=12):
                 m[i] = .9*m[i]+.1*grad
                 v[i] = .999*v[i]+.001*grad**2
                 params[i] -= .001*(m[i]/(1-.9**t))/(np.sqrt(v[i]/(1-.999**t))+1e-8)
+        if history is not None:
+            history.append([p.copy() for p in params])
     return dict(key=np.array(key), columns=np.array(SCHEMAS[key]), scale=scale, target=target,
                 **{f"p{i}": p for i, p in enumerate(params)})
 

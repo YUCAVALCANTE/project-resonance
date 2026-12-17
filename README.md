@@ -67,3 +67,9 @@ A [Action de indicadores](https://github.com/YUCAVALCANTE/project-resonance/acti
 [Comparar modelos do Ibovespa](https://yucavalcante.com/project-resonance/#brasil) · [Treino mensal](https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/train.yml)
 
 Execute `python -m resonance.br_train --online` para baixar os insumos e treinar. Sem --online, o módulo usa os arquivos locais. O modelo brasileiro é independente dos estudos A e B dos EUA. Consulte [fontes](DATA_SOURCES.md), [validação](VALIDATION.md) e [recuperação](RUNBOOK.md).
+
+### [Treinamento em 3D](https://yucavalcante.com/project-resonance/#treino)
+
+A [apresentação do projeto](https://yucavalcante.com/project-resonance/#projeto) e a [metodologia](https://yucavalcante.com/project-resonance/#metodo) situam este recorte no estudo A. Após validar, execute `python -m resonance.landscape`. Use `--folder` se os arquivos privados estiverem em outra pasta. O programa repete o treino da janela de 2018 com semente 11, confere os pesos finais com A-11.npz e grava docs/landscape.json. O gráfico reproduz um experimento fixo, independente da atualização automática das cotações.
+
+O plano contém os pesos inicial e final e a direção de maior variação ortogonal restante. A grade de 81 × 81 pontos mede o erro quadrático médio do alvo padronizado nos 432 exemplos de treino. A altura usa escala logarítmica. Cada linha de `path` contém as duas coordenadas, o erro no plano, o erro nos pesos reais e o erro absoluto médio do VaR em pontos percentuais nos dez cenários de validação. As 101 linhas incluem a inicialização. Os pontos intermediários podem perder informação na projeção. Para avaliar generalização, consulte todas as janelas e sementes em Modelos.
