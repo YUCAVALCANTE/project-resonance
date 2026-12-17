@@ -17,7 +17,7 @@
     c.stroke();
   }
 
-  const ramp = [[24,210,181],[7,166,184],[19,110,184],[64,76,184],[121,77,214],[196,151,250]];
+  const ramp = [[14,42,164],[26,64,210],[55,96,239],[97,142,255],[166,199,255],[245,249,255]];
   function pigment(t) {
     const u = clamp(t,0,.99999)*(ramp.length-1);
     const i = Math.floor(u);
@@ -118,16 +118,16 @@
     ctx.setLineDash([]);
     const path=trace.slice(0,epoch+1);
     stroke(ctx,path,'#141932b0',6);
-    stroke(ctx,path,'#ffda68',3);
+    stroke(ctx,path,'#ff875b',3);
     const dot=(i,r,color)=>{
       const [x,y]=trace[i];
       ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
       ctx.fillStyle=color;ctx.fill();
     };
     for(let i=0;i<=epoch;i+=10) dot(i,2.7,'#fff7d2');
-    dot(epoch,14,'#ffd25355');
+    dot(epoch,14,'#ff875b55');
     dot(epoch,8,'#15253c');
-    dot(epoch,5.5,'#ffdc69');
+    dot(epoch,5.5,'#ff875b');
     ctx.font='bold 12px Segoe UI, sans-serif';
     ctx.textAlign='center';
     for(const [i,text] of [[0,'Início'],[epoch,'Época '+epoch]]) {
@@ -135,7 +135,7 @@
       const x=clamp(trace[i][0],42,width-42),y=clamp(trace[i][1]-26,13,height-14);
       ctx.fillStyle='#081b33ed';
       ctx.beginPath();ctx.roundRect(x-37,y-12,74,23,6);ctx.fill();
-      ctx.fillStyle=i===epoch?'#ffe18a':'#fff';
+      ctx.fillStyle=i===epoch?'#ffa388':'#fff';
       ctx.fillText(text,x,y+4);
     }
   }
@@ -159,8 +159,8 @@
     $('#learning').setAttribute('viewBox','0 0 280 78');
     $('#learning').innerHTML=`<path d="M4 58H276" stroke="#c8d7df"/>
       <polyline points="${points.join(' ')}" fill="none" stroke="#adc7d0" stroke-width="2"/>
-      <polyline points="${points.slice(0,i+1).join(' ')}" fill="none" stroke="#007e8a" stroke-width="2.5"/>
-      <circle cx="${points[i][0]}" cy="${points[i][1]}" r="3.8" fill="#007e8a"/>
+      <polyline points="${points.slice(0,i+1).join(' ')}" fill="none" stroke="#113ac9" stroke-width="2.5"/>
+      <circle cx="${points[i][0]}" cy="${points[i][1]}" r="3.8" fill="#113ac9"/>
       <g fill="#54667a" font-size="10"><text x="3" y="74">Início</text><text x="276" y="74" text-anchor="end">100 épocas</text></g>`;
     draw();
   }

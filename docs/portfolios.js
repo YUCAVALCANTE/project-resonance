@@ -1,7 +1,7 @@
 (() => {
   const pct = n => signed(n*100)+'%';
   const day = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split('-').reverse().join('/') : '—';
-  const colors = ['#00827e','#4264c5','#b05026','#536679','#8653a5','#946509'];
+  const colors = ['#1037bd','#00706f','#b05026','#536679','#8653a5','#946509'];
   const labels = ['Menor risco','Equilibrada','Maior risco'];
   const names = {
     us:['JPMorgan Chase','Bank of America','Microsoft','NVIDIA','Walmart','Coca-Cola','TKO Group','Oruka Therapeutics'],
@@ -76,7 +76,7 @@
       '<div class="tiles">'+totals.map((s,i)=>'<button data-basket="'+i+'" aria-pressed="'+(selected===i)+'">'+tile(labels[i],money(10000*(1+s.ret)),pct(s.ret)+' acumulados<br>Vol. diária　'+spread(s)+'<br>Maior queda　'+pct(s.dd))+'</button>').join('')+'</div>'+
       '<h3>'+labels[selected]+' · contribuição individual</h3><p>Selecione uma carteira acima para recalcular o peso e a contribuição de cada ação. A contribuição em pontos percentuais é o peso inicial multiplicado pelo retorno do papel.</p>'+
       '<div class="positions"><div><small>Ação</small><small>Peso</small><small>Retorno</small><small>Vol. diária</small><small>Maior queda</small><small>Contribuição</small></div>'+
-      items.map(({i,ret,vol,dd,part},j)=>'<div><b>'+symbols[i]+'<em>'+names[market][i]+' · '+(j<4?'menor':'maior')+' vol. inicial</em></b><span>'+fmt(100*weights[selected][i])+'%</span><span>'+pct(ret)+'</span><span>'+spread({vol})+'</span><span>'+pct(dd)+'</span><b style="color:'+(part<0?'#ab4724':'#00766c')+'">'+signed(100*part)+' p.p.</b></div>').join('')+'</div>'+
+      items.map(({i,ret,vol,dd,part},j)=>'<div><b>'+symbols[i]+'<em>'+names[market][i]+' · '+(j<4?'menor':'maior')+' vol. inicial</em></b><span>'+fmt(100*weights[selected][i])+'%</span><span>'+pct(ret)+'</span><span>'+spread({vol})+'</span><span>'+pct(dd)+'</span><b style="color:'+(part<0?'#ab4724':'#113ac9')+'">'+signed(100*part)+' p.p.</b></div>').join('')+'</div>'+
       '<p><b>'+symbols[sorted[0].i]+'</b> teve a maior contribuição ('+signed(sorted[0].part*100)+' p.p.) e <b>'+symbols[sorted.at(-1).i]+'</b> a menor ('+signed(sorted.at(-1).part*100)+' p.p.). A diferença da carteira para o '+symbols[8]+' foi de '+signed((totals[selected].ret-stats(stocks[8]).ret)*100)+' p.p.</p>'+
       '<p>'+(br?'A B3 fornece preços brutos no COTAHIST. Dividendos, bonificações e desdobramentos podem distorcer a comparação com o Ibovespa, que inclui proventos. Esta é uma comparação de preços da carteira com o índice, sem atribuição de desempenho superior. <a href="https://b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/historico/mercado-a-vista/cotacoes-historicas/">Fonte B3 ↗</a>':'Fechamentos ajustados em USD do Yahoo Finance. SPY acompanha o S&P 500. GURU e GVIP são referências adicionais. <a href="#gestores">Comparar estratégias →</a>')+'</p>'+
       '<details><summary>Como calculamos os resultados</summary><p>Capital virtual, frações teóricas, sem aportes, rebalanceamento, taxas de negociação ou impostos. A volatilidade é o desvio padrão amostral dos retornos diários. A maior queda mede o pior recuo desde um pico anterior. Cada mercado usa seu calendário e só incorpora dias encerrados. A seleção curta pode concentrar risco em um único setor. Estudo educacional sem recomendação de compra.</p></details>';

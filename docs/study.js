@@ -22,7 +22,7 @@
       || (Object.hasOwn(pages,key) ? key : 'projeto');
     document.body.dataset.view = view;
     if(view==='carteiras') $('#rede').after($('#terrain'));
-    else $('.opening').after($('#terrain'));
+    else $('#chapter').after($('#terrain'));
     for (const el of document.querySelectorAll('[data-page]')) {
       el.hidden = !el.dataset.page.split(' ').includes(view);
     }
@@ -90,10 +90,10 @@
       b.setAttribute('aria-pressed',+b.dataset.when===i);
       b.onclick=()=>example(+b.dataset.when);
     });
-    $('#first-total').textContent=count+' de '+n;
-    $('#first-dots').innerHTML=Array.from({length:n},(_,j)=>j<count?'<b></b>':'<i></i>').join('');
+    $('#first-total').innerHTML=count+'<span> / '+n+'</span>';
+    $('#first-dots').innerHTML='<b></b>'.repeat(count)+'<i></i>'.repeat(n-count);
     $('#first-text').textContent=(i?'No pregão seguinte, ':'No mesmo dia, ')+
-      'o Ibovespa caiu em '+count+' casos. Cada marca preenchida representa uma queda.';
+      'a bolsa caiu em '+(100*count/n).toFixed(1).replace('.',',')+'% dos casos. Cada traço preenchido indica uma queda.';
     $('#frequencies').innerHTML=[
       ['Todas as datas · mesmo dia',all.stats[0][3],all.n],
       ['Quedas fortes nos EUA · mesmo dia',filtered.stats[0][3],n],

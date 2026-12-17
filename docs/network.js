@@ -34,7 +34,7 @@
         const [x,y] = point(l,from), [u,v] = point(l+1,to);
         const mid = (x+u)/2;
         const intensity = Math.sqrt(Math.abs(value)/max);
-        const color = value>0 ? '#008fa1' : '#8360ce';
+        const color = value>0 ? '#173dce' : '#df5128';
         const path = 'M'+x+' '+y+' C'+mid+' '+y+' '+mid+' '+v+' '+u+' '+v;
         const alpha = l>=step ? .07 : (.14+intensity*.66);
         lines.push(`<path d="${path}" opacity="${alpha}" stroke="${color}" stroke-width="${.55+intensity*1.7}"/>`);
@@ -47,7 +47,7 @@
       const [x,y] = point(0,i);
       const label = narrow ? ['Ret.','Vol.','Cart.','Choq.','Par.','Onda'][i] : name;
       nodes.push(`<text x="${x-12}" y="${y+4}" text-anchor="end">${label}</text>
-        <circle cx="${x}" cy="${y}" r="5" fill="#008596" stroke="white" stroke-width="1.5"/>`);
+        <circle cx="${x}" cy="${y}" r="5" fill="#173dce" stroke="white" stroke-width="1.5"/>`);
     });
     sample.layers.forEach((layer,l) => {
       const max = Math.max(...layer);
@@ -55,15 +55,15 @@
         const [x,y] = point(l+1,i);
         const on = step>l && value>0;
         const r = on ? 5+2.6*Math.sqrt(value/max) : 4.5;
-        const color = l ? '#7155bb' : '#008798';
+        const color = l ? '#2449bc' : '#1539c5';
         nodes.push(`<g><title>Camada ${l+1} · Neurônio ${i+1} · ${fmt(value)}</title>
           ${on?'<circle cx="'+x+'" cy="'+y+'" r="'+(r+3)+'" fill="'+color+'" opacity=".12"/>':''}
           <circle cx="${x}" cy="${y}" r="${r}" fill="${on?color:'#fff'}" stroke="${on?'white':'#a4b6c8'}" stroke-width="1.4"/></g>`);
       });
     });
     const x = xs[3], radius = narrow ? 26 : 36;
-    nodes.push(`<circle cx="${x}" cy="160" r="${radius+6}" fill="#e6f6f7" stroke="#62c3cf" stroke-dasharray="2 4"/>
-      <circle cx="${x}" cy="160" r="${radius}" fill="${step===3?'#006e80':'#6b7c90'}"/>
+    nodes.push(`<circle cx="${x}" cy="160" r="${radius+6}" fill="#ecf0ff" stroke="#6580db" stroke-dasharray="2 4"/>
+      <circle cx="${x}" cy="160" r="${radius}" fill="${step===3?'#113ac9':'#6b7c90'}"/>
       <text style="fill:white;font-weight:600;font-size:${narrow?12:16}px" x="${x}" y="165" text-anchor="middle">${step===3?fmt(sample.var95)+'%':'?'}</text>
       <text x="${x}" y="218" text-anchor="middle">VaR 95%</text>`);
     svg.innerHTML = '<g fill="none">'+lines.join('')+'</g>'+nodes.join('');

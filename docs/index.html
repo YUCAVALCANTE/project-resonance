@@ -6,22 +6,24 @@
 <meta name="description" content="Investigue o que aconteceu com o Ibovespa e o dólar em dias de choque no setor financeiro americano. Compare cenários e calcule o impacto no caixa.">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="network.css">
-<script src="app.js?v=11" defer></script>
-<script src="study.js?v=11" defer></script>
-<script src="portfolios.js?v=11" defer></script>
+<script src="app.js?v=12" defer></script>
+<script src="study.js?v=12" defer></script>
+<script src="portfolios.js?v=12" defer></script>
 <link rel="stylesheet" href="portfolios.css">
-<script src="network.js?v=9" defer></script>
-<script src="brasil.js?v=9" defer></script>
+<script src="network.js?v=12" defer></script>
+<script src="brasil.js?v=12" defer></script>
 <link rel="stylesheet" href="brasil.css">
 <link rel="stylesheet" href="study.css">
 
 <link rel="stylesheet" href="research.css">
-<script src="landscape.js" defer></script>
+<script src="landscape.js?v=12" defer></script>
 <link rel="stylesheet" href="guide.css">
+<link rel="preload" as="font" type="font/woff2" href="fonts/space-grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="identity.css">
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <aside id="sidebar" aria-label="Navegação do projeto">
-  <a href="#projeto" class="brand" data-icon="wave">Resonance</a>
+  <a href="#projeto" class="brand"><i aria-hidden="true"></i>Resonance</a>
   <nav aria-label="Seções" class="tabs">
     <h2>Comece aqui</h2>
     <a href="#projeto" data-icon="home">O projeto</a>
@@ -58,14 +60,13 @@
     <div class="welcome">
       <div class="kicker">Project Resonance　/　01 de 03</div>
       <h1>Quando o setor financeiro dos EUA cai, o que muda no Brasil?</h1>
-      <p>Imagine que uma empresa brasileira precise pagar uma compra em dólares. Se o dólar subir, ela vai precisar de mais reais para pagar a mesma conta. E se, nesse dia, os bancos dos Estados Unidos também perderem valor na bolsa?</p>
-      <p>O Resonance investiga quando esses movimentos coincidem, quanto podem pesar no bolso de empresas e investidores e até onde conseguimos antecipar o risco.</p>
+      <p>Uma empresa brasileira precisa pagar uma compra em dólares. Se a cotação subir, a mesma conta vai custar mais reais.</p>
+      <p>O Resonance investiga como o dólar e a bolsa brasileira se movem em dias de choque nos EUA, o impacto nas carteiras e até onde conseguimos antecipar o risco.</p>
       <div class="actions"><a href="#analise">Entender o que analisamos →</a></div>
     </div>
     <div class="first-example">
-      <small>Um exemplo real　/　2003–2018</small>
-      <h3>Nos EUA, o setor financeiro caiu pelo menos 5% em 37 datas da amostra.</h3>
-      <p>Em quantas delas a bolsa brasileira caiu?</p>
+      <small>Ibovespa　/　2003–2018</small>
+      <h3>Quando o setor financeiro americano caiu 5% ou mais, em quantos casos o Ibovespa caiu?</h3>
       <div class="switch-time" role="group" aria-label="Quando observar a bolsa brasileira">
         <button aria-pressed="true" data-when="0">No mesmo dia</button><button aria-pressed="false" data-when="1">No pregão seguinte</button>
       </div>
@@ -181,7 +182,7 @@
       <div class="viewport">
         <div class="map">
           <div class="map-top"><span>Superfície de perda</span><div><button id="rotate" title="Girar para a esquerda" aria-label="Girar para a esquerda">↶</button><button id="view2d">Vista superior</button><button id="restore">Restaurar</button></div></div>
-          <canvas id="surface" tabindex="0" aria-label="Superfície de perda do treino. Arraste ou use as setas para girar. A linha amarela mostra a trajetória projetada."></canvas>
+          <canvas id="surface" tabindex="0" aria-label="Superfície de perda do treino. Arraste ou use as setas para girar. A linha laranja mostra a trajetória projetada."></canvas>
           <div class="map-key"><span>Menor erro</span><i></i><span>Maior erro</span><b>Trajetória</b></div>
         </div>
         <div class="scrub">
@@ -203,7 +204,7 @@
     </div>
     <details class="study-info"><summary>Como ler a superfície e a trajetória</summary>
       <p>Arraste o gráfico para girar. Cada ponto do relevo representa uma configuração de pesos e vieses. Quanto mais baixo, menor o erro quadrático médio nos mesmos 432 exemplos de treino. A altura usa escala logarítmica para mostrar também as pequenas diferenças no fundo do vale.</p>
-      <p>Para representar 2.017 parâmetros em duas direções, o primeiro eixo liga os pesos iniciais aos finais. O segundo captura a maior variação restante da trajetória. Projetamos cada época nesse plano e recalculamos a perda. A linha amarela fica sobre essa projeção. Os números ao lado usam os pesos reais, que podem sair do plano.</p>
+      <p>Para representar 2.017 parâmetros em duas direções, o primeiro eixo liga os pesos iniciais aos finais. O segundo captura a maior variação restante da trajetória. Projetamos cada época nesse plano e recalculamos a perda. A linha laranja fica sobre essa projeção. Os números ao lado usam os pesos reais, que podem sair do plano.</p>
       <p>Este é um treino fixo da rede A, com semente 11 e dados até dezembro de 2017. Mudar o choque no simulador não refaz o treino. <a href="landscape.json" download>Baixar a malha e as métricas ↓</a></p>
     </details>
   </section>
