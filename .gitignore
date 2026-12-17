@@ -5,3 +5,7 @@ __pycache__/
 .pytest_cache/
 build/
 dist/
+private/
+*.zip
+state.json
+state.tmp
