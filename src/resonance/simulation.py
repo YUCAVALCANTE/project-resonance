@@ -40,11 +40,16 @@ def bootstrap(history, seed, paths=PATHS):
     return history[(starts + np.arange(5)).reshape(paths, DAYS)]
 
 
-def run(seed):
-    hist_rng, sim_rng = map(np.random.default_rng, np.random.SeedSequence(seed).spawn(2))
-    history = (hist_rng.normal(0.0002, 0.006, (800, 1))
+def synthetic(seed):
+    hist_rng = np.random.default_rng(np.random.SeedSequence(seed).spawn(2)[0])
+    return (hist_rng.normal(0.0002, 0.006, (800, 1))
                + hist_rng.normal(0, 0.005, (800, 4)).repeat(3, axis=1)
                + hist_rng.normal(0, 0.009, (800, 12)))
+
+
+def run(seed):
+    history = synthetic(seed)
+    sim_rng = np.random.default_rng(np.random.SeedSequence(seed).spawn(2)[1])
     w = network(history)
     cov = np.cov(history[-126:].T)
     drift = 0.05 / 252 - np.diag(cov) / 2

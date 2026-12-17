@@ -22,3 +22,4 @@ jobs:
           cmp first.json second.json
           python -c "import json; assert json.load(open('first.json')) == json.load(open('docs/demo.json'))"
           node --check docs/app.js
+          node --check docs/network.js

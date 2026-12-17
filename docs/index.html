@@ -5,14 +5,17 @@
 <title>Project Resonance · Risco da carteira</title>
 <meta name="description" content="Compare quatro cenários de choque financeiro em uma carteira de 12 setores com 4.096 trajetórias sintéticas.">
 <link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="network.css">
+<script src="app.js?v=5" defer></script>
+<script src="network.js" defer></script>
 <body id="painel">
 <nav class="rail" aria-label="Áreas">
   <a href="#painel" data-icon="grid">Painel</a>
   <a href="#cenarios" data-icon="wave">Cenários</a>
+  <a href="#rede" data-icon="net">Rede</a>
   <a href="#pregoes" data-icon="table">Pregões</a>
   <a href="#modelos" data-icon="layers">Modelos</a>
-  <a href="#historico" data-icon="db">Dados</a>
+  <a href="#dados" data-icon="db">Dados</a>
   <a href="#metodo" data-icon="book">Método</a>
   <a class="bottom" href="https://github.com/YUCAVALCANTE/project-resonance" data-icon="code">GitHub</a>
   <a href="https://yucavalcante.com/#project-resonance" data-icon="home">Portfólio</a>
@@ -21,6 +24,7 @@
   <h2>Resonance</h2>
   <a href="#painel" data-icon="wallet">Carteira simulada</a>
   <a href="#cenarios" data-icon="layers">Comparar choques</a>
+  <a href="#rede" data-icon="net">Explorar a rede</a>
   <h2>Simulação</h2>
   <div id="choices" aria-label="Choque no setor financeiro"></div>
   <h2>Setores <span>12</span></h2>
@@ -36,7 +40,7 @@
 </header>
 <nav class="tabs" aria-label="Seções">
   <a href="#painel">Visão geral</a><a href="#cenarios">Cenários <small>4</small></a>
-  <a href="#pregoes">Pregões <small>20</small></a><a href="#modelos">Modelos</a><a href="#historico">Histórico</a><a href="#metodo">Metodologia</a>
+  <a href="#rede">Rede neural</a><a href="#modelos">Validação</a><a href="#pregoes">Pregões <small>20</small></a><a href="#dados">Dados</a><a href="#metodo">Metodologia</a>
 </nav>
 <main>
   <section class="hero">
@@ -44,6 +48,7 @@
       <h2>Demonstração · Dados sintéticos</h2>
       <h1>Choque no setor financeiro</h1>
       <div class="meta"><b id="active"></b><span data-icon="wallet">Carteira em USD</span><span data-icon="layers">12 setores</span></div>
+      <a href="#rede" class="explore" data-icon="net">Ver como a rede calcula o risco →</a>
     </div>
     <div class="orbit" aria-hidden="true"><i data-icon="wave"></i></div>
     <div class="coverage">
@@ -71,6 +76,31 @@
       <dt>Rebalanceamento</dt><dd>Diário</dd><dt>Semente</dt><dd>42</dd></dl>
     </section>
   </div>
+  <section id="rede">
+    <div class="bar"><h2>Rede neural · Estudo A</h2><small>Exemplo sintético</small></div>
+    <div class="net-top">
+      <div><h3>Do choque à estimativa de perda</h3>
+        <div class="net-sub">Escolha um choque e acompanhe o cálculo, camada por camada.</div></div>
+      <div id="net-controls" role="group" aria-label="Choque em Money"></div>
+    </div>
+    <div class="net-grid">
+      <div class="stage">
+        <div class="steps" aria-label="Etapas da rede"></div>
+        <svg id="brain" role="img" aria-label="Seis grupos de entradas, duas camadas de neurônios e a saída do VaR"></svg>
+        <div class="key"><span>Positiva</span><span>Negativa</span><span>Inativo</span>
+          <button id="play">▶ Ver o percurso</button></div>
+      </div>
+      <div class="reader">
+        <div id="readout" aria-live="polite"></div>
+        <div id="inspect"></div>
+      </div>
+    </div>
+    <details><summary>Como a rede aprendeu e o que as linhas representam</summary>
+      <p>A cada exemplo de treino, a rede comparou sua estimativa com a perda no percentil 95 de 4.096 trajetórias. O algoritmo Adam ajustou os pesos para reduzir o erro quadrático. O treino usou quedas de 2% e 10%. O caso sem choque fica fora desse intervalo.</p>
+      <p>Esta demonstração reproduz cálculos pré-computados da rede A da validação de 2018, semente 11. As entradas vêm da mesma carteira fictícia do gráfico. Os círculos preenchidos representam ativações positivas. As linhas mostram até três contribuições de maior magnitude por destino, agrupadas por tema na entrada. A cor indica o sinal da contribuição antes de somar o viés. Todas as conexões entram no cálculo.</p>
+      <p>A rede tenta reproduzir o simulador. A previsão da volatilidade observada pertence ao estudo B. <a href="#modelos">Comparar os erros dos dois estudos →</a></p>
+    </details>
+  </section>
   <section id="pregoes">
     <div class="bar"><h2>Carteira por pregão</h2><small id="unit"></small></div>
     <div class="scroll" tabindex="0" role="region" aria-label="Valores em dólares por pregão">
@@ -91,6 +121,12 @@
     <div id="scores" aria-live="polite">Carregando métricas…</div>
     <p>Erro absoluto médio em pontos percentuais. Quanto menor, melhor. As barras usam a escala do maior erro da seleção. O teste de 2019 a 2025 permanece reservado.</p>
     <p><a href="https://github.com/YUCAVALCANTE/project-resonance/blob/main/VALIDATION.md">Ler protocolo e limitações ↗</a></p>
+  </section>
+  <section id="dados">
+    <div class="bar"><h2>Atualização das fontes</h2><a href="https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/refresh.yml">Execuções ↗</a></div>
+    <div id="sources">Consultando indicadores…</div>
+    <p id="checked"></p>
+    <p>As datas indicam o período de referência de cada fonte. Os indicadores do Banco Central são informativos e não entram na simulação ou no treino.</p>
   </section>
   <div class="grid notes">
     <section id="metodo">

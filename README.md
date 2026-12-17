@@ -51,3 +51,11 @@ python -m resonance.benchmark
 Use --folder para localizar o ZIP setorial e --directory para escolher uma pasta privada de trabalho. O primeiro comando calcula as entradas, treina e avalia os modelos, gravando features.npz, report.json e os pesos da última janela em private/research. O segundo mede o tempo de consulta do estudo A. A execução completa pode levar alguns minutos. Somente o relatório agregado, revisado e copiado para docs/validation.json, alimenta a [comparação pública](https://yucavalcante.com/project-resonance/#modelos).
 
 O [protocolo](VALIDATION.md) descreve os cortes temporais. Os pesos e as observações individuais devem ficar fora do repositório.
+
+## Rede neural interativa
+
+[Explore o estudo A](https://yucavalcante.com/project-resonance/#rede). A demonstração usa o modelo da janela de 2018, semente de treino 11, em quatro cenários da carteira sintética de semente 42. Os números são pré-calculados. Não há treinamento no navegador. Para reproduzir após validate, execute `python -m resonance.trace private/research/A-11.npz docs/trace.json` e confira os testes antes de publicar.
+
+## Atualizações
+
+A [Action de indicadores](https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/refresh.yml) consulta os EUA e o BCB. O [painel de dados](https://yucavalcante.com/project-resonance/#dados) mostra a última referência de cada fonte. Veja o [procedimento de recuperação](RUNBOOK.md).
