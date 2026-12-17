@@ -2,36 +2,96 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Project Resonance · Choques setoriais</title>
-<meta name="description" content="Explore como uma queda no setor financeiro afeta uma carteira de 12 setores em 4.096 trajetórias sintéticas.">
+<title>Project Resonance · Risco da carteira</title>
+<meta name="description" content="Compare quatro cenários de choque financeiro em uma carteira de 12 setores com 4.096 trajetórias sintéticas.">
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
-<header><strong><svg width="42" height="32" viewBox="0 0 42 32" aria-hidden="true"><path d="M0 16H7L11 9L16 28L22 3L27 22L31 13L34 16H42" fill="none" stroke="#49decd" stroke-width="3"/></svg> Project Resonance</strong><a href="https://github.com/YUCAVALCANTE/project-resonance">GitHub ↗</a></header>
+<body id="painel">
+<nav class="rail" aria-label="Áreas">
+  <a href="#painel" data-icon="grid">Painel</a>
+  <a href="#cenarios" data-icon="wave">Cenários</a>
+  <a href="#pregoes" data-icon="table">Pregões</a>
+  <a href="#historico" data-icon="db">Dados</a>
+  <a href="#metodo" data-icon="book">Método</a>
+  <a class="bottom" href="https://github.com/YUCAVALCANTE/project-resonance" data-icon="code">GitHub</a>
+  <a href="https://yucavalcante.com/#project-resonance" data-icon="home">Portfólio</a>
+</nav>
+<aside>
+  <h2>Resonance</h2>
+  <a href="#painel" data-icon="wallet">Carteira simulada</a>
+  <a href="#cenarios" data-icon="layers">Comparar choques</a>
+  <h2>Simulação</h2>
+  <div id="choices" aria-label="Choque no setor financeiro"></div>
+  <h2>Setores <span>12</span></h2>
+  <div id="sectors"></div>
+  <a class="bottom" href="#metodo" data-icon="help">Como interpretar</a>
+</aside>
+<div class="workspace">
+<header>
+  <button id="toggle" aria-label="Alternar menu lateral" aria-expanded="true" data-icon="panel"></button>
+  <div class="crumb"><span>Carteira　/　</span><b>Project Resonance</b></div>
+  <a id="download" download="resonance-demo.json" data-icon="download">Baixar manifesto</a>
+  <a class="repo" href="https://github.com/YUCAVALCANTE/project-resonance" data-icon="code">GitHub</a>
+</header>
+<nav class="tabs" aria-label="Seções">
+  <a href="#painel">Visão geral</a><a href="#cenarios">Cenários <small>4</small></a>
+  <a href="#pregoes">Pregões <small>20</small></a><a href="#historico">Histórico</a><a href="#metodo">Metodologia</a>
+</nav>
 <main>
-<small>DEMONSTRAÇÃO · DADOS SINTÉTICOS</small>
-<h1>Choque no setor financeiro</h1>
-<p>Quanto uma queda em um dos 12 setores muda o risco da carteira nos próximos 20 pregões?</p>
-<section>
-<div class="row"><h2>Queda inicial em Money</h2><div id="controls" role="group" aria-label="Queda inicial"></div></div>
-<div id="stats" aria-live="polite">Carregando cenários…</div>
-</section>
-<section>
-<div class="row"><h2>Valor da carteira em US$</h2><span>4.096 trajetórias por cenário</span></div>
-<p class="legend"><b>━ Sem choque · mediana</b> <i>┄ Cenário · mediana</i> <i>▧ Faixa central de 90% do cenário</i></p>
-<svg id="plot" width="100%" role="img" aria-label="Evolução da carteira a partir de 100 dólares. Valores na tabela abaixo."></svg>
-<details><summary>Consultar tabela por pregão</summary>
-<table><thead><tr><th>Dia</th><th>Base P50</th><th>P5</th><th>P50</th><th>P95</th></tr></thead><tbody></tbody></table></details>
-</section>
-<h2>Como interpretar</h2>
-<p>O VaR 95% é o limite de perda que 5% das trajetórias ultrapassam. O ES 95% é a perda média nessa cauda. A diferença em pontos percentuais compara o VaR do cenário com o da carteira sem choque.</p>
-<p>Cada setor recebe 1/12 do capital a cada pregão, sem custos. A simulação usa os últimos 126 dos 800 pregões fictícios para estimar as relações entre setores. Os cenários usam a mesma sequência aleatória, com semente 42. Este experimento não prevê o mercado.</p>
-<a id="download" download="resonance-demo.json">Baixar manifesto da demonstração ↓</a>
-<section id="historico">
-<small>PESQUISA · EUA · SÉRIES REVISADAS</small>
-<h2>Cobertura histórica de 1998 a 2025</h2>
-<p>Os 12 setores e os fatores de mercado coincidiram em 7.043 pregões, de 2 de janeiro de 1998 a 31 de dezembro de 2025. Nenhuma dessas datas precisou de preenchimento.</p>
-<p>Esta conferência usa dados da <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">biblioteca de Kenneth French</a>. Os cenários acima continuam usando apenas dados fictícios.</p>
-<a href="https://github.com/YUCAVALCANTE/project-resonance/blob/main/VALIDATION.md">Ver método e validação ↗</a>
-</section>
-<footer><a href="https://yucavalcante.com/#project-resonance">Voltar ao portfólio ↗</a></footer>
-</main></html>
+  <section class="hero">
+    <div>
+      <h2>Demonstração · Dados sintéticos</h2>
+      <h1>Choque no setor financeiro</h1>
+      <div class="meta"><b id="active"></b><span data-icon="wallet">Carteira em USD</span><span data-icon="layers">12 setores</span></div>
+    </div>
+    <div class="orbit" aria-hidden="true"><i data-icon="wave"></i></div>
+    <div class="coverage">
+      <div>Setores na carteira <b>12 / 12</b></div><meter value="12" max="12">12 de 12</meter>
+      <div>Janela do grafo <b>126 / 800 pregões</b></div><meter value="126" max="800">126 de 800</meter>
+    </div>
+  </section>
+  <div class="grid">
+    <section class="risk">
+      <div class="bar"><h2>Risco da carteira</h2><small>Monte Carlo · 4.096 trajetórias</small></div>
+      <div class="headline" aria-live="polite"><strong>D+20<br><small>Pregões</small></strong>
+        <div><output id="var">…</output><div>VaR 95% do cenário</div></div>
+        <div class="delta"><output id="diff"></output><div>vs. sem choque</div></div>
+      </div>
+      <div class="legend"><span>Mediana do cenário</span><span>Sem choque</span><span>Faixa de 90%</span></div>
+      <svg id="plot" width="100%" role="img" aria-label="Valor da carteira em dólares a partir de US$ 100. Valores na tabela por pregão."></svg>
+      <div id="stats">Carregando cenários…</div>
+    </section>
+    <section id="cenarios">
+      <div class="bar"><h2>Cenários</h2><small>Money · USD</small></div>
+      <div class="label"><small>Choque inicial</small><small>VaR 95%</small></div>
+      <div id="controls" role="group" aria-label="Selecionar choque inicial"></div>
+      <div class="bar params"><h2>Parâmetros</h2><a href="#metodo">Método ›</a></div>
+      <dl><dt>Valor inicial</dt><dd>US$ 100,00</dd><dt>Peso por setor</dt><dd>1/12</dd>
+      <dt>Rebalanceamento</dt><dd>Diário</dd><dt>Semente</dt><dd>42</dd></dl>
+    </section>
+  </div>
+  <section id="pregoes">
+    <div class="bar"><h2>Carteira por pregão</h2><small id="unit"></small></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Valores em dólares por pregão">
+      <table><thead><tr><th>Pregão</th><th>Sem choque · P50</th><th>Cenário · P5</th><th>Cenário · P50</th><th>Cenário · P95</th><th>Diferença P50</th></tr></thead><tbody></tbody></table>
+    </div>
+    <button id="expand" aria-expanded="false">Ver todos os pregões ↓</button>
+  </section>
+  <div class="grid notes">
+    <section id="metodo">
+      <div class="bar"><h2>Como interpretar</h2></div>
+      <p>O <b>VaR 95%</b> é o limite de perda que 5% das trajetórias ultrapassam. O <b>ES 95%</b> é a perda média nesse grupo. A diferença entre os valores de VaR é calculada antes do arredondamento.</p>
+      <p>A faixa entre os percentis 5 e 95 contém os 90% centrais dos valores de cada pregão. P50 é a mediana. A diferença na tabela é a mediana do cenário menos a mediana sem choque, em dólares.</p>
+      <p>A queda inicial atinge o setor financeiro (Money). As relações entre setores vêm dos últimos 126 dos 800 pregões fictícios. Os quatro cenários usam os mesmos sorteios, sem custos de negociação. O experimento não prevê o mercado.</p>
+    </section>
+    <section id="historico">
+      <div class="bar"><h2>Pesquisa · EUA</h2><small>Séries revisadas</small></div>
+      <p><b>7.043 pregões · 1998 a 2025</b></p>
+      <p>Os 12 setores e os fatores de mercado coincidiram de 02/01/1998 a 31/12/2025, sem preenchimento. A conferência usa a <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">biblioteca de Kenneth French</a>. A simulação acima usa apenas dados sintéticos.</p>
+      <p><a href="https://github.com/YUCAVALCANTE/project-resonance/blob/main/VALIDATION.md">Consultar validação ↗</a></p>
+    </section>
+  </div>
+  <footer><a href="https://yucavalcante.com/#project-resonance">← Portfólio</a><a href="https://github.com/YUCAVALCANTE/project-resonance">GitHub ↗</a></footer>
+</main>
+</div>
+</body></html>
