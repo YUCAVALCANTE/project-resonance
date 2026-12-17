@@ -1,0 +1,24 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install '.[test]'
+      - run: pytest -q
+      - run: |
+          python -m resonance demo --seed 42 --output first.json
+          python -m resonance demo --seed 42 --output second.json
+          cmp first.json second.json
+          python -c "import json; assert json.load(open('first.json')) == json.load(open('docs/demo.json'))"
+          node --check docs/app.js

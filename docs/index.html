@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Resonance · Choques setoriais</title>
+<meta name="description" content="Explore como uma queda no setor financeiro afeta uma carteira de 12 setores em 4.096 trajetórias sintéticas.">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+<header><strong><svg width="42" height="32" viewBox="0 0 42 32" aria-hidden="true"><path d="M0 16H7L11 9L16 28L22 3L27 22L31 13L34 16H42" fill="none" stroke="#49decd" stroke-width="3"/></svg> Project Resonance</strong><a href="https://github.com/YUCAVALCANTE/project-resonance">GitHub ↗</a></header>
+<main>
+<small>DEMONSTRAÇÃO · DADOS SINTÉTICOS</small>
+<h1>Choque no setor financeiro</h1>
+<p>Quanto uma queda em um dos 12 setores muda o risco da carteira nos próximos 20 pregões?</p>
+<section>
+<div class="row"><h2>Queda inicial em Money</h2><div id="controls" role="group" aria-label="Queda inicial"></div></div>
+<div id="stats" aria-live="polite">Carregando cenários…</div>
+</section>
+<section>
+<div class="row"><h2>Valor da carteira em US$</h2><span>4.096 trajetórias por cenário</span></div>
+<p class="legend"><b>━ Sem choque · mediana</b> <i>┄ Cenário · mediana</i> <i>▧ Faixa central de 90% do cenário</i></p>
+<svg id="plot" width="100%" role="img" aria-label="Evolução da carteira a partir de 100 dólares. Valores na tabela abaixo."></svg>
+<details><summary>Consultar tabela por pregão</summary>
+<table><thead><tr><th>Dia</th><th>Base P50</th><th>P5</th><th>P50</th><th>P95</th></tr></thead><tbody></tbody></table></details>
+</section>
+<h2>Como interpretar</h2>
+<p>O VaR 95% é o limite de perda que 5% das trajetórias ultrapassam. O ES 95% é a perda média nessa cauda. A diferença em pontos percentuais compara o VaR do cenário com o da carteira sem choque.</p>
+<p>Cada setor recebe 1/12 do capital a cada pregão, sem custos. A simulação usa os últimos 126 dos 800 pregões fictícios para estimar as relações entre setores. Os cenários usam a mesma sequência aleatória, com semente 42. Este experimento não prevê o mercado.</p>
+<footer><a id="download" download="resonance-demo.json">Baixar manifesto ↓</a><a href="https://yucavalcante.com/">Yury Cavalcante ↗</a></footer>
+</main></html>
