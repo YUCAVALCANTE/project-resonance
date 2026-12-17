@@ -24,3 +24,4 @@ jobs:
           node --check docs/app.js
           node --check docs/network.js
           node --check docs/brasil.js
+          node --check docs/study.js

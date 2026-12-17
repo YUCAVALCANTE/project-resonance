@@ -4,6 +4,7 @@ import numpy as np
 
 SECTORS = "NoDur Durbl Manuf Enrgy Chems BusEq Telcm Utils Shops Hlth Money Other".split()
 PATHS, DAYS = 4096, 20
+SHOCKS = tuple(i//10 if i % 10 == 0 else i/10 for i in range(-100, 101))
 DT, KAPPA, GAMMA = 0.4, 0.25, 0.08
 
 
@@ -55,7 +56,7 @@ def run(seed):
     drift = 0.05 / 252 - np.diag(cov) / 2
     log_returns = sim_rng.normal(size=(PATHS, DAYS, 12)) @ np.linalg.cholesky(cov).T + drift
     scenarios = {}
-    for pct in [0, -2, -5, -10]:
+    for pct in SHOCKS:
         changes = pulse(w, pct / 100)
         values = portfolio(np.exp(log_returns + changes))
         loss = 100 * (1 - values[:, -1])

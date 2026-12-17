@@ -2,67 +2,135 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Project Resonance · Risco da carteira</title>
-<meta name="description" content="Compare quatro cenários de choque financeiro em uma carteira de 12 setores com 4.096 trajetórias sintéticas.">
+<title>Project Resonance · Dos EUA ao Brasil</title>
+<meta name="description" content="Investigue o que aconteceu com o Ibovespa e o dólar em dias de choque no setor financeiro americano. Compare cenários e calcule o impacto no caixa.">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="network.css">
-<script src="app.js?v=5" defer></script>
-<script src="network.js?v=6" defer></script>
+<script src="app.js?v=8" defer></script>
+<script src="study.js" defer></script>
+<script src="network.js?v=8" defer></script>
 <script src="brasil.js" defer></script>
 <link rel="stylesheet" href="brasil.css">
+<link rel="stylesheet" href="study.css">
+
 <body id="painel">
 <nav class="rail" aria-label="Áreas">
-  <a href="#painel" data-icon="grid">Painel</a>
-  <a href="#cenarios" data-icon="wave">Cenários</a>
+  <a href="#painel" data-icon="grid">Estudo</a>
+  <a href="#cenarios" data-icon="wave">Simular</a>
   <a href="#rede" data-icon="net">Rede</a>
-  <a href="#pregoes" data-icon="table">Pregões</a>
-  <a href="#modelos" data-icon="layers">Modelos</a>
-  <a href="#brasil" data-icon="wave">Brasil</a>
+  <a href="#modelos" data-icon="layers">Testes</a>
+  <a href="#brasil" data-icon="table">Brasil</a>
   <a href="#dados" data-icon="db">Dados</a>
   <a href="#metodo" data-icon="book">Método</a>
   <a class="bottom" href="https://github.com/YUCAVALCANTE/project-resonance" data-icon="code">GitHub</a>
   <a href="https://yucavalcante.com/#project-resonance" data-icon="home">Portfólio</a>
 </nav>
 <aside>
-  <h2>Resonance</h2>
-  <a href="#painel" data-icon="wallet">Carteira simulada</a>
-  <a href="#cenarios" data-icon="layers">Comparar choques</a>
-  <a href="#rede" data-icon="net">Explorar a rede</a>
-  <a href="#brasil" data-icon="db">Ibovespa e macro</a>
-  <h2>Simulação</h2>
-  <div id="choices" aria-label="Choque no setor financeiro"></div>
-  <h2>Setores <span>12</span></h2>
-  <div id="sectors"></div>
-  <a class="bottom" href="#metodo" data-icon="help">Como interpretar</a>
+  <h2>Pesquisa</h2>
+  <a href="#painel" data-icon="grid">EUA e Brasil</a>
+  <a href="#caixa" data-icon="wallet">Impacto no caixa</a>
+  <a href="#brasil" data-icon="table">Ibovespa e macro</a>
+  <h2>Laboratório</h2>
+  <a href="#cenarios" data-icon="wave">Risco da carteira · EUA</a>
+  <a href="#rede" data-icon="net">Rede neural</a>
+  <a href="#modelos" data-icon="layers">Validar modelos</a>
+  <h2>Atalhos</h2>
+  <div id="choices" aria-label="Atalhos de choque"></div>
+  <a href="#dados" class="bottom" data-icon="db">Fontes e horários</a>
+  <a href="#metodo" data-icon="help">Como interpretar</a>
 </aside>
 <div class="workspace">
 <header>
   <button id="toggle" aria-label="Alternar menu lateral" aria-expanded="true" data-icon="panel"></button>
-  <div class="crumb"><span>Carteira　/　</span><b>Project Resonance</b></div>
-  <a id="download" download="resonance-demo.json" data-icon="download">Baixar manifesto</a>
+  <div class="crumb"><b>Project Resonance</b><span>　/　Pesquisa financeira</span></div>
+  <a id="download" download="resonance-demo.json" data-icon="download">Exportar cenário</a>
   <a class="repo" href="https://github.com/YUCAVALCANTE/project-resonance" data-icon="code">GitHub</a>
 </header>
 <nav class="tabs" aria-label="Seções">
-  <a href="#painel">Visão geral</a><a href="#cenarios">Cenários <small>4</small></a>
-  <a href="#rede">Rede neural</a><a href="#modelos">Validação</a><a href="#brasil">Brasil</a><a href="#pregoes">Pregões <small>20</small></a><a href="#dados">Dados</a><a href="#metodo">Metodologia</a>
+  <a href="#painel">EUA → Brasil</a><a href="#caixa">Meu caixa</a><a href="#cenarios">Simulador</a>
+  <a href="#rede">Rede neural</a><a href="#modelos">Validação</a><a href="#brasil">Modelo Brasil</a>
+  <a href="#dados">Dados e horários</a><a href="#metodo">Método</a>
 </nav>
 <main>
-  <section class="hero">
+  <section class="intro" data-page="painel">
     <div>
-      <h2>Demonstração · Dados sintéticos</h2>
-      <h1>Choque no setor financeiro</h1>
-      <div class="meta"><b id="active"></b><span data-icon="wallet">Carteira em USD</span><span data-icon="layers">12 setores</span></div>
-      <a href="#rede" class="explore" data-icon="net">Ver como a rede calcula o risco →</a>
+      <h2>Estudo de eventos · 2003 a 2018</h2>
+      <h1>Como a bolsa e o dólar se movem quando o setor financeiro dos EUA oscila?</h1>
+      <p>O Project Resonance compara movimentos do setor financeiro americano com a bolsa brasileira e o dólar. Escolha uma alta ou queda para investigar o histórico e testar o efeito no seu caixa.</p>
     </div>
-    <div class="orbit" aria-hidden="true"><i data-icon="wave"></i></div>
-    <div class="coverage">
-      <div>Setores na carteira <b>12 / 12</b></div><meter value="12" max="12">12 de 12</meter>
-      <div>Janela do grafo <b>126 / 800 pregões</b></div><meter value="126" max="800">126 de 800</meter>
-    </div>
+    <a class="clockcard" href="#dados">
+      <b>Atualização automática ↗</b>
+      <span>Segunda a sexta · Brasília</span>
+      <strong>08h17　19h17　22h47</strong>
+      <span class="next-time"></span>
+    </a>
   </section>
-  <div class="grid">
+  <section id="driver" data-page="painel caixa cenarios rede">
+    <div class="shockbox">
+      <label for="shock">Variação diária nos EUA</label>
+      <div><input type="number" id="shock" min="-10" max="10" step="0.1" value="-5" aria-label="Variação do setor financeiro em percentual">%</div>
+    </div>
+    <div class="track">
+      <input id="slide" type="range" min="-100" max="100" step="1" value="-50" aria-label="Variação do setor financeiro americano">
+      <div><span>−10% · Queda</span><button id="reset">0% · Referência</button><span>Alta · +10%</span></div>
+    </div>
+    <div class="scope">
+      <span>Período observado no Brasil</span>
+      <div id="horizons" role="group" aria-label="Horizonte da comparação">
+        <button data-h="0">Mesmo dia</button><button data-h="1">+1 pregão</button><button data-h="5">+5</button><button data-h="20">+20</button>
+      </div>
+    </div>
+    <div class="sim-label">Carteira fictícia · 12 setores<br>Horizonte fixo de 20 pregões</div>
+  </section>
+  <section id="observado" data-page="painel">
+    <div class="bar"><h2>O que aconteceu no Brasil</h2><label><input id="exclude" type="checkbox"> Excluir 2008</label></div>
+    <div class="evidence">
+      <div>
+        <div class="sample" id="count"></div>
+        <div id="outcome" aria-live="polite">Carregando o estudo…</div>
+        <div id="ranges"></div>
+        <div class="keyline">A faixa cobre os 50% centrais dos casos. O ponto marca a mediana e o traço vertical marca zero.</div>
+      </div>
+      <div class="interpret">
+        <h2>Leitura econômica</h2>
+        <div id="reading"></div>
+        <a href="#caixa">Calcular o efeito em reais →</a>
+      </div>
+    </div>
+    <div id="timeline"></div>
+    <details class="study-info"><summary>Como foram escolhidos os dias e o que limita a conclusão?</summary>
+      <p>Usamos o retorno diário do setor financeiro americano (Money), ponderado por valor de mercado. Uma queda de 5% seleciona os dias com queda de 5% ou mais. Para uma alta, a regra é simétrica. Em zero, mostramos todas as datas elegíveis como referência.</p>
+      <p>“Mesmo dia” compara com o pregão anterior da B3. Nos demais horizontes medimos do fechamento da data selecionada até o 1º, 5º ou 20º pregão seguinte. A cotação do dólar é a de venda do Banco Central nas mesmas datas. Só entram dias com os quatro horizontes completos.</p>
+      <p>Os horários de negociação e de apuração do câmbio diferem. No mesmo dia os mercados podem responder às mesmas notícias. As janelas se sobrepõem e as crises concentram observações. Contamos datas, sem presumir eventos independentes. Excluir 2008 retira os eventos iniciados naquele ano. Com menos de dez datas, ocultamos as estimativas. <a href="#metodo">Fontes e método →</a></p>
+    </details>
+  </section>
+  <section id="caixa" data-page="painel caixa">
+    <div class="bar"><h2>Impacto no caixa</h2><small>Exemplo hipotético</small></div>
+    <div class="cash-grid">
+      <div>
+        <h3>Quanto isso representa em reais?</h3>
+        <div class="fields">
+          <label>Exposição<select id="exposure"><option value="pay">Importador · pagar em dólar</option><option value="receive">Exportador · receber em dólar</option><option value="stock">Carteira que replica o Ibovespa</option></select></label>
+          <label><span id="currency">Valor em US$</span><input id="amount" type="number" value="10000" min="0" max="1000000000000" step="any"></label>
+        </div>
+        <div class="fields">
+          <label>Variação aplicada<select id="case"><option value="1">Mediana histórica</option><option value="0">Percentil 25</option><option value="2">Percentil 75</option><option value="custom">Definir manualmente</option></select></label>
+          <label><span id="asset">Dólar (%)</span><input id="custom" type="number" min="-100" max="1000" step="any" readonly></label>
+        </div>
+        <div id="rate"></div><div id="cash-rule"></div>
+      </div>
+      <div class="balance" aria-live="polite"></div>
+    </div>
+    <p>Conta simplificada, sem impostos, custos ou proteção cambial. Aplicamos uma variação histórica a um valor de hoje. O resultado não é uma previsão.</p>
+  </section>
+  <section class="paths" data-page="painel caixa">
+    <a href="#cenarios"><small>Simulação · EUA</small><b>Quanto a carteira pode perder? →</b><span>4.096 trajetórias em 20 pregões.</span></a>
+    <a href="#brasil"><small>Previsão · Brasil</small><b>Os indicadores melhoram a previsão? →</b><span>Compare o erro das redes com e sem dólar, Selic e IPCA.</span></a>
+    <a href="#dados"><small>Monitoramento</small><b>O que já foi atualizado? →</b><span id="last-home">Consulte horários e cobertura.</span></a>
+  </section>
+  <div class="grid" data-page="cenarios">
     <section class="risk">
-      <div class="bar"><h2>Risco da carteira</h2><small>Monte Carlo · 4.096 trajetórias</small></div>
+      <div class="bar"><h2>Risco da carteira · EUA</h2><small>Monte Carlo · 4.096 trajetórias</small></div>
       <div class="headline" aria-live="polite"><strong>D+20<br><small>Pregões</small></strong>
         <div><output id="var">…</output><div>VaR 95% do cenário</div></div>
         <div class="delta"><output id="diff"></output><div>vs. sem choque</div></div>
@@ -72,20 +140,21 @@
       <div id="stats">Carregando cenários…</div>
     </section>
     <section id="cenarios">
-      <div class="bar"><h2>Cenários</h2><small>Money · USD</small></div>
-      <div class="label"><small>Choque inicial</small><small>VaR 95%</small></div>
+      <div class="bar"><h2>Comparar cenários</h2><small>USD</small></div>
+      <p id="active"></p><div class="label"><small>Choque inicial</small><small>VaR 95%</small></div>
       <div id="controls" role="group" aria-label="Selecionar choque inicial"></div>
       <div class="bar params"><h2>Parâmetros</h2><a href="#metodo">Método ›</a></div>
       <dl><dt>Valor inicial</dt><dd>US$ 100,00</dd><dt>Peso por setor</dt><dd>1/12</dd>
       <dt>Rebalanceamento</dt><dd>Diário</dd><dt>Semente</dt><dd>42</dd></dl>
     </section>
   </div>
-  <section id="rede">
+  <section data-page="cenarios" class="explain"><p id="sim-explain"></p><p><a href="#rede">Como a rede estima essa perda? →</a></p></section>
+  <section id="rede" data-page="rede">
     <div class="bar"><h2>Rede neural · Estudo A</h2><small>Exemplo sintético</small></div>
     <div class="net-top">
       <div><h3>Do choque à estimativa de perda</h3>
         <div class="net-sub">Escolha um choque e acompanhe o cálculo, camada por camada.</div></div>
-      <div id="net-controls" role="group" aria-label="Choque em Money"></div>
+      <span id="domain"></span><div id="net-controls" role="group" aria-label="Choque em Money"></div>
     </div>
     <div class="net-grid">
       <div class="stage">
@@ -100,19 +169,19 @@
       </div>
     </div>
     <details><summary>Como a rede aprendeu e o que as linhas representam</summary>
-      <p>A cada exemplo de treino, a rede comparou sua estimativa com a perda no percentil 95 de 4.096 trajetórias. O algoritmo Adam ajustou os pesos para reduzir o erro quadrático. O treino usou quedas de 2% e 10%. O caso sem choque fica fora desse intervalo.</p>
+      <p>A cada exemplo de treino, a rede comparou sua estimativa com a perda no percentil 95 de 4.096 trajetórias. O algoritmo Adam ajustou os pesos para reduzir o erro quadrático. O treino usou quedas de 2% e 10%. Quedas inferiores a 2%, ausência de choque e altas ficam fora desse intervalo.</p>
       <p>Esta demonstração reproduz cálculos pré-computados da rede A da validação de 2018, semente 11. As entradas vêm da mesma carteira fictícia do gráfico. Os círculos preenchidos representam ativações positivas. As linhas mostram até três contribuições de maior magnitude por destino, agrupadas por tema na entrada. A cor indica o sinal da contribuição antes de somar o viés. Todas as conexões entram no cálculo.</p>
       <p>A rede tenta reproduzir o simulador. A previsão da volatilidade observada pertence ao estudo B. <a href="#modelos">Comparar os erros dos dois estudos →</a></p>
     </details>
   </section>
-  <section id="pregoes">
+  <section id="pregoes" data-page="cenarios">
     <div class="bar"><h2>Carteira por pregão</h2><small id="unit"></small></div>
     <div class="scroll" tabindex="0" role="region" aria-label="Valores em dólares por pregão">
       <table><thead><tr><th>Pregão</th><th>Sem choque · P50</th><th>Cenário · P5</th><th>Cenário · P50</th><th>Cenário · P95</th><th>Diferença P50</th></tr></thead><tbody></tbody></table>
     </div>
     <button id="expand" aria-expanded="false">Ver todos os pregões ↓</button>
   </section>
-  <section id="modelos">
+  <section id="modelos" data-page="modelos">
     <div class="bar"><h2>Validação dos modelos</h2><small>Dados revisados · EUA</small></div>
     <div class="filters">
       <label>Estudo <select id="study">
@@ -126,7 +195,7 @@
     <p>Erro absoluto médio em pontos percentuais. Quanto menor, melhor. As barras usam a escala do maior erro da seleção. O teste de 2019 a 2025 permanece reservado.</p>
     <p><a href="https://github.com/YUCAVALCANTE/project-resonance/blob/main/VALIDATION.md">Ler protocolo e limitações ↗</a></p>
   </section>
-  <section id="brasil">
+  <section id="brasil" data-page="brasil">
     <div class="bar"><h2>Brasil · Ibovespa</h2><a href="https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/train.yml">Treino mensal ↗</a></div>
     <div class="br-grid">
       <div>
@@ -150,13 +219,31 @@
       <p>Para seguir à revisão, a BR1 precisa superar os três comparadores nas duas métricas. Não há promoção automática. As quatro ações são conferidas separadamente e ficam fora do treino até a conciliação dos eventos corporativos.</p>
     </details>
   </section>
-  <section id="dados">
+  <section data-page="dados" class="agenda">
+    <div class="bar"><h2>Rotina automática</h2><small>Brasília</small></div>
+    <p><b class="next-time"></b> · Não é preciso iniciar as consultas ou o treino manualmente.</p>
+    <div class="times">
+      <div><small>Segunda a sexta</small><strong>08h17 · 19h17 · 22h47</strong>Consulta das fontes</div>
+      <div><small>Todo sábado</small><strong>09h37</strong>Conferência semanal</div>
+      <div><small>Dia 1 de cada mês</small><strong>06h47</strong>Novo treino se houver dados elegíveis</div>
+    </div>
+    <p>Horários previstos. A página confere as atualizações a cada 15 minutos enquanto está visível. Cada fonte tem seu próprio calendário. O estudo de 2003–2018 e as simulações ficam fixos para permitir a reprodução.</p>
+  </section>
+  <section id="dados" data-page="dados">
     <div class="bar"><h2>Atualização das fontes</h2><a href="https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/refresh.yml">Execuções ↗</a></div>
     <div id="sources">Consultando indicadores…</div>
     <p id="checked"></p>
     <p>As datas indicam o período de referência de cada fonte. O estudo brasileiro usa séries históricas do Banco Central. O simulador americano continua com dados sintéticos.</p>
   </section>
-  <div class="grid notes">
+  <section class="explain" data-page="metodo">
+    <div class="bar"><h2>Três perguntas, três métodos</h2></div>
+    <p><b>1. O que aconteceu no Brasil?</b> Cruzamos a carteira Money da <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">biblioteca de Kenneth French</a>, os fechamentos do <a href="https://sistemaswebb3-listados.b3.com.br/indexStatisticsPage/daily-evolution/IBOVESPA?language=pt-br">Ibovespa na B3</a> e o <a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/3?formato=json">dólar de venda do BCB</a>. A análise descritiva usa 2003–2018 para manter o período de teste reservado. <a href="events.json" download>Baixar estatísticas</a></p>
+    <p><b>2. Quanto uma carteira fictícia pode perder?</b> No simulador, aplicamos uma única variação ao setor financeiro dos EUA e comparamos o risco em 20 pregões. A rede A tenta reproduzir o cálculo. O cenário selecionado não altera os testes históricos.</p>
+    <p><b>3. Os modelos conseguem antecipar o risco?</b> Nos EUA avaliamos se simulações ajudam a prever a volatilidade. No Brasil testamos se Selic, dólar e IPCA melhoram a previsão para o Ibovespa. Erros menores indicam maior precisão nas datas avaliadas.</p>
+    <p><b>Até onde vai a leitura econômica?</b> O dólar pode alterar preços de insumos e o custo de uma dívida em moeda estrangeira. A capacidade de repassar custos, a proteção cambial e o prazo dos contratos afetam o resultado. Uma variação na bolsa não mede diretamente a produção ou o emprego. O estudo não estima o efeito sobre o PIB, a inflação ou a Selic. <a href="https://www.bcb.gov.br/controleinflacao/transmissaopoliticamonetaria">Canais de transmissão segundo o Banco Central ↗</a></p>
+    <p><a href="#painel">Voltar ao estudo →</a></p>
+  </section>
+  <div class="grid notes" data-page="metodo">
     <section id="metodo">
       <div class="bar"><h2>Como interpretar</h2></div>
       <p>O <b>VaR 95%</b> é o limite de perda que 5% das trajetórias ultrapassam. O <b>ES 95%</b> é a perda média nesse grupo. A diferença entre os valores de VaR é calculada antes do arredondamento.</p>
@@ -166,10 +253,11 @@
     <section id="historico">
       <div class="bar"><h2>Pesquisa · EUA</h2><small>Séries revisadas</small></div>
       <p><b>7.043 pregões · 1998 a 2025</b></p>
-      <p>Os 12 setores e os fatores de mercado coincidiram de 02/01/1998 a 31/12/2025, sem preenchimento. A conferência usa a <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">biblioteca de Kenneth French</a>. A simulação acima usa apenas dados sintéticos.</p>
+      <p>Os 12 setores e os fatores de mercado coincidiram de 02/01/1998 a 31/12/2025, sem preenchimento. A conferência usa a <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">biblioteca de Kenneth French</a>. A simulação da carteira usa apenas dados sintéticos.</p>
       <p><a href="https://github.com/YUCAVALCANTE/project-resonance/blob/main/VALIDATION.md">Consultar validação ↗</a></p>
     </section>
   </div>
+  <details data-page="cenarios" class="study-info"><summary>Ver os 12 setores da carteira</summary><div id="sectors"></div></details>
   <footer><a href="https://yucavalcante.com/#project-resonance">← Portfólio</a><a href="https://github.com/YUCAVALCANTE/project-resonance">GitHub ↗</a></footer>
 </main>
 </div>

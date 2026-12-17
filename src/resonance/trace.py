@@ -1,4 +1,4 @@
-"""Trace the trained A network on the four public synthetic examples."""
+"""Trace the trained A network on the synthetic scenario grid."""
 import argparse
 import json
 from pathlib import Path
@@ -7,7 +7,7 @@ import numpy as np
 
 from .features import SCHEMAS, scenario
 from .mlp import forward, predict
-from .simulation import SECTORS, synthetic
+from .simulation import SECTORS, SHOCKS, synthetic
 
 
 def links(signal, weight, groups=None):
@@ -27,7 +27,7 @@ def trace(model, seed=42):
     params = [model[f"p{i}"] for i in range(6)]
     mu, sd = model["scale"]
     cases = {}
-    for n in [0, -2, -5, -10]:
+    for n in SHOCKS:
         features, _ = scenario(x, SECTORS.index("Money"), n/100)
         pred = predict(model, features[None, :], SCHEMAS["A"])[0]
         z = (features-mu)/sd
