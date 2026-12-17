@@ -1,53 +1,138 @@
-const $ = s => document.querySelector(s);
+const $ = selector => document.querySelector(selector);
 const fmt = n => n.toFixed(2).replace('.', ',');
-let url;
+const signed = n => (n >= .005 ? '+' : '') + fmt(Math.abs(n) < .005 ? 0 : n);
+const icons = {
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  wave:'M1 12h5l3-8 5 16 3-8h6',
+  table:'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
+  db:'M3 6a9 3 0 1 0 18 0a9 3 0 1 0-18 0v12a9 3 0 0 0 18 0V6M3 12a9 3 0 0 0 18 0',
+  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  code:'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+  home:'M3 10l9-8 9 8v11h-6v-7H9v7H3z',
+  wallet:'M20 8H4a2 2 0 0 1 0-4h13v4M2 6v13q0 2 2 2h16V8M21 12h-6v5h6z',
+  layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17v.2',
+  panel:'M3 4h18v16H3zM10 4v16',
+  download:'M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6',
+  down:'M3 6l7 7 4-4 7 8m-6 0h6v-6',
+  flat:'M3 12h18'
+};
+const icon = key => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[key]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
 
-function show(data, shock) {
-  const base = data.scenarios[0], chosen = data.scenarios[shock];
-  const diff = chosen.var95 - base.var95;
-  for (const button of document.querySelectorAll('button')) {
-    button.setAttribute('aria-pressed', Number(button.value) === shock);
+function markSection() {
+  for (const link of document.querySelectorAll('a[href^="#"]')) {
+    if (link.hash === (location.hash || '#painel')) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
   }
-  $('#stats').innerHTML = [
-    ['VaR sem choque', fmt(base.var95)+'%'],
-    ['VaR do cenário', fmt(chosen.var95)+'%'],
-    ['Diferença', (diff > 0 ? '+' : '')+fmt(diff)+' p.p.'],
-    ['ES do cenário', fmt(chosen.es95)+'%']
-  ].map(([name,value]) => '<div><span>'+name+'</span><output>'+value+'</output></div>').join('');
-  const [low, mid, high] = chosen.bands.map(a => [100,...a]);
-  const ref = [100,...base.bands[1]];
-  $('tbody').innerHTML = mid.map((m,i) => '<tr><th scope="row">'+i+'</th>'+
-    [ref[i],low[i],m,high[i]].map(n => '<td>'+fmt(n)+'</td>').join('')+'</tr>').join('');
+}
+markSection();
+window.addEventListener('hashchange',markSection);
+const compact = matchMedia('(max-width:1150px)');
+function menu(open) {
+  document.body.classList.toggle('collapsed',!compact.matches && !open);
+  document.body.classList.toggle('open',compact.matches && open);
+  $('#toggle').setAttribute('aria-expanded',open);
+}
+menu(!compact.matches);
+compact.onchange = () => menu(!compact.matches);
+$('#toggle').onclick = () => menu($('#toggle').getAttribute('aria-expanded') !== 'true');
+document.addEventListener('click', e => {
+  if (compact.matches && !e.target.closest('#toggle') &&
+      (!e.target.closest('aside') || e.target.closest('a,button'))) menu(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape' && document.body.classList.contains('open')) {
+    menu(false);
+    $('#toggle').focus();
+  }
+});
+
+function draw(base, chosen) {
   const width = $('#plot').clientWidth;
-  const x = i => 34 + i*(width-54)/20;
-  const y = v => 135 - (v-100)*18;
-  const points = a => a.map((v,i) => x(i)+','+y(v));
+  const x = i => 49 + i*(width-76)/20;
+  const y = v => 81 - (v-100)*11;
+  const points = a => [100,...a].map((v,i) => x(i)+','+y(v));
+  const [low, mid, high] = chosen.bands;
   let svg = '';
-  for (let v=94; v<=106; v+=2) {
-    svg += `<path d="M34 ${y(v)}H${width-20}" stroke="#395369"/>
-      <text x="0" y="${y(v)+4}" fill="#aec2d6">${v}</text>`;
+  for (let v=94; v<=106; v+=3) {
+    svg += `<path d="M49 ${y(v)}H${width-27}" stroke="#d9e2ea" stroke-dasharray="3 3"/>
+      <text x="38" y="${y(v)+4}" text-anchor="end">${v}</text>`;
   }
   for (let i=0; i<=20; i+=5) {
-    svg += `<text x="${x(i)}" y="274" fill="#aec2d6" text-anchor="middle">D${i}</text>`;
+    svg += `<text x="${x(i)}" y="170" text-anchor="middle">D${i}</text>`;
   }
-  $('#plot').innerHTML = `<g font-size="12">${svg}</g>
-    <polygon points="${points(high).concat(points(low).reverse()).join(' ')}" fill="#88b8ff" opacity=".19"/>
-    <polyline points="${points(ref).join(' ')}" fill="none" stroke="#49decd" stroke-width="3"/>
-    <polyline points="${points(mid).join(' ')}" fill="none" stroke="#88b8ff" stroke-width="3" stroke-dasharray="7 5"/>`;
+  $('#plot').innerHTML = `<defs><pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4" fill="#ebfafb"/><circle cx="2" cy="2" r=".85" fill="#76ccd6"/></pattern></defs>
+    <g font-size="11" font-family="Consolas,monospace" fill="#596a7e">${svg}</g>
+    <polygon points="${points(high).concat(points(low).reverse()).join(' ')}" fill="url(#dots)" stroke="#92d7df"/>
+    <polyline points="${points(base.bands[1]).join(' ')}" fill="none" stroke="#586b81" stroke-width="1.8" stroke-dasharray="5 4"/>
+    <polyline points="${points(mid).join(' ')}" fill="none" stroke="#008a9e" stroke-width="2.4"/>
+    <circle cx="${x(20)}" cy="${y(mid.at(-1))}" r="4" fill="#009bad" stroke="white"/>`;
+}
+
+let expanded = false;
+function rows() {
+  document.querySelectorAll('tbody tr').forEach((row,i) => row.hidden = !expanded && i%5 !== 0);
+  $('#expand').textContent = expanded ? 'Ver resumo de 5 em 5 pregões ↑' : 'Ver todos os pregões ↓';
+  $('#expand').setAttribute('aria-expanded',expanded);
+}
+$('#expand').onclick = () => {
+  expanded = !expanded;
+  rows();
+  if (!expanded) $('#pregoes').scrollIntoView();
+};
+
+let url;
+function show(data, shock) {
+  const base = data.scenarios[0], chosen = data.scenarios[shock];
+  for (const button of document.querySelectorAll('button[value]')) {
+    button.setAttribute('aria-pressed', Number(button.value) === shock);
+  }
+  const name = shock ? 'Choque de '+shock+'%' : 'Sem choque';
+  $('#active').textContent = name;
+  $('#unit').textContent = name + ' · USD';
+  $('#var').textContent = fmt(chosen.var95)+'%';
+  $('#diff').textContent = signed(chosen.var95-base.var95)+' p.p.';
+  $('#stats').innerHTML = [
+    ['VaR sem choque',fmt(base.var95)+'%'],
+    ['ES 95% do cenário',fmt(chosen.es95)+'%'],
+    ['Mediana D+20','US$ '+fmt(chosen.bands[1].at(-1))]
+  ].map(([title,value]) => '<div><span>'+title+'</span><output>'+value+'</output></div>').join('');
+  const [low, mid, high] = chosen.bands.map(a => [100,...a]);
+  const ref = [100,...base.bands[1]];
+  $('tbody').innerHTML = mid.map((m,i) => '<tr><th scope="row">D+'+i+'</th>'+
+    [ref[i],low[i],m,high[i]].map(n => '<td>'+fmt(n)+'</td>').join('')+
+    '<td>'+signed(m-ref[i])+'</td></tr>').join('');
+  rows();
+  draw(base,chosen);
   if (url) URL.revokeObjectURL(url);
   url = URL.createObjectURL(new Blob([JSON.stringify({...data, shock_pct:shock}, null, 2)], {type:'application/json'}));
   $('#download').href = url;
 }
 
 fetch('demo.json').then(r => r.json()).then(data => {
+  const names = ['Consumo básico','Bens duráveis','Manufatura','Energia','Química','Equipamentos',
+    'Telecomunicações','Serviços públicos','Comércio','Saúde','Financeiro','Outros'];
+  $('#sectors').innerHTML = data.sectors.map((id,i) =>
+    `<div class="${id===data.target?'money':''}">${names[i]}<em>${id}</em></div>`).join('');
   let current = -5;
+  const max = Math.max(...Object.values(data.scenarios).map(s => s.var95));
   for (const n of [0,-2,-5,-10]) {
-    const button = document.createElement('button');
-    button.value = n;
-    button.textContent = n+'%';
-    button.onclick = () => show(data, current = n);
-    $('#controls').append(button);
+    const value = data.scenarios[n].var95;
+    for (const target of ['#controls','#choices']) {
+      const button = document.createElement('button');
+      button.value = n;
+      button.innerHTML = target==='#choices'
+        ? icon(n?'down':'flat')+(n?'Queda de '+Math.abs(n)+'%':'Sem choque')
+        : `<span>${n?n+'%':'Sem choque'}</span><i style="--size:${100*value/max}%"></i><b>${fmt(value)}%</b>`;
+      button.onclick = () => {
+        show(data, current = n);
+        if (target==='#choices') location.hash = 'painel';
+      };
+      $(target).append(button);
+    }
   }
   show(data,current);
-  window.addEventListener('resize', () => show(data,current));
+  new ResizeObserver(() => draw(data.scenarios[0],data.scenarios[current])).observe($('#plot'));
 }).catch(() => $('#stats').textContent = 'Não foi possível carregar os dados. Recarregue a página.');
