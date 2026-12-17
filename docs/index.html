@@ -7,7 +7,9 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="network.css">
 <script src="app.js?v=5" defer></script>
-<script src="network.js" defer></script>
+<script src="network.js?v=6" defer></script>
+<script src="brasil.js" defer></script>
+<link rel="stylesheet" href="brasil.css">
 <body id="painel">
 <nav class="rail" aria-label="Áreas">
   <a href="#painel" data-icon="grid">Painel</a>
@@ -15,6 +17,7 @@
   <a href="#rede" data-icon="net">Rede</a>
   <a href="#pregoes" data-icon="table">Pregões</a>
   <a href="#modelos" data-icon="layers">Modelos</a>
+  <a href="#brasil" data-icon="wave">Brasil</a>
   <a href="#dados" data-icon="db">Dados</a>
   <a href="#metodo" data-icon="book">Método</a>
   <a class="bottom" href="https://github.com/YUCAVALCANTE/project-resonance" data-icon="code">GitHub</a>
@@ -25,6 +28,7 @@
   <a href="#painel" data-icon="wallet">Carteira simulada</a>
   <a href="#cenarios" data-icon="layers">Comparar choques</a>
   <a href="#rede" data-icon="net">Explorar a rede</a>
+  <a href="#brasil" data-icon="db">Ibovespa e macro</a>
   <h2>Simulação</h2>
   <div id="choices" aria-label="Choque no setor financeiro"></div>
   <h2>Setores <span>12</span></h2>
@@ -40,7 +44,7 @@
 </header>
 <nav class="tabs" aria-label="Seções">
   <a href="#painel">Visão geral</a><a href="#cenarios">Cenários <small>4</small></a>
-  <a href="#rede">Rede neural</a><a href="#modelos">Validação</a><a href="#pregoes">Pregões <small>20</small></a><a href="#dados">Dados</a><a href="#metodo">Metodologia</a>
+  <a href="#rede">Rede neural</a><a href="#modelos">Validação</a><a href="#brasil">Brasil</a><a href="#pregoes">Pregões <small>20</small></a><a href="#dados">Dados</a><a href="#metodo">Metodologia</a>
 </nav>
 <main>
   <section class="hero">
@@ -122,11 +126,35 @@
     <p>Erro absoluto médio em pontos percentuais. Quanto menor, melhor. As barras usam a escala do maior erro da seleção. O teste de 2019 a 2025 permanece reservado.</p>
     <p><a href="https://github.com/YUCAVALCANTE/project-resonance/blob/main/VALIDATION.md">Ler protocolo e limitações ↗</a></p>
   </section>
+  <section id="brasil">
+    <div class="bar"><h2>Brasil · Ibovespa</h2><a href="https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/train.yml">Treino mensal ↗</a></div>
+    <div class="br-grid">
+      <div>
+        <h3>Os indicadores ajudam a prever a volatilidade?</h3>
+        <p>Comparamos a volatilidade anualizada dos 20 pregões seguintes com quatro estimativas. A rede BR1 acrescenta dólar, Selic e IPCA ao histórico do índice.</p>
+        <div class="br-tools"><label>Erro <select id="br-metric"><option value="mae">Absoluto médio</option><option value="rmse">Raiz do erro quadrático médio</option></select></label><small>Menor é melhor</small></div>
+        <div id="br-bars" aria-live="polite">Carregando validação…</div>
+      </div>
+      <div class="br-quality">
+        <small>Monitoramento · Dados revisados</small>
+        <h3 id="br-decision">Conferindo modelo</h3>
+        <p id="br-summary"></p>
+        <dl id="br-dates"></dl>
+        <a id="br-report" href="brasil.json">Consultar métricas ↗</a>
+      </div>
+    </div>
+    <div id="br-coverage"></div>
+    <details><summary>De onde vêm os dados e como o modelo é avaliado</summary>
+      <p>As redes usam o Ibovespa da B3. A BR1 inclui a variação logarítmica do dólar e a Selic acumulada em 20 observações, além do último IPCA divulgado pelo IBGE. O modelo só usa informações de datas anteriores para os indicadores macroeconômicos.</p>
+      <p>O treino usa janelas de 2016 a 2018 e de 2026 em diante, sem atravessar o intervalo reservado. As últimas 60 decisões com resposta conhecida ficam para avaliação. As janelas se sobrepõem e os erros podem variar muito em períodos turbulentos.</p>
+      <p>Para seguir à revisão, a BR1 precisa superar os três comparadores nas duas métricas. Não há promoção automática. As quatro ações são conferidas separadamente e ficam fora do treino até a conciliação dos eventos corporativos.</p>
+    </details>
+  </section>
   <section id="dados">
     <div class="bar"><h2>Atualização das fontes</h2><a href="https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/refresh.yml">Execuções ↗</a></div>
     <div id="sources">Consultando indicadores…</div>
     <p id="checked"></p>
-    <p>As datas indicam o período de referência de cada fonte. Os indicadores do Banco Central são informativos e não entram na simulação ou no treino.</p>
+    <p>As datas indicam o período de referência de cada fonte. O estudo brasileiro usa séries históricas do Banco Central. O simulador americano continua com dados sintéticos.</p>
   </section>
   <div class="grid notes">
     <section id="metodo">

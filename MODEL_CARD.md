@@ -20,3 +20,11 @@ As 28 colunas comuns incluem retorno composto e volatilidade anualizada de 20 pr
 As simulações usam covariância dos últimos 126 pregões com 10⁻¹⁰ na diagonal. Cada data tem fluxos aleatórios separados por tarefa. A volatilidade e a perda simulada são alvos distintos. Nenhuma previsão histórica é usada no painel de cenários.
 
 Os arquivos NPZ de 2018 contêm nomes das colunas, pesos, vieses, escalas, semente e datas de corte. Carregue com numpy.load e allow_pickle=False. A função predict exige a ordem de colunas definida em SCHEMAS. Os arquivos servem para inferência e não guardam os momentos do otimizador.
+
+## Brasil · Monitoramento mensal
+
+A BR0 recebe retorno composto em 20 pregões, volatilidade amostral anualizada em 20 e 60 e drawdown atual em relação ao máximo dos 61 níveis. A BR1 inclui variação logarítmica do dólar em 20 observações, produto de 1 + Selic diária em fração por 20 observações menos 1 e a última variação mensal do IPCA em fração. Apenas datas macro anteriores à decisão são aceitas. O limite de defasagem é de sete dias para as diárias e 45 dias para a publicação do IPCA.
+
+A rede usa a mesma arquitetura do estudo B, 12 épocas e a média das previsões de cinco sementes. O alvo é a volatilidade anualizada nos 20 pregões seguintes. A média exponencial usa 60 retornos e decaimento 0,94. A janela simples usa 20 retornos. Os dois blocos de dados são construídos separadamente, de 2016 a 2018 e a partir de 2026. A primeira divulgação disponível do calendário consultado é de janeiro de 2017. Não há retornos ou janelas cruzando o intervalo reservado.
+
+A avaliação usa as últimas 60 decisões elegíveis, com 20 decisões excluídas entre treino e avaliação. Só recomenda revisão se a BR1 superar todos os comparadores em MAE e RMSE. O resultado é exploratório. As janelas se sobrepõem, os dados são revisados e o conjunto de monitoramento muda entre execuções. Nenhum candidato é promovido diretamente.

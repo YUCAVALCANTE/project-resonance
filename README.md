@@ -59,3 +59,9 @@ O [protocolo](VALIDATION.md) descreve os cortes temporais. Os pesos e as observa
 ## Atualizações
 
 A [Action de indicadores](https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/refresh.yml) consulta os EUA e o BCB. O [painel de dados](https://yucavalcante.com/project-resonance/#dados) mostra a última referência de cada fonte. Veja o [procedimento de recuperação](RUNBOOK.md).
+
+## Brasil
+
+[Comparar modelos do Ibovespa](https://yucavalcante.com/project-resonance/#brasil) · [Treino mensal](https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/train.yml)
+
+Execute `python -m resonance.br_train --online` para baixar os insumos e treinar. Sem --online, o módulo usa os arquivos locais. O modelo brasileiro é independente dos estudos A e B dos EUA. Consulte [fontes](DATA_SOURCES.md), [validação](VALIDATION.md) e [recuperação](RUNBOOK.md).
