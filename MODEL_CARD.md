@@ -7,3 +7,16 @@ O pulso log(1 + choque) começa em Money com velocidade zero. Após o primeiro p
 A carteira é rebalanceada diariamente sem custos. O VaR é o quantil linear de 95% da perda terminal em 20 passos. O ES é a média das perdas iguais ou superiores ao quantil. A faixa diária mostra quantis marginais, sem garantir cobertura de uma trajetória inteira. Diferenças são calculadas antes do arredondamento.
 
 Não há rede neural treinada, validação histórica nem evidência de desempenho real.
+
+## Redes experimentais · protocolo 1
+
+A MLP em NumPy tem duas camadas ocultas de 32 e 16 unidades ReLU com inicialização He e saída linear. A padronização usa apenas o treino de cada janela. Colunas constantes recebem escala 1. O treino usa MSE e Adam com taxa 0,001, momentos 0,9 e 0,999, correção de viés e lotes de 64. Foram fixadas 100 épocas em A e 12 em B, sem escolher épocas com base no ano avaliado. O estudo B ajusta log(volatilidade + 10⁻⁸) e limita a inversão a valores não negativos.
+
+As 28 colunas comuns incluem retorno composto e volatilidade anualizada de 20 pregões por setor, volatilidade da carteira em 60, drawdown atual em 126, correlação média fora da diagonal e maior autovalor em 126. As taxas entram como frações. A carteira usa pesos iguais entre setores ponderados internamente por valor de mercado.
+
+- **A · 45 entradas**. Adiciona 12 choques simples, κ, γ, β, pico absoluto fora da origem e energia final. O rótulo é o VaR de 4.096 trajetórias em 20 passos. O choque entra na onda em log-retorno. Os parâmetros fixos não sustentam extrapolação para outras dinâmicas.
+- **B · 32 entradas em M4**. Adiciona VaR e ES de 1.000 trajetórias sem choque manual e duas médias de onda com pulsos padronizados de −5% nos 12 setores. O alvo é o desvio amostral anualizado dos retornos dos próximos 20 pregões. M1 usa apenas o histórico, M2 acrescenta VaR e ES, M3 acrescenta as ondas e M4 inclui ambos.
+
+As simulações usam covariância dos últimos 126 pregões com 10⁻¹⁰ na diagonal. Cada data tem fluxos aleatórios separados por tarefa. A volatilidade e a perda simulada são alvos distintos. Nenhuma previsão histórica é usada no painel de cenários.
+
+Os arquivos NPZ de 2018 contêm nomes das colunas, pesos, vieses, escalas, semente e datas de corte. Carregue com numpy.load e allow_pickle=False. A função predict exige a ordem de colunas definida em SCHEMAS. Os arquivos servem para inferência e não guardam os momentos do otimizador.

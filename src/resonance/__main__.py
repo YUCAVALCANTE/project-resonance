@@ -14,6 +14,9 @@ def main():
     refresh_parser.add_argument("--profile", choices=["research_us"], required=True)
     refresh_parser.add_argument("--folder", type=Path, default=Path("private/us"))
     refresh_parser.add_argument("--online", action="store_true")
+    research = commands.add_parser("validate")
+    research.add_argument("--folder", type=Path, default=Path("private/us"))
+    research.add_argument("--directory", type=Path, default=Path("private/research"))
     for command in (demo, refresh_parser):
         command.add_argument("--output", type=Path)
     args = parser.parse_args()
@@ -21,6 +24,11 @@ def main():
         if args.seed < 0:
             parser.error("seed deve ser não negativa")
         result = run(args.seed)
+    elif args.command == "validate":
+        from .research import validate
+        report = validate(args.folder, args.directory)
+        print(json.dumps({s: report[s]["aggregate"] for s in ("A", "B")}, indent=2))
+        return
     else:
         from .french import refresh
         result = refresh(args.folder, args.online)

@@ -136,3 +136,29 @@ fetch('demo.json').then(r => r.json()).then(data => {
   show(data,current);
   new ResizeObserver(() => draw(data.scenarios[0],data.scenarios[current])).observe($('#plot'));
 }).catch(() => $('#stats').textContent = 'Não foi possível carregar os dados. Recarregue a página.');
+
+function renderScores(report) {
+  const study = $('#study').value;
+  const year = $('#year').value;
+  const results = year ? report[study].annual[year] : report[study].aggregate;
+  const names = {
+    A:'Rede neural · 45 entradas', linear:'Regressão linear', MC256:'Monte Carlo · 256 trajetórias',
+    rolling:'Janela móvel · 20 pregões', EWMA:'Média móvel exponencial',
+    M1:'M1 · Histórico', M2:'M2 · Histórico + Monte Carlo',
+    M3:'M3 · Histórico + ondas', M4:'M4 · Histórico + Monte Carlo + ondas'
+  };
+  const sorted = Object.entries(results).sort((a,b) => a[1].mae-b[1].mae);
+  const max = sorted.at(-1)[1].mae;
+  const target = study === 'B'
+    ? 'Previsão da volatilidade anualizada observada nos 20 pregões seguintes.'
+    : 'Estimativa do VaR de uma queda setorial de 5%. A referência usa 4.096 trajetórias simuladas.';
+  $('#scores').innerHTML = '<p>'+target+'</p>'+sorted.map(([key, row]) =>
+    '<div class="score"><span>'+names[key]+'</span><i style="--size:'+(100*row.mae/max)+'%"></i><b>'+
+    fmt(row.mae)+' p.p.</b></div>').join('');
+}
+
+fetch('validation.json').then(r => r.json()).then(report => {
+  for (const year of Object.keys(report.B.annual)) $('#year').add(new Option(year, year));
+  $('#study').onchange = $('#year').onchange = () => renderScores(report);
+  renderScores(report);
+}).catch(() => $('#scores').textContent = 'Métricas indisponíveis. Recarregue a página.');
