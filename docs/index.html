@@ -11,6 +11,7 @@
   <a href="#painel" data-icon="grid">Painel</a>
   <a href="#cenarios" data-icon="wave">Cenários</a>
   <a href="#pregoes" data-icon="table">Pregões</a>
+  <a href="#modelos" data-icon="layers">Modelos</a>
   <a href="#historico" data-icon="db">Dados</a>
   <a href="#metodo" data-icon="book">Método</a>
   <a class="bottom" href="https://github.com/YUCAVALCANTE/project-resonance" data-icon="code">GitHub</a>
@@ -35,7 +36,7 @@
 </header>
 <nav class="tabs" aria-label="Seções">
   <a href="#painel">Visão geral</a><a href="#cenarios">Cenários <small>4</small></a>
-  <a href="#pregoes">Pregões <small>20</small></a><a href="#historico">Histórico</a><a href="#metodo">Metodologia</a>
+  <a href="#pregoes">Pregões <small>20</small></a><a href="#modelos">Modelos</a><a href="#historico">Histórico</a><a href="#metodo">Metodologia</a>
 </nav>
 <main>
   <section class="hero">
@@ -76,6 +77,20 @@
       <table><thead><tr><th>Pregão</th><th>Sem choque · P50</th><th>Cenário · P5</th><th>Cenário · P50</th><th>Cenário · P95</th><th>Diferença P50</th></tr></thead><tbody></tbody></table>
     </div>
     <button id="expand" aria-expanded="false">Ver todos os pregões ↓</button>
+  </section>
+  <section id="modelos">
+    <div class="bar"><h2>Validação dos modelos</h2><small>Dados revisados · EUA</small></div>
+    <div class="filters">
+      <label>Estudo <select id="study">
+        <option value="B">B · Volatilidade em 20 pregões</option>
+        <option value="A">A · VaR simulado em 20 pregões</option>
+      </select></label>
+      <label>Período <select id="year"><option value="">2007 a 2018</option></select></label>
+      <a href="validation.json" download>Baixar métricas ↓</a>
+    </div>
+    <div id="scores" aria-live="polite">Carregando métricas…</div>
+    <p>Erro absoluto médio em pontos percentuais. Quanto menor, melhor. As barras usam a escala do maior erro da seleção. O teste de 2019 a 2025 permanece reservado.</p>
+    <p><a href="https://github.com/YUCAVALCANTE/project-resonance/blob/main/VALIDATION.md">Ler protocolo e limitações ↗</a></p>
   </section>
   <div class="grid notes">
     <section id="metodo">

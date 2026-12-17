@@ -14,3 +14,47 @@ SHA-256 dos arquivos da biblioteca de Kenneth French
 - Fatores `22ddbe90cb8a14084074524f6c5c2b7d64f79ae31c7575143cefc0e68e0199fa`
 
 Os testes offline geram ZIPs fictícios para validar unidades, calendário, revisões, corrupção e preservação do último estado válido. O bootstrap amostra blocos conjuntos de cinco observações do histórico fornecido. O chamador deve cortar os dados antes da amostragem. A convergência da onda é verificada com passos 0,4, 0,2 e 0,1 no mesmo horizonte.
+
+## Fase 3 · Validação temporal retrospectiva
+
+A fonte é a série setorial revisada da fase 2. O hash de entrada, as sementes e os erros anuais e agregados estão no [relatório](docs/validation.json). A construção de entradas é limitada a 1998–2018. Os dois primeiros anos fornecem histórico inicial. A cada ano de 2007 a 2018, o treino usa os dados elegíveis a partir de 2000, com rótulos encerrados antes do ano avaliado. No estudo B, também são retiradas as últimas 20 datas de decisão anteriores a cada corte. O ano da decisão determina a janela de avaliação. Não há seleção de parâmetros com 2019–2025.
+
+### A · Emulação do VaR
+
+Amostra de 142 datas mensais, limitada às datas com 20 pregões posteriores ainda em 2018 ou antes e com o mês encerrado. Em cada data são gerados três cenários em setores alternados. Apenas quedas de 2% e 10% entram no treino. A validação mede uma queda de 5% em datas futuras. A rotação de setores e o conjunto pequeno limitam a generalização. O Monte Carlo curto usa sorteios independentes do rótulo. O próprio rótulo contém erro amostral.
+
+| Método | MAE em p.p. | RMSE em p.p. | P95 do erro absoluto em p.p. |
+| --- | ---: | ---: | ---: |
+| Monte Carlo com 256 trajetórias | 0,44 | 0,66 | 1,20 |
+| Regressão linear | 1,45 | 2,10 | 4,70 |
+| Rede neural | 1,81 | 2,63 | 5,80 |
+
+### B · Volatilidade futura
+
+Foram avaliadas 3.000 datas. A janela móvel usa 20 retornos. A média exponencial usa a média dos retornos ao quadrado com decaimento 0,94 em 126 pregões, anualizada e convertida em desvio. Menor erro indica melhor ajuste.
+
+| Método | MAE em p.p. | RMSE em p.p. |
+| --- | ---: | ---: |
+| Média móvel exponencial | 4,87 | 7,47 |
+| Janela móvel | 5,20 | 7,86 |
+| M1 · Histórico | 5,52 | 9,80 |
+| M2 · Histórico e Monte Carlo | 5,68 | 9,39 |
+| M3 · Histórico e ondas | 5,86 | 10,69 |
+| M4 · Histórico, Monte Carlo e ondas | 5,69 | 10,04 |
+
+O erro absoluto de M4 frente a M1 caiu em 2012 e de 2015 a 2018. Subiu em 2007–2011 e 2013–2014. O aumento agregado foi de 0,17 p.p. Os intervalos de 95% para a diferença foram de −0,064 a 0,431 p.p. com blocos de 20 pregões e de 0,002 a 0,399 p.p. com blocos de 60. A inferência depende do tamanho do bloco. Não houve evidência consistente de ganho ao incluir os sinais simulados.
+
+Os erros das redes agregam todas as previsões de cinco sementes (11, 23, 37, 53, 71), sem combinar previsões antes de calcular os erros. Os intervalos usam 1.000 reamostragens de blocos contíguos da diferença diária média entre sementes, com semente 42. Eles não capturam toda a incerteza de novas inicializações ou revisões de dados. A comparação não comprova desempenho em produção.
+
+### Tempo por consulta em A
+
+Na mesma máquina Windows com NumPy 2.2.0 e uma thread BLAS, foram medidas 50 consultas por método nos dez cenários mensais elegíveis de 2018. Cinco repetições por cenário após aquecimento, incluindo construção das entradas a partir da janela em memória e excluindo leitura de disco. A rede usa a semente 11. São tempos locais, sujeitos à carga do computador.
+
+| Método | Mediana em ms | P95 em ms |
+| --- | ---: | ---: |
+| Regressão linear | 0,981 | 1,176 |
+| Rede neural | 1,243 | 1,539 |
+| Monte Carlo com 256 trajetórias | 2,970 | 3,429 |
+| Monte Carlo com 4.096 trajetórias | 37,821 | 44,771 |
+
+A rede foi mais rápida que o Monte Carlo, mas perdeu para a regressão em erro e em latência. O simulador público continua usando Monte Carlo. A execução completa produziu o mesmo relatório em duas rodadas locais. Ainda não foram avaliados pré-treino sintético, outras arquiteturas ou estabilidade do rótulo com amostras maiores de Monte Carlo.

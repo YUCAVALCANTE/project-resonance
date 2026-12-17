@@ -38,3 +38,16 @@ Estimativa inicial de oito semanas, condicionada à validação de cada entrega.
 4. **Semanas 7–8 · Operação.** Validar fontes brasileiras separadamente, implementar atualização e recuperação de snapshots, testar reversão e documentar lacunas antes da publicação de resultados.
 
 Consulte [método](MODEL_CARD.md), [fontes](DATA_SOURCES.md), [operação](RUNBOOK.md) e [validação](VALIDATION.md).
+
+## Validação de modelos
+
+Após obter os arquivos locais de pesquisa, execute em Python 3.11 ou superior, com NumPy 2.2.0. Uma única thread de BLAS reduz a variação de tempo. Em PowerShell, use `$env:OPENBLAS_NUM_THREADS="1"`.
+
+```sh
+python -m resonance validate
+python -m resonance.benchmark
+```
+
+Use --folder para localizar o ZIP setorial e --directory para escolher uma pasta privada de trabalho. O primeiro comando calcula as entradas, treina e avalia os modelos, gravando features.npz, report.json e os pesos da última janela em private/research. O segundo mede o tempo de consulta do estudo A. A execução completa pode levar alguns minutos. Somente o relatório agregado, revisado e copiado para docs/validation.json, alimenta a [comparação pública](https://yucavalcante.com/project-resonance/#modelos).
+
+O [protocolo](VALIDATION.md) descreve os cortes temporais. Os pesos e as observações individuais devem ficar fora do repositório.

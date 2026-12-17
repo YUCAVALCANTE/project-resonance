@@ -15,12 +15,12 @@ def network(history):
     return np.maximum(weights, weights.T)
 
 
-def pulse(weights, shock, dt=DT, steps=DAYS):
+def pulse(weights, shock, dt=DT, steps=DAYS, sector=SECTORS.index("Money")):
     lap = np.diag(weights.sum(axis=1)) - weights
     if dt <= 0 or dt * np.sqrt(KAPPA * np.linalg.eigvalsh(lap).max()) >= 2:
         raise ValueError("Passo instável")
     u = np.zeros((steps, len(weights)))
-    u[0, SECTORS.index("Money")] = np.log1p(shock)
+    u[0, sector] = np.log1p(shock)
     u[1] = u[0] - 0.5 * dt**2 * KAPPA * lap @ u[0]
     b = GAMMA * dt / 2
     for i in range(1, steps - 1):
