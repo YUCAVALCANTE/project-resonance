@@ -132,6 +132,13 @@ def fingerprint(data):
     return digest(b"br-v1"+data.astype("<f8").tobytes())
 
 
+def canonical(rows):
+    # BLAS and libm can differ in the last few bits across operating systems.
+    data = np.round(np.asarray(rows, dtype="<f8"), 10)
+    data[data == 0] = 0.0
+    return data
+
+
 def recover(folder, version):
     if len(version) != 64 or any(c not in "0123456789abcdef" for c in version):
         raise ValueError("Versão inválida")
@@ -158,7 +165,7 @@ def run(folder, output, online):
         prices, fx, rates, releases = read_sources(folder, years, online)
         prices = {k:v for k, v in prices.items() if k < today}
         rows.extend(examples(prices, fx, rates, releases))
-    data = np.array(rows, dtype="<f8")
+    data = canonical(rows)
     partition(data)
     if (today-date.fromordinal(int(data[-1, 1]))).days > 10:
         raise ValueError("Rótulos desatualizados. Conferir calendário e fontes.")
