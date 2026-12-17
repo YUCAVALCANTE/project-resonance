@@ -1,20 +1,51 @@
 (() => {
-  const pages = ['painel','caixa','cenarios','rede','modelos','brasil','dados','metodo'];
+  const pages = {
+    projeto: [],
+    metodo: ['Desenho da pesquisa', 'Como testamos as hipóteses', 'Cada etapa responde a uma pergunta diferente. Selecione uma etapa para consultar os dados, os cálculos e o critério de comparação.'],
+    painel: [],
+    caixa: ['Mercados · Aplicação', 'O que muda no caixa de uma empresa?', 'Escolha o movimento nos EUA e o prazo. Aplicamos a variação histórica do dólar ou do índice a um valor que você define. Também é possível testar uma hipótese manual.'],
+    cenarios: ['Laboratório · Simulação', 'Quanto pode perder uma carteira de US$ 100?', 'Aqui o choque é aplicado exatamente uma vez ao setor financeiro de uma carteira fictícia americana. Compare o limite de perda com e sem o choque.'],
+    rede: ['Laboratório · Estudo A', 'Como a rede calcula o risco?', 'A rede tenta reproduzir o VaR do simulador. Escolha uma variação e acompanhe como os 45 valores de entrada são combinados em uma estimativa.'],
+    treino: ['Laboratório · Estudo A', 'Superfície de perda em 3D', 'Cada época é uma passagem por todos os exemplos de treino. Siga a linha amarela para ver como os ajustes dos pesos mudaram o erro.'],
+    modelos: ['Resultados · Estados Unidos', 'Quando vale a pena usar a rede?', 'No estudo A, procuramos reproduzir um cálculo simulado. No estudo B, tentamos antecipar a volatilidade observada. Compare os métodos dentro de cada estudo e veja se a conclusão muda por ano.'],
+    brasil: ['Resultados · Brasil', 'Prever o risco do Ibovespa', 'Este teste mensal investiga se dólar, juros e inflação acrescentam informação ao histórico do índice. O modelo tenta prever a intensidade das oscilações, sem indicar uma direção de compra ou venda.'],
+    dados: ['Monitoramento', 'Fontes, datas e atualizações', 'As consultas são automáticas. A data de cada indicador mostra a última observação disponível, que pode ser anterior à consulta.']
+  };
+  const links = [...document.querySelectorAll('.tabs a')];
   function route() {
     const key = location.hash.slice(1);
-    const view = ({historico:'metodo',pregoes:'cenarios',observado:'painel'})[key] ||
-      (pages.includes(key) ? key : 'painel');
+    const view = new Map([['historico','metodo'],['pregoes','cenarios'],['observado','painel']]).get(key)
+      || (Object.hasOwn(pages,key) ? key : 'projeto');
     document.body.dataset.view = view;
     for (const el of document.querySelectorAll('[data-page]')) {
       el.hidden = !el.dataset.page.split(' ').includes(view);
     }
-    const tab = $('.tabs a[href="#'+view+'"]');
-    tab.setAttribute('aria-current','page');
-    $('.tabs').scrollLeft = tab.offsetLeft-$('.tabs').offsetLeft-12;
+    const index = links.findIndex(link=>link.hash==='#'+view);
+    links.forEach((link,i)=>{
+      if (i===index) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    });
+    $('#pageTitle').textContent=links[index].textContent;
+    document.title='Project Resonance · '+links[index].textContent;
+    $('#chapter').hidden=!pages[view].length;
+    pages[view].forEach((t,i)=>$('#chapter').children[i].textContent=t);
+    $('#download').hidden=!['painel','caixa','cenarios','rede'].includes(view);
+    const next=links[(index+1)%links.length];
+    const prev=links[(index+links.length-1)%links.length];
+    $('#next').innerHTML='<a href="'+prev.hash+'">← '+prev.textContent+'</a><a href="'+next.hash+'">'+next.textContent+' →</a>';
+    if (compact.matches) menu(false);
     window.scrollTo(0,0);
     if (['historico','pregoes','observado'].includes(key)) $('#'+key).scrollIntoView();
+    document.dispatchEvent(new CustomEvent('viewchange',{detail:view}));
   }
   window.addEventListener('hashchange',route);
+  const choose = n => {
+    document.querySelectorAll('[data-part]').forEach((b,i)=>b.setAttribute('aria-pressed',n===i));
+    document.querySelectorAll('.protocol article').forEach((a,i)=>a.hidden=n!==i);
+  };
+  choose(0);
+  document.querySelectorAll('[data-part]').forEach((b,i)=>b.onclick=()=>choose(i));
+  $('#compare').onclick=()=>{$('#study').value='A'; $('#study').dispatchEvent(new Event('change'));};
   route();
 
   const clock = new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
@@ -111,6 +142,8 @@
     const {report,when,fallback}=e.detail;
     quote=report.sources['1'];
     $('#last-home').textContent=(fallback?'Cópia local de ':'Última consulta · ')+when+' (Brasília)';
+    $('.live').classList.toggle('partial',fallback || Object.values(report.sources).some(s=>!s.ok));
+    $('.live').title=(fallback?'Cópia local · ':'Última consulta · ')+when+' (Brasília)';
     $('.clockcard b').textContent=Object.values(report.sources).every(s=>s.ok)?'Atualização automática ↗':'Atualização parcial · Ver fontes ↗';
     cash();
   });
