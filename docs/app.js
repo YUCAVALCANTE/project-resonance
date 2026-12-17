@@ -2,6 +2,7 @@ const $ = selector => document.querySelector(selector);
 const fmt = n => n.toFixed(2).replace('.', ',');
 const signed = n => (n >= .005 ? '+' : '') + fmt(Math.abs(n) < .005 ? 0 : n);
 const icons = {
+  net:'M5 6L12 12 5 18M19 6L12 12 19 18M5 6h14M5 18h14M5 4a2 2 0 1 0 .01 0M5 16a2 2 0 1 0 .01 0M19 4a2 2 0 1 0 .01 0M19 16a2 2 0 1 0 .01 0',
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   wave:'M1 12h5l3-8 5 16 3-8h6',
   table:'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
@@ -83,8 +84,9 @@ $('#expand').onclick = () => {
   if (!expanded) $('#pregoes').scrollIntoView();
 };
 
-let url;
+let url, activeScenario;
 function show(data, shock) {
+  document.dispatchEvent(new CustomEvent('scenario', {detail:activeScenario={data,shock}}));
   const base = data.scenarios[0], chosen = data.scenarios[shock];
   for (const button of document.querySelectorAll('button[value]')) {
     button.setAttribute('aria-pressed', Number(button.value) === shock);
@@ -117,6 +119,7 @@ fetch('demo.json').then(r => r.json()).then(data => {
   $('#sectors').innerHTML = data.sectors.map((id,i) =>
     `<div class="${id===data.target?'money':''}">${names[i]}<em>${id}</em></div>`).join('');
   let current = -5;
+  document.addEventListener('select-shock', e => show(data, current = e.detail));
   const max = Math.max(...Object.values(data.scenarios).map(s => s.var95));
   for (const n of [0,-2,-5,-10]) {
     const value = data.scenarios[n].var95;
