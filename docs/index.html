@@ -7,7 +7,9 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="network.css">
 <script src="app.js?v=9" defer></script>
-<script src="study.js?v=9" defer></script>
+<script src="study.js?v=10" defer></script>
+<script src="portfolios.js" defer></script>
+<link rel="stylesheet" href="portfolios.css">
 <script src="network.js?v=9" defer></script>
 <script src="brasil.js?v=9" defer></script>
 <link rel="stylesheet" href="brasil.css">
@@ -25,6 +27,10 @@
     <h2>Mercados</h2>
     <a href="#painel" data-icon="grid">EUA e Brasil</a>
     <a href="#caixa" data-icon="wallet">Impacto no caixa</a>
+    <h2>Carteiras em estudo</h2>
+    <a href="#gestores" data-icon="book">Quem superou o índice?</a>
+    <a href="#carteiras" data-icon="layers">Carteiras EUA</a>
+    <a href="#b3" data-icon="wallet">Carteira B3</a>
     <h2>Laboratório</h2>
     <a href="#cenarios" data-icon="layers">Simular uma carteira</a>
     <a href="#rede" data-icon="net">Rede neural</a>
@@ -52,7 +58,7 @@
     <div class="actions"><a href="#painel">Explorar o estudo EUA e Brasil →</a><a href="#metodo">Ler a metodologia</a></div>
   </section>
   <section id="chapter" hidden><small></small><h1></h1><p></p></section>
-  <section data-page="projeto treino" id="terrain">
+  <section data-page="projeto treino carteiras" id="terrain">
     <div class="terrain-head">
       <div><h2>Experimento A · Treino da rede</h2><h3>Como a rede aprende a estimar perdas</h3></div>
       <a id="full" href="#treino">Ampliar gráfico ↗</a>
@@ -110,7 +116,12 @@
       <span class="next-time"></span>
     </a>
   </section>
-  <section id="driver" data-page="painel caixa cenarios rede">
+  <section data-page="projeto cenarios metodo" class="folio-link"><b>Seis meses de acompanhamento</b><a href="#gestores">Estudar gestores →</a><a href="#carteiras">Comparar carteiras dos EUA →</a><a href="#b3">Explorar ações da B3 →</a></section>
+  <section data-page="gestores" id="managers" class="folio"></section>
+  <section data-page="carteiras b3" class="folio" id="holdings">Consultando a amostra de formação…</section>
+  <section data-page="b3" class="folio" id="mixed"></section>
+  <section data-page="carteiras" class="folio"><h2>Teste de choque · EUA</h2><h3>Se os dois bancos caírem juntos, quanto muda em cada carteira?</h3><p>Aplicamos a variação escolhida a JPM e BAC sobre o capital inicial. Os demais preços ficam constantes. Abaixo, o mesmo choque entra no setor financeiro da rede americana de 12 setores. O VaR dessa rede pertence à carteira sintética de referência.</p><div id="stress" class="tiles"></div></section>
+  <section id="driver" data-page="painel caixa cenarios rede carteiras">
     <div class="shockbox">
       <label for="shock">Variação diária nos EUA</label>
       <div><input type="number" id="shock" min="-10" max="10" step="0.1" value="-5" aria-label="Variação do setor financeiro em percentual">%</div>
@@ -194,7 +205,7 @@
     </section>
   </div>
   <section data-page="cenarios" class="explain"><p id="sim-explain"></p><p><a href="#rede">Como a rede estima essa perda? →</a></p></section>
-  <section id="rede" data-page="rede">
+  <section id="rede" data-page="rede carteiras">
     <div class="bar"><h2>Rede neural · Estudo A</h2><small>Exemplo sintético</small></div>
     <div class="net-top">
       <div><h3>Do choque à estimativa de perda</h3>

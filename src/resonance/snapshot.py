@@ -4,13 +4,15 @@ import json
 import math
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 import numpy as np
 
 from .french import CATALOG, FACTORS, SECTORS, block, digest, discover, fetch, read_csv
 from .brasil import latest
+from .portfolios import track
+from .stocks import observe
 
 SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{}/dados/ultimos/{}?formato=json"
 
@@ -67,7 +69,8 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     path = args.output
-    old = json.loads(path.read_text())["sources"] if path.exists() else {}
+    prior = json.loads(path.read_text()) if path.exists() else {}
+    old = prior.get("sources", {})
     loaders = {s: (lambda i, s=s: bcb(fetch(SGS.format(s, (3, 5, 12)[i])), s))
                for s in ("11", "1", "433")}
     loaders["us"] = lambda _: us()
@@ -77,6 +80,20 @@ def main():
     if any("date" not in data[k] for k in ("11", "1", "433", "us")):
         raise ValueError("Não há versão anterior válida")
     report = {"checked": now, "run": os.getenv("GITHUB_RUN_ID"), "sources": data}
+    previous = prior.get("portfolios", {}).get("rows", [])
+    through = datetime.fromisoformat(now).astimezone(timezone(timedelta(hours=-3))).date() - timedelta(days=1)
+    try:
+        report["portfolios"] = {"ok": True, "rows": track(through, previous)}
+    except Exception as exc:
+        print("Carteiras:", type(exc).__name__)
+        report["portfolios"] = {"ok": False, "rows": previous}
+    for market in ("us", "br"):
+        held = prior.get(market, {}).get("rows", [])
+        try:
+            report[market] = {"ok": True, "rows": observe(market, through, held)}
+        except Exception as exc:
+            print(market, type(exc).__name__)
+            report[market] = {"ok": False, "rows": held}
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n", encoding="utf8")
     tmp.replace(path)

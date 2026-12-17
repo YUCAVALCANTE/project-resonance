@@ -1,0 +1,115 @@
+(() => {
+  const pct = n => signed(n*100)+'%';
+  const day = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split('-').reverse().join('/') : '—';
+  const colors = ['#00827e','#4264c5','#b05026','#738395','#8653a5','#946509'];
+  const labels = ['Menor risco','Equilibrada','Maior risco'];
+  const names = {
+    us:['JPMorgan Chase','Bank of America','Microsoft','NVIDIA','Walmart','Coca-Cola','TKO Group','Oruka Therapeutics'],
+    br:['Petrobras','Vale','Itaú Unibanco','Bradesco','PRIO','Rede D’Or','Embraer','Sabesp']
+  };
+  let data, report, market, selected=1, live=true, shock=-5, focus=0;
+  const money = n => n.toLocaleString('pt-BR',{style:'currency',currency:market==='br'?'BRL':'USD'});
+  function stats(a) {
+    const r=a.slice(1).map((v,i)=>v/a[i]-1);
+    const mean=r.reduce((x,y)=>x+y,0)/r.length;
+    const vol=r.length<2?null:Math.sqrt(r.reduce((s,x)=>s+(x-mean)**2,0)/(r.length-1));
+    let peak=0, dd=0;
+    for(const v of a){peak=Math.max(peak,v);dd=Math.min(dd,v/peak-1);}
+    return {ret:a.at(-1)-1,vol,dd};
+  }
+  const spread = s => s.vol===null?'—':fmt(s.vol*100)+'%';
+  const tile = (title,value,desc) => '<article><small>'+title+'</small><strong>'+value+'</strong>'+desc+'</article>';
+  function graph(rows,series,titles) {
+    const all=series.flat(), lo=Math.min(...all,1)-.003, hi=Math.max(...all,1)+.003;
+    const y=v=>16+184*(hi-v)/(hi-lo);
+    const paths=series.map((a,i)=>'<polyline fill="none" stroke="'+colors[i]+'" stroke-width="2.7" points="'+a.map((v,j)=>(65+720*j/(a.length-1))+','+y(v)).join(' ')+'"/>').join('');
+    return '<div class="lines">'+titles.map((v,i)=>'<b style="color:'+colors[i]+'">'+v+' '+pct(series[i].at(-1)-1)+'</b>').join('')+'</div>'+
+      '<svg viewBox="0 0 800 230" role="img" aria-label="Retorno acumulado desde o início do período">'+
+      [hi,1,lo].map(v=>'<path d="M62 '+y(v)+'H790" stroke="#ccd7e1" stroke-dasharray="4 4"/><text x="0" y="'+(y(v)+4)+'">'+pct(v-1)+'</text>').join('')+
+      paths+'<text x="65" y="223">'+day(rows[0][0])+'</text><text x="785" text-anchor="end" y="223">'+day(rows.at(-1)[0])+'</text></svg>';
+  }
+  function managers(){
+    const rows=data.etfs;
+    const curves=[3,2,1].map(i=>rows.map(r=>r[i]));
+    const funds=['GVIP','GURU','SPY'];
+    const base=curves[2].at(-1);
+    $('#managers').innerHTML='<h2>EUA · 2023 a 2025 · USD</h2><h3>O consenso entre gestores compensou o risco?</h3><p>O GVIP reúne posições frequentes entre as maiores apostas de fundos. O GURU seleciona posições de alta convicção. O SPY acompanha o S&P 500. Comparamos fechamentos ajustados dos ETFs em dólares, com distribuições, de dezembro de 2022 ao fim de 2025.</p>'+
+      graph(rows,curves,funds)+'<div class="tiles">'+curves.map((a,i)=>{
+        const s=stats(a);
+        const dec=a[rows.findIndex(r=>r[0]==='2024-12-31')];
+        return tile(funds[i]+' · 3 anos',pct(s.ret),'2025　'+pct(a.at(-1)/dec-1)+'<br>Maior queda　'+pct(s.dd)+'<br>Vol. diária　'+spread(s)+'<br>'+(i===2?'Referência':signed((a.at(-1)-base)*100)+' p.p. frente ao SPY'));
+      }).join('')+'</div><p>O GVIP avançou mais, mas também teve a maior queda desde um pico. O GURU terminou perto do SPY e sofreu uma queda maior. Copiar posições divulgadas envolve atraso de até 45 dias após o trimestre nos formulários 13F. Os ETFs têm regras próprias e não reproduzem todas as operações dos gestores.</p>'+
+      '<div class="folio-link"><a href="https://www.globalxetfs.com/funds/guru">Global X ↗</a><a href="https://am.gs.com/public-assets/documents/57a9788f-24d6-11ef-870d-d1bb0549b63d">Goldman Sachs ↗</a><a href="https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f">SEC ↗</a><a href="https://finance.yahoo.com/quote/GVIP/history/">Yahoo Finance ↗</a><a href="#carteiras">Examinar ações americanas →</a></div>'+
+      '<h2>Brasil · 2025 · BRL</h2><h3>Os dividendos mudam a liderança</h3><p>Três primeiras colocadas no levantamento do Grana Capital. O Ibovespa ganhou 33,95% no ano. As diferenças abaixo usam o resultado com dividendos.</p><div class="tiles">'+
+      [['Ágora Top 10',56.6,33.37],['Itaú Top 5',56.5,39.76],['BB Fundamentalista',48.35,28.96]].map(([title,v,p])=>tile(title,pct(v/100),'Com dividendos<br>'+signed(v-33.95)+' p.p. frente ao índice<br>Sem dividendos　'+pct(p/100))).join('')+
+      '</div><p>Ágora e Itaú terminaram separadas por apenas 0,10 ponto percentual. Na simulação mensal sem dividendos, o Itaú liderou e o BB ficou em terceiro nos dois critérios. São resultados publicados pelo levantamento. Sem a série diária de posições, não estimamos as quedas nem atribuímos esse resultado às ações de hoje.</p>'+
+      '<div class="folio-link"><a href="https://blog.grana.capital/notas-de-mercado/ranking-de-carteiras-recomendadas-2025/">Grana Capital ↗</a><a href="https://www.itau.com.br/investimentos/carteiras-recomendadas/carteira-top-5-dezembro-2026/">Itaú · dez/26 ↗</a><a href="#b3">Examinar ações brasileiras →</a></div>';
+  }
+  function stress(w){
+    $('#stress').innerHTML=w.map((a,i)=>tile(labels[i],money(100*shock*(a[0]+a[1])),fmt(100*(a[0]+a[1]))+'% em bancos · choque de '+signed(shock)+'%')).join('');
+  }
+  let weights;
+  function render(){
+    if(!data || !market)return;
+    const br=market==='br', set=data[market], symbols=set.symbols, pilot=set.rows;
+    const rank=Array.from({length:8},(_,i)=>({i,vol:stats(pilot.map(r=>r[i+1])).vol})).sort((a,b)=>a.vol-b.vol);
+    weights=[0,1,2].map(k=>symbols.slice(0,8).map((s,i)=>{
+      const j=rank.findIndex(x=>x.i===i);
+      return k===1?.125:((k===0?j:7-j)<4?.2:.05);
+    }));
+    if(!br)stress(weights);
+    const feed=report?.[market], ready=feed?.rows?.length>1;
+    const active=live&&ready, rows=active?feed.rows:pilot;
+    const stocks=symbols.map((s,i)=>rows.map(r=>r[i+1]));
+    const basket=weights.map(w=>rows.map(r=>w.reduce((v,p,i)=>v+p*r[i+1],0)));
+    const totals=basket.map(stats);
+    const items=rank.map(({i})=>({i,...stats(stocks[i]),part:weights[selected][i]*(stocks[i].at(-1)-1)}));
+    const sorted=[...items].sort((a,b)=>b.part-a.part);
+    const status=!feed?'Sem confirmação da consulta automática':!feed.ok?'Consulta incompleta · última série válida':!ready?'Aguardando dois fechamentos':day(feed.rows.at(-1)[0])==='18/06/2027'?'Período encerrado':'Último fechamento em '+day(feed.rows.at(-1)[0]);
+    $('#holdings').innerHTML='<div class="folio-link"><b>18/12/2026 → 18/06/2027</b><span>'+status+'</span><a href="#dados">Horários automáticos →</a></div>'+
+      '<p>Ordenamos os papéis pela volatilidade diária nos 20 pregões até 16/12/2026. A carteira de menor risco concentra 80% nos quatro menos voláteis. A de maior risco inverte os pesos. A equilibrada divide o capital igualmente. Os rótulos descrevem a estratégia e podem divergir do risco observado.</p>'+
+      '<div class="switches"><button id="formation" aria-pressed="'+!active+'">Formação · 20 pregões</button><button id="forward" aria-pressed="'+!!active+'" '+(ready?'':'disabled')+'>Acompanhamento · 6 meses</button></div>'+
+      '<h3>'+(active?'Resultado desde a montagem':'Como esses pesos teriam se comportado?')+'</h3>'+
+      (!active?'<p>Reconstituição com cotações reais da própria janela de seleção. O desempenho abaixo não conta no teste de seis meses.</p>':'')+
+      graph(rows,[...basket,...stocks.slice(8)],[...labels,...symbols.slice(8)])+
+      '<div class="tiles">'+totals.map((s,i)=>'<button data-basket="'+i+'" aria-pressed="'+(selected===i)+'">'+tile(labels[i],money(10000*(1+s.ret)),pct(s.ret)+' acumulados<br>Vol. diária　'+spread(s)+'<br>Maior queda　'+pct(s.dd))+'</button>').join('')+'</div>'+
+      '<h3>'+labels[selected]+' · contribuição individual</h3><p>Selecione uma carteira acima para recalcular o peso e a contribuição de cada ação. A contribuição em pontos percentuais é o peso inicial multiplicado pelo retorno do papel.</p>'+
+      '<div class="positions"><div><small>Ação</small><small>Peso</small><small>Retorno</small><small>Vol. diária</small><small>Maior queda</small><small>Contribuição</small></div>'+
+      items.map(({i,ret,vol,dd,part},j)=>'<div><b>'+symbols[i]+'<em>'+names[market][i]+' · '+(j<4?'menor':'maior')+' vol. inicial</em></b><span>'+fmt(100*weights[selected][i])+'%</span><span>'+pct(ret)+'</span><span>'+spread({vol})+'</span><span>'+pct(dd)+'</span><b style="color:'+(part<0?'#ab4724':'#00766c')+'">'+signed(100*part)+' p.p.</b></div>').join('')+'</div>'+
+      '<p><b>'+symbols[sorted[0].i]+'</b> teve a maior contribuição ('+signed(sorted[0].part*100)+' p.p.) e <b>'+symbols[sorted.at(-1).i]+'</b> a menor ('+signed(sorted.at(-1).part*100)+' p.p.). A diferença da carteira para o '+symbols[8]+' foi de '+signed((totals[selected].ret-stats(stocks[8]).ret)*100)+' p.p.</p>'+
+      '<p>'+(br?'A B3 fornece preços brutos no COTAHIST. Dividendos, bonificações e desdobramentos podem distorcer a comparação com o Ibovespa, que inclui proventos. Esta é uma comparação de preços da carteira com o índice, sem atribuição de desempenho superior. <a href="https://b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/historico/mercado-a-vista/cotacoes-historicas/">Fonte B3 ↗</a>':'Fechamentos ajustados em USD do Yahoo Finance. SPY acompanha o S&P 500. GURU e GVIP são referências adicionais. <a href="#gestores">Comparar estratégias →</a>')+'</p>'+
+      '<details><summary>Como calculamos os resultados</summary><p>Capital virtual, frações teóricas, sem aportes, rebalanceamento, taxas de negociação ou impostos. A volatilidade é o desvio padrão amostral dos retornos diários. A maior queda mede o pior recuo desde um pico anterior. Cada mercado usa seu calendário e só incorpora dias encerrados. A seleção curta pode concentrar risco em um único setor. Estudo educacional sem recomendação de compra.</p></details>';
+    const viewer=document.createElement('div');
+    viewer.innerHTML='<h3>Desempenho individual</h3><div class="switches">'+symbols.slice(0,8).map((s,i)=>'<button data-security="'+i+'">'+s+'</button>').join('')+'</div><div id="detail-chart"></div>';
+    $('.positions').after(viewer);
+    const inspect=i=>{
+      focus=i;
+      viewer.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.security===i));
+      $('#detail-chart').innerHTML=graph(rows,[stocks[i],basket[selected],stocks[8]],[symbols[i],labels[selected],symbols[8]])+
+        '<p>'+names[market][i]+' · '+money(10000*weights[selected][i])+' iniciais → '+money(10000*weights[selected][i]*stocks[i].at(-1))+
+        ' ao final do período exibido. Diferença de '+signed((stocks[i].at(-1)-stocks[8].at(-1))*100)+' p.p. frente ao '+symbols[8]+'.</p>';
+    };
+    viewer.querySelectorAll('button').forEach(b=>b.onclick=()=>inspect(+b.dataset.security));
+    inspect(focus);
+    document.querySelectorAll('[data-basket]').forEach(b=>b.onclick=()=>{selected=+b.dataset.basket;render();$('[data-basket="'+selected+'"]').focus({preventScroll:true});});
+    $('#formation').onclick=()=>{live=false;render();};
+    $('#forward').onclick=()=>{live=true;render();};
+    if(br){
+      const rows=report?.portfolios?.rows||[];
+      const mix=[.1,.45,.8].map(w=>rows.map(([,ib,fx,sel])=>w*ib+.1*fx+(.9-w)*sel));
+      $('#mixed').innerHTML='<h2>Controle · Brasil</h2><h3>E se trocássemos juros por bolsa?</h3><p>Três combinações com 10% em dólar e o restante em Ibovespa e Selic diária. Mesmas datas e capital inicial. Dados da B3 e do Banco Central. '+(report?.portfolios?.ok===false?'Consulta incompleta. ':'')+'</p>'+
+        (rows.length>1?graph(rows,mix,labels):'<p>Aguardando dois fechamentos comuns do período de seis meses.</p>')+
+        '<div class="tiles">'+[10,45,80].map((v,i)=>tile(v+'% Ibovespa',money(10000*(mix[i].at(-1)??1)),(90-v)+'% Selic · 10% dólar')).join('')+'</div>';
+    }
+  }
+  function page(){
+    market=({b3:'br',carteiras:'us'})[document.body.dataset.view];
+    render();
+  }
+  document.addEventListener('viewchange',page);
+  document.addEventListener('source-update',e=>{report=e.detail.report;render();});
+  document.addEventListener('scenario',e=>{shock=e.detail.shock;if(market==='us'&&weights)stress(weights);});
+  fetch('portfolios.json').then(r=>r.json()).then(d=>{data=d;managers();page();}).catch(e=>{
+    $('#holdings').textContent=$('#managers').textContent='Não foi possível abrir o comparativo.';console.error(e);
+  });
+})();

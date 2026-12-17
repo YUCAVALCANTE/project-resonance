@@ -1,0 +1,38 @@
+.folio,.folio-link{padding:18px 22px}
+.folio-link,.lines,.switches{display:flex;align-items:center;flex-wrap:wrap;gap:9px 20px}
+.folio-link a{font-weight:600}
+.folio .folio-link{padding:0 0 14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.folio p{color:#46586f;max-width:1100px}
+.folio h3{font-size:21px;letter-spacing:-.5px;margin:18px 0 6px}
+.folio svg{width:100%;max-height:320px;font:12px Consolas,monospace;fill:var(--muted)}
+.lines{margin:16px 0 8px;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.tiles article,.tiles button,.switches button{border:1px solid var(--line);border-radius:10px;padding:16px;text-align:left;background:#f6f9fc;color:#52637a;font-size:13px}
+.tiles button{padding:0}
+.tiles button article{background:none;border:0}
+.tiles strong{display:block;margin:5px 0;font-size:clamp(19px,2vw,27px);letter-spacing:-.6px;color:var(--ink)}
+.switches button{padding:8px 14px}
+.folio button[aria-pressed=true],.folio button:hover{border-color:#048484;background:#ecf9f7}
+.folio button:disabled{opacity:.65;cursor:default}
+.positions>div{display:grid;grid-template-columns:2fr repeat(5,1fr);gap:8px;align-items:center;padding:11px;border-bottom:1px solid var(--line);font-size:13px}
+.positions>div:first-child{background:#f1f5f9}
+.positions em{display:block;font-style:normal;font-size:12px;color:var(--muted);font-weight:400}
+.folio summary{cursor:pointer;color:var(--teal)}
+[data-view=carteiras] .scope,[data-view=carteiras] #rede .actions{display:none}
+[data-view=carteiras] .sim-label{display:block}
+@media(max-width:760px){
+ .folio,.folio-link{padding:14px}
+ .tiles{grid-template-columns:1fr}
+ .tiles article{padding:12px}
+ .tiles strong{font-size:20px}
+ .positions>div:first-child{display:none}
+ .positions>div{grid-template-columns:1fr 1fr;padding:12px 0}
+ .positions>div>*{display:flex;flex-direction:column}
+ .positions>div>:not(:first-child):before{font:11px "Segoe UI",sans-serif;color:var(--muted)}
+ .positions>div>:nth-child(2):before{content:"Peso"}
+ .positions>div>:nth-child(3):before{content:"Retorno"}
+ .positions>div>:nth-child(4):before{content:"Vol. diária"}
+ .positions>div>:nth-child(5):before{content:"Maior queda"}
+ .positions>div>:nth-child(6):before{content:"Contribuição"}
+ .folio svg{font-size:18px}
+}

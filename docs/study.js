@@ -1,6 +1,9 @@
 (() => {
   const pages = {
     projeto: [],
+    gestores: ['Pesquisa · Carteiras públicas','Vale a pena copiar uma carteira?', 'Compare o retorno com o índice e confira o risco assumido. As amostras têm moedas, prazos e métodos próprios. A seleção é retrospectiva e não representa todos os gestores.'],
+    carteiras: ['Ações · Estados Unidos','Oito ações, três formas de distribuir US$ 10 mil','Escolhemos dois bancos, duas empresas de tecnologia e duas de consumo. Acrescentamos TKO e ORKA, duas posições divulgadas pelo GURU em 11/12/2026, para incluir entretenimento e biotecnologia. Teste o choque financeiro e explore a rede e o treino 3D logo abaixo.'],
+    b3: ['Ações · Brasil','Como oito ações se comportam frente ao Ibovespa?', 'Partimos dos quatro papéis monitorados pelo projeto e acrescentamos as quatro ações locais da Top 5 do Itaú de dezembro. Excluímos o BDR da XP. Os pesos são nossos. Cada carteira começa com R$ 10 mil virtuais.'],
     metodo: ['Desenho da pesquisa', 'Como testamos as hipóteses', 'Cada etapa responde a uma pergunta diferente. Selecione uma etapa para consultar os dados, os cálculos e o critério de comparação.'],
     painel: [],
     caixa: ['Mercados · Aplicação', 'O que muda no caixa de uma empresa?', 'Escolha o movimento nos EUA e o prazo. Aplicamos a variação histórica do dólar ou do índice a um valor que você define. Também é possível testar uma hipótese manual.'],
@@ -17,6 +20,8 @@
     const view = new Map([['historico','metodo'],['pregoes','cenarios'],['observado','painel']]).get(key)
       || (Object.hasOwn(pages,key) ? key : 'projeto');
     document.body.dataset.view = view;
+    if(view==='carteiras') $('#rede').after($('#terrain'));
+    else $('.opening').after($('#terrain'));
     for (const el of document.querySelectorAll('[data-page]')) {
       el.hidden = !el.dataset.page.split(' ').includes(view);
     }

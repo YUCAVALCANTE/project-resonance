@@ -67,7 +67,7 @@ def released_ipca(series, calendar):
     return releases
 
 
-def cotahist(blob):
+def cotahist(blob, watch=WATCH):
     records = {}
     with ZipFile(io.BytesIO(blob)) as archive:
         files = archive.infolist()
@@ -90,12 +90,12 @@ def cotahist(blob):
                 if not line.startswith(b"01"):
                     raise ValueError("Tipo desconhecido")
                 symbol = line[12:24].decode("latin1").strip()
-                if symbol not in WATCH or line[24:27] != b"010" or line[10:12] != b"02":
+                if symbol not in watch or line[24:27] != b"010" or line[10:12] != b"02":
                     continue
                 d = date.fromisoformat(line[2:10].decode())
                 isin = line[230:242].decode()
                 factor = int(line[210:217])
-                if (isin != WATCH[symbol] or line[52:56].strip() != b"R$" or
+                if (isin != watch[symbol] or line[52:56].strip() != b"R$" or
                         factor <= 0 or (d, symbol) in records):
                     raise ValueError("Instrumento ou cotação incompatível")
                 op, high, low, close = [int(line[k:k+13])/100/factor for k in (56,69,82,108)]

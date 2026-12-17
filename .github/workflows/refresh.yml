@@ -42,4 +42,4 @@ jobs:
           git fetch origin snapshots
           git show FETCH_HEAD:sources.json | cmp - sources.json
           jq -r '.sources | to_entries[] | [.key,.value.date,.value.ok] | @tsv' sources.json >> "$GITHUB_STEP_SUMMARY"
-          jq -e 'all(.sources[]; .ok)' sources.json
+          jq -e '.us.ok and .br.ok and .portfolios.ok and all(.sources[]; .ok)' sources.json
