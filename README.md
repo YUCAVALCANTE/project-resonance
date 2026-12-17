@@ -1,2 +1,29 @@
-# project-resonance
-Laboratório de simulação de choques financeiros e risco de carteiras com grafos e Monte Carlo. Demonstração com dados sintéticos.
+# Project Resonance
+
+[Simular uma queda no setor financeiro](https://yucavalcante.com/project-resonance/)
+
+Quanto muda a perda de uma carteira de 12 setores quando o setor financeiro cai? A fase 1 compara quatro cenários sintéticos com os mesmos sorteios. A demonstração não constitui previsão nem recomendação financeira.
+
+## Reproduzir
+
+Use Python 3.11 em ambiente virtual. A instalação baixa dependências. A simulação e os testes são locais.
+
+```sh
+python -m pip install -e ".[test]"
+python -m pytest -q
+python -m resonance demo --seed 42 --output docs/demo.json
+python -m http.server 8000 --directory docs
+```
+
+Abra http://localhost:8000. Para experimentar outras sementes, use outro arquivo de saída. A página publicada e a CI usam 42.
+
+## Plano por fases
+
+Estimativa inicial de oito semanas, condicionada à validação de cada entrega.
+
+1. **Semanas 1–2 · Simulador offline.** Carteira, propagação no grafo, Monte Carlo, painel estático e reprodução em CI.
+2. **Semanas 3–4 · Dados dos EUA.** Validar arquivos locais de French e fatores, unidades, calendários, revisões e permissões. Adicionar bootstrap e testes de convergência.
+3. **Semanas 5–6 · Modelos.** Separar emulação de cenários (45 entradas) e previsão de volatilidade (32 entradas). Comparar MLP em NumPy com referências em janelas temporais, mantendo o teste final reservado.
+4. **Semanas 7–8 · Operação.** Validar fontes brasileiras separadamente, implementar atualização e recuperação de snapshots, testar reversão e documentar lacunas antes da publicação de resultados.
+
+Consulte [método](MODEL_CARD.md), [fontes](DATA_SOURCES.md), [operação](RUNBOOK.md) e [validação](VALIDATION.md).
