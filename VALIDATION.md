@@ -58,3 +58,18 @@ Na mesma máquina Windows com NumPy 2.2.0 e uma thread BLAS, foram medidas 50 co
 | Monte Carlo com 4.096 trajetórias | 37,821 | 44,771 |
 
 A rede foi mais rápida que o Monte Carlo, mas perdeu para a regressão em erro e em latência. O simulador público continua usando Monte Carlo. A execução completa produziu o mesmo relatório em duas rodadas locais. Ainda não foram avaliados pré-treino sintético, outras arquiteturas ou estabilidade do rótulo com amostras maiores de Monte Carlo.
+
+## Brasil · Primeira execução de 17/12/2026
+
+Amostra de 542 linhas de treino, com alvos até 20/08/2026. As 60 decisões de 21/08 a 17/11/2026 foram avaliadas com observações até 16/12/2026. O [relatório inicial](docs/brasil.json) registra a identificação da versão e das sementes.
+
+| Método | MAE em p.p. | RMSE em p.p. |
+| --- | ---: | ---: |
+| BR0 · Histórico | 17,85 | 21,73 |
+| BR1 · Histórico e macro | 17,92 | 21,67 |
+| Média exponencial | 19,12 | 22,58 |
+| Janela móvel | 20,56 | 23,80 |
+
+A pequena redução no RMSE veio com aumento do MAE. A BR1 não passou no critério conjunto. Dois downloads locais reproduziram o mesmo identificador e as métricas. A recuperação local reproduziu os resultados a partir das amostras preservadas.
+
+A auditoria separada do COTAHIST leu 980 cotações em 245 sessões do arquivo anual de 2018, 76 em 19 sessões de novembro de 2026 e quatro em 16/12/2026. Os testes de eventos usam exemplos fictícios. Nenhuma série de retorno total de ação individual foi liberada.

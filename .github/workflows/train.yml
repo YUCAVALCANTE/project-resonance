@@ -1,0 +1,49 @@
+name: Treino mensal Brasil
+on:
+  schedule:
+    - cron: '47 9 1 * *'
+  workflow_dispatch:
+
+concurrency:
+  group: resonance-refresh
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install '.[test]'
+      - run: pytest -q
+      - uses: actions/checkout@v4
+        with:
+          ref: snapshots
+          path: public-data
+      - name: Treinar somente com alterações elegíveis
+        run: python -m resonance.br_train --online --output public-data/brasil.json
+      - name: Versionar métricas e verificar publicação
+        working-directory: public-data
+        run: |
+          if git ls-files --error-unmatch brasil.json >/dev/null 2>&1 && git diff --quiet -- brasil.json; then
+            echo "Amostras inalteradas. Treino dispensado." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          jq -e '.validation_rows == 60 and .training_rows > 0 and .cutoff < .start and (.metrics | length == 4)' brasil.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- brasil.json
+          git commit -m "Registra validação mensal do Ibovespa"
+          git push origin HEAD:snapshots
+          git fetch origin snapshots
+          git show FETCH_HEAD:brasil.json | cmp - brasil.json
+          jq -r '[.decision, .cutoff, .start, .end, .label_end] | @tsv' brasil.json >> "$GITHUB_STEP_SUMMARY"

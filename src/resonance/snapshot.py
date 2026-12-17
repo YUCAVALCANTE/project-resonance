@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from .french import CATALOG, FACTORS, SECTORS, block, digest, discover, fetch, read_csv
+from .brasil import latest
 
 SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{}/dados/ultimos/{}?formato=json"
 
@@ -71,15 +72,16 @@ def main():
                for s in ("11", "1", "433")}
     loaders["us"] = lambda _: us()
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    loaders["b3"] = lambda _: latest(datetime.fromisoformat(now).date())
     data = collect(old, loaders, now)
-    if any("date" not in row for row in data.values()):
+    if any("date" not in data[k] for k in ("11", "1", "433", "us")):
         raise ValueError("Não há versão anterior válida")
     report = {"checked": now, "run": os.getenv("GITHUB_RUN_ID"), "sources": data}
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n", encoding="utf8")
     tmp.replace(path)
     for key, row in data.items():
-        print(key, row["date"], "ok" if row["ok"] else "retido")
+        print(key, row.get("date", "indisponível"), "ok" if row["ok"] else "retido")
 
 
 if __name__ == "__main__":

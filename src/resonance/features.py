@@ -7,7 +7,9 @@ from .simulation import DAYS, DT, GAMMA, KAPPA, SECTORS, network
 HISTORY = ([f"return20_{s}" for s in SECTORS] + [f"vol20_{s}" for s in SECTORS]
            + ["vol60", "drawdown126", "mean_corr", "max_eigen"])
 WAVES = ["peak", "energy"]
+BR = ["return20", "vol20", "vol60", "drawdown60"]
 SCHEMAS = {
+    "BR0": BR, "BR1": BR + ["fx_log20", "selic20", "ipca"],
     "A": HISTORY + ["shock_"+s for s in SECTORS] + ["kappa", "gamma", "beta"] + WAVES,
     "M1": HISTORY, "M2": HISTORY + ["var", "es"], "M3": HISTORY + WAVES,
     "M4": HISTORY + ["var", "es"] + WAVES,

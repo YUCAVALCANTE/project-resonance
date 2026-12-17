@@ -144,6 +144,10 @@
       grid.append(card);
     }
     $('#sources').replaceChildren(grid);
+    const b3 = report.sources.b3;
+    $('#br-coverage').textContent = b3?.date
+      ? 'B3 · '+b3.date.split('-').reverse().join('/')+' · '+b3.count+'/4 ativos conferidos · PETR4, VALE3, ITUB4 e BBDC4 · Preços sem ajuste'+(b3.ok?'':' · Última consulta falhou')
+      : 'B3 · Aguardando arquivo diário validado';
     last=report.checked;
     const when = new Date(last).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
     $('#checked').textContent=(fallback?'Cópia local · ':'')+'Consulta em '+when+' (Brasília) · Kenneth French e BCB/SGS';
