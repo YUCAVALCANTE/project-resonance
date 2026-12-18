@@ -1,6 +1,6 @@
 (() => {
-  const names = ['Entradas', 'Camada 1', 'Camada 2', 'Saída'];
-  const groups = ['Retornos', 'Volatilidade', 'Carteira', 'Choques', 'Parâmetros', 'Ondas'];
+  const names = [translateCopy('Entradas'), translateCopy('Camada 1'), translateCopy('Camada 2'), translateCopy('Saída')];
+  const groups = [translateCopy('Retornos'), translateCopy('Volatilidade'), translateCopy('Carteira'), translateCopy('Choques'), translateCopy('Parâmetros'), translateCopy('Ondas')];
   const counts = [12, 12, 4, 12, 3, 2];
   let state = activeScenario, trace, step = 3, timer, paused = false;
   const svg = $('#brain');
@@ -8,7 +8,7 @@
     clearInterval(timer);
     timer = null;
     paused = pause;
-    $('#play').textContent = pause ? '▶ Continuar' : '▶ Ver o percurso';
+    $('#play').textContent = pause ? translateCopy('▶ Continuar') : translateCopy('▶ Ver o percurso');
   };
 
   function paint() {
@@ -45,7 +45,7 @@
     });
     groups.forEach((name,i) => {
       const [x,y] = point(0,i);
-      const label = narrow ? ['Ret.','Vol.','Cart.','Choq.','Par.','Onda'][i] : name;
+      const label = narrow ? ['Ret.','Vol.',translateCopy('Cart.'),translateCopy('Choq.'),'Par.',translateCopy('Onda')][i] : name;
       nodes.push(`<text x="${x-12}" y="${y+4}" text-anchor="end">${label}</text>
         <circle cx="${x}" cy="${y}" r="5" fill="#173dce" stroke="white" stroke-width="1.5"/>`);
     });
@@ -56,7 +56,7 @@
         const on = step>l && value>0;
         const r = on ? 5+2.6*Math.sqrt(value/max) : 4.5;
         const color = l ? '#2449bc' : '#1539c5';
-        nodes.push(`<g><title>Camada ${l+1} · Neurônio ${i+1} · ${fmt(value)}</title>
+        nodes.push(`${translateCopy("<g><title>Camada ")}${l+1}${translateCopy(" · Neurônio ")}${i+1} · ${fmt(value)}</title>
           ${on?'<circle cx="'+x+'" cy="'+y+'" r="'+(r+3)+'" fill="'+color+'" opacity=".12"/>':''}
           <circle cx="${x}" cy="${y}" r="${r}" fill="${on?color:'#fff'}" stroke="${on?'white':'#a4b6c8'}" stroke-width="1.4"/></g>`);
       });
@@ -65,28 +65,28 @@
     nodes.push(`<circle cx="${x}" cy="160" r="${radius+6}" fill="#ecf0ff" stroke="#6580db" stroke-dasharray="2 4"/>
       <circle cx="${x}" cy="160" r="${radius}" fill="${step===3?'#113ac9':'#6b7c90'}"/>
       <text style="fill:white;font-weight:600;font-size:${narrow?12:16}px" x="${x}" y="165" text-anchor="middle">${step===3?fmt(sample.var95)+'%':'?'}</text>
-      <text x="${x}" y="218" text-anchor="middle">VaR 95%</text>`);
+      <text x="${x}${translateCopy("\" y=\"218\" text-anchor=\"middle\">VaR 95%</text>")}`);
     svg.innerHTML = '<g fill="none">'+lines.join('')+'</g>'+nodes.join('');
     document.querySelectorAll('.steps button').forEach((b,i)=>b.setAttribute('aria-pressed',step===i));
     document.querySelectorAll('#net-controls button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.n)===shock));
-    const titles = ['45 variáveis',active[0]+' de 32 ativos',active[1]+' de 16 ativos','VaR em 20 pregões'];
+    const titles = [translateCopy('45 variáveis'),active[0]+translateCopy(' de 32 ativos'),active[1]+translateCopy(' de 16 ativos'),translateCopy('VaR em 20 pregões')];
     const explanations = [
-      'A rede recebe os valores padronizados pelo treino. A queda de Money entra junto com o histórico e os efeitos da onda.',
-      'Cada neurônio soma as entradas multiplicadas pelos pesos e adiciona um viés. A função ReLU zera resultados negativos.',
-      'A segunda camada combina os sinais que passaram pela primeira. Os círculos maiores indicam respostas mais intensas dentro da camada.',
-      'A saída combina os 16 sinais e volta à escala de perda. A estimativa pode divergir do simulador, inclusive na direção da mudança.'
+      translateCopy('A rede recebe os valores padronizados pelo treino. A queda de Money entra junto com o histórico e os efeitos da onda.'),
+      translateCopy('Cada neurônio soma as entradas multiplicadas pelos pesos e adiciona um viés. A função ReLU zera resultados negativos.'),
+      translateCopy('A segunda camada combina os sinais que passaram pela primeira. Os círculos maiores indicam respostas mais intensas dentro da camada.'),
+      translateCopy('A saída combina os 16 sinais e volta à escala de perda. A estimativa pode divergir do simulador, inclusive na direção da mudança.')
     ];
-    $('#readout').innerHTML = `<small>Etapa 0${step+1} / 04 · ${names[step]}</small>
+    $('#readout').innerHTML = `${translateCopy("<small>Etapa 0")}${step+1} / 04 · ${names[step]}</small>
       <h3>${titles[step]}</h3><p>${explanations[step]}</p>`;
     const pairs = (labels,values) => labels.map((label,i)=>'<div><span>'+label+'</span><b>'+values[i]+'</b></div>').join('');
     if (!step) $('#inspect').innerHTML = pairs(groups,counts);
     else if (step<3) {
       const layer = sample.layers[step-1];
       const top = layer.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,4);
-      $('#inspect').innerHTML = '<small>Maiores ativações</small>'+pairs(top.map(a=>'Neurônio '+(a[1]+1)),top.map(a=>fmt(a[0])));
+      $('#inspect').innerHTML = translateCopy('<small>Maiores ativações</small>')+pairs(top.map(a=>translateCopy('Neurônio ')+(a[1]+1)),top.map(a=>fmt(a[0])));
     } else {
-      $('#inspect').innerHTML = pairs(['Rede neural','Monte Carlo','Diferença'],[fmt(sample.var95)+'%',fmt(mc)+'%',signed(sample.var95-mc)+' p.p.'])+
-        '<a href="#modelos">Comparar erros na validação →</a>';
+      $('#inspect').innerHTML = pairs([translateCopy('Rede neural'),'Monte Carlo',translateCopy('Diferença')],[fmt(sample.var95)+'%',fmt(mc)+'%',signed(sample.var95-mc)+translateCopy(' p.p.')])+
+        translateCopy('<a href="#modelos">Comparar erros na validação →</a>');
     }
   }
 
@@ -99,14 +99,14 @@
   for (const n of [-10,-5,-2,0,5,10]) {
     const b = document.createElement('button');
     b.dataset.n = n;
-    b.textContent = n ? n+'%' : 'Sem choque';
+    b.textContent = n ? n+'%' : translateCopy('Sem choque');
     b.onclick = () => document.dispatchEvent(new CustomEvent('select-shock',{detail:n}));
     $('#net-controls').append(b);
   }
   $('#play').onclick = () => {
     if (timer) { stop(true); paint(); return; }
     if (!paused) step=0;
-    $('#play').textContent = 'Ⅱ Pausar';
+    $('#play').textContent = translateCopy('Ⅱ Pausar');
     timer=setInterval(()=>{
       step++;
       paint();
@@ -117,7 +117,7 @@
   document.addEventListener('scenario', e => {state=e.detail; paint();});
   new ResizeObserver(paint).observe(svg);
   fetch('trace.json?v=8').then(r=>r.json()).then(t=>{ trace=t; paint(); })
-    .catch(()=>$('#readout').textContent='Não foi possível carregar a rede.');
+    .catch(()=>$('#readout').textContent=translateCopy('Não foi possível carregar a rede.'));
 })();
 
 (() => {
@@ -127,16 +127,16 @@
     if (report.checked < last) return;
     const grid = document.createDocumentFragment();
     for (const [id,title,unit,precision] of [
-      ['us','Setores e fatores · EUA','',0],['11','Selic diária','% a.d.',6],
-      ['1','Dólar de venda',' BRL',4],['433','IPCA mensal','%',2]]) {
+      ['us',translateCopy('Setores e fatores · EUA'),'',0],['11',translateCopy('Selic diária'),translateCopy('% a.d.'),6],
+      ['1',translateCopy('Dólar de venda'),' BRL',4],['433',translateCopy('IPCA mensal'),'%',2]]) {
       const row = report.sources[id];
       const card = document.createElement('div');
       const date = row.date.split('-').reverse();
       const monthly = id==='433';
       const day = date.slice(monthly?1:0).join('/');
-      const value = id==='us' ? day : row.value.toFixed(precision).replace('.',',')+unit;
+      const value = id==='us' ? day : row.value.toFixed(precision).replace('.',decimalMark)+unit;
       for (const [tag,text] of [['small',title],['strong',value],['span',
-        (row.ok?(row.fresh===false?'Defasado · ':''):'Consulta falhou · ')+(id==='us'?'Último pregão comum':day)]]) {
+        (row.ok?(row.fresh===false?translateCopy('Defasado · '):''):translateCopy('Consulta falhou · '))+(id==='us'?translateCopy('Último pregão comum'):day)]]) {
         const el=document.createElement(tag);
         el.textContent=text;
         card.append(el);
@@ -146,12 +146,12 @@
     $('#sources').replaceChildren(grid);
     const b3 = report.sources.b3;
     $('#br-coverage').textContent = b3?.date
-      ? 'B3 · '+b3.date.split('-').reverse().join('/')+' · '+b3.count+'/4 ativos conferidos · PETR4, VALE3, ITUB4 e BBDC4 · Preços sem ajuste'+(b3.ok?'':' · Última consulta falhou')
-      : 'B3 · Aguardando arquivo diário validado';
+      ? 'B3 · '+b3.date.split('-').reverse().join('/')+' · '+b3.count+translateCopy('/4 ativos conferidos · PETR4, VALE3, ITUB4 e BBDC4 · Preços sem ajuste')+(b3.ok?'':translateCopy(' · Última consulta falhou'))
+      : translateCopy('B3 · Aguardando arquivo diário validado');
     last=report.checked;
-    const when = new Date(last).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
-    $('#checked').textContent=(fallback?'Cópia local · ':'')+'Consulta em '+when+' (Brasília) · Kenneth French e BCB/SGS';
-    if (Date.now()-Date.parse(last)>54*3600000) $('#checked').textContent+=' · Consulta atrasada';
+    const when = new Date(last).toLocaleString(uiLocale,{timeZone:'America/Sao_Paulo'});
+    $('#checked').textContent=(fallback?translateCopy('Cópia local · '):'')+translateCopy('Consulta em ')+when+translateCopy(' (Brasília) · Kenneth French e BCB/SGS');
+    if (Date.now()-Date.parse(last)>54*3600000) $('#checked').textContent+=translateCopy(' · Consulta atrasada');
     document.dispatchEvent(new CustomEvent('source-update',{detail:{report,when,fallback}}));
   }
   async function update() {
@@ -160,7 +160,7 @@
       if (!res.ok) throw Error();
       render(await res.json(),false);
     } catch {
-      if (!last) $('#checked').textContent='Consulta indisponível.';
+      if (!last) $('#checked').textContent=translateCopy('Consulta indisponível.');
     }
   }
   fetch('sources.json').then(r=>r.json()).then(data=>render(data,true)).catch(()=>{}).finally(update);

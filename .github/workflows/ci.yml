@@ -21,6 +21,11 @@ jobs:
           python -m resonance demo --seed 42 --output second.json
           cmp first.json second.json
           python -c "import json; assert json.load(open('first.json')) == json.load(open('docs/demo.json'))"
+          node --check docs/english.js
+          node --check docs/locale.js
+          node --check docs/markets.js
+          node --check docs/desk.js
+          node tests/desk.cjs
           node --check docs/app.js
           node --check docs/network.js
           node --check docs/brasil.js

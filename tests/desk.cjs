@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict');
+const {deskImpact} = require('../docs/desk.js');
+const inputs={equity:500000,usd:-50000,rate:5,cover:0,stocks:-5,fx:3,limit:30000};
+const base=deskImpact(inputs);
+assert.equal(base.result,-32500);
+assert.equal(base.distance,-2500);
+assert.equal(base.boundary,2);
+assert.equal(deskImpact({...inputs,fx:2}).distance,0);
+assert.equal(deskImpact({...inputs,cover:100}).result,-25000);
+assert.equal(deskImpact({...inputs,cover:100}).boundary,null);
+assert.equal(deskImpact({...inputs,usd:50000}).boundary,-2);
+assert.equal(deskImpact({...inputs,cover:50}).result,-28750);
+assert.equal(deskImpact({...inputs,equity:0,usd:0}).result,0);

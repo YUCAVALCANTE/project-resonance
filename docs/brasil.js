@@ -1,6 +1,6 @@
 (() => {
   const endpoint = 'https://raw.githubusercontent.com/YUCAVALCANTE/project-resonance/snapshots/brasil.json';
-  const models = {BR0:'BR0 · Histórico',BR1:'BR1 · Histórico e macro',EWMA:'Média exponencial',rolling:'Janela móvel'};
+  const models = {BR0:translateCopy('BR0 · Histórico'),BR1:translateCopy('BR1 · Histórico e macro'),EWMA:translateCopy('Média exponencial'),rolling:translateCopy('Janela móvel')};
   const day = value => value.split('-').reverse().join('/');
   let current;
   function display(report, url) {
@@ -17,22 +17,22 @@
       const line = document.createElement('i');
       line.style.setProperty('--size', (100*value/(max||1))+'%');
       const score = document.createElement('b');
-      score.textContent = fmt(value)+' p.p.';
+      score.textContent = fmt(value)+translateCopy(' p.p.');
       bar.append(label,line,score);
       bars.append(bar);
     }
     $('#br-bars').replaceChildren(bars);
     const delta = report.metrics.BR1[metric]-report.metrics.BR0[metric];
-    $('#br-decision').textContent = report.decision==='review'?'Candidata para revisão':'Candidata não promovida';
-    $('#br-summary').textContent = 'Em relação à BR0, a diferença de erro da BR1 foi de '+signed(delta)+' p.p. Valores negativos indicam melhora.';
+    $('#br-decision').textContent = report.decision==='review'?translateCopy('Candidata para revisão'):translateCopy('Candidata não promovida');
+    $('#br-summary').textContent = translateCopy('Em relação à BR0, a diferença de erro da BR1 foi de ')+signed(delta)+translateCopy(' p.p. Valores negativos indicam melhora.');
     const dates = $('#br-dates');
     dates.replaceChildren();
     for (const [label,value] of [
-      ['Treino',report.training_rows+' exemplos'],
-      ['Último alvo de treino',day(report.cutoff)],
-      ['Decisões avaliadas',report.validation_rows],
-      ['Período',day(report.start)+' a '+day(report.end)],
-      ['Último alvo observado',day(report.label_end)]
+      [translateCopy('Treino'),report.training_rows+translateCopy(' exemplos')],
+      [translateCopy('Último alvo de treino'),day(report.cutoff)],
+      [translateCopy('Decisões avaliadas'),report.validation_rows],
+      [translateCopy('Período'),day(report.start)+translateCopy(' a ')+day(report.end)],
+      [translateCopy('Último alvo observado'),day(report.label_end)]
     ]) {
       const dt=document.createElement('dt'), dd=document.createElement('dd');
       dt.textContent=label;
@@ -40,7 +40,7 @@
       dates.append(dt,dd);
     }
     $('#br-report').href=url;
-    $('#br-report').textContent = url===endpoint?'Consultar métricas ↗':'Consultar cópia local ↗';
+    $('#br-report').textContent = url===endpoint?translateCopy('Consultar métricas ↗'):translateCopy('Consultar cópia local ↗');
     current=report;
   }
   async function load(url) {
@@ -49,7 +49,7 @@
       if (!res.ok) throw Error();
       display(await res.json(),url);
     } catch {
-      if(!current) $('#br-bars').textContent='Métricas indisponíveis.';
+      if(!current) $('#br-bars').textContent=translateCopy('Métricas indisponíveis.');
     }
   }
   $('#br-metric').onchange=()=>{if(current)display(current,$('#br-report').getAttribute('href'));};

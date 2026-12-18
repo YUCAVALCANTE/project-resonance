@@ -1,5 +1,5 @@
 const $ = selector => document.querySelector(selector);
-const fmt = n => n.toFixed(2).replace('.', ',');
+const fmt = n => n.toFixed(2).replace('.',decimalMark);
 const signed = n => (n >= .005 ? '+' : '') + fmt(Math.abs(n) < .005 ? 0 : n);
 const icons = {
   net:'M5 6L12 12 5 18M19 6L12 12 19 18M5 6h14M5 18h14M5 4a2 2 0 1 0 .01 0M5 16a2 2 0 1 0 .01 0M19 4a2 2 0 1 0 .01 0M19 16a2 2 0 1 0 .01 0',
@@ -74,7 +74,7 @@ function draw(base, chosen) {
 let expanded = false;
 function rows() {
   document.querySelectorAll('#pregoes tbody tr').forEach((row,i) => row.hidden = !expanded && i%5 !== 0);
-  $('#expand').textContent = expanded ? 'Ver resumo de 5 em 5 pregões ↑' : 'Ver todos os pregões ↓';
+  $('#expand').textContent = expanded ? translateCopy('Ver resumo de 5 em 5 pregões ↑') : translateCopy('Ver todos os pregões ↓');
   $('#expand').setAttribute('aria-expanded',expanded);
 }
 $('#expand').onclick = () => {
@@ -99,15 +99,15 @@ function show(data, shock) {
   for (const button of document.querySelectorAll('button[value]')) {
     button.setAttribute('aria-pressed', Number(button.value) === shock);
   }
-  const name = shock ? (shock<0?'Queda de ':'Alta de ')+String(Math.abs(shock)).replace('.',',')+'%' : 'Sem choque';
+  const name = shock ? (shock<0?translateCopy('Queda de '):translateCopy('Alta de '))+String(Math.abs(shock)).replace('.',decimalMark)+'%' : translateCopy('Sem choque');
   $('#active').textContent = name;
   $('#unit').textContent = name + ' · USD';
   $('#var').textContent = fmt(chosen.var95)+'%';
-  $('#diff').textContent = signed(chosen.var95-base.var95)+' p.p.';
+  $('#diff').textContent = signed(chosen.var95-base.var95)+translateCopy(' p.p.');
   $('#stats').innerHTML = [
-    ['VaR sem choque',fmt(base.var95)+'%'],
-    ['ES 95% do cenário',fmt(chosen.es95)+'%'],
-    ['Mediana D+20','US$ '+fmt(chosen.bands[1].at(-1))]
+    [translateCopy('VaR sem choque'),fmt(base.var95)+'%'],
+    [translateCopy('ES 95% do cenário'),fmt(chosen.es95)+'%'],
+    [translateCopy('Mediana D+20'),'US$ '+fmt(chosen.bands[1].at(-1))]
   ].map(([title,value]) => '<div><span>'+title+'</span><output>'+value+'</output></div>').join('');
   const [low, mid, high] = chosen.bands.map(a => [100,...a]);
   const ref = [100,...base.bands[1]];
@@ -120,8 +120,8 @@ function show(data, shock) {
 }
 
 fetch('demo.json?v=8').then(r => r.json()).then(data => {
-  const names = ['Consumo básico','Bens duráveis','Manufatura','Energia','Química','Equipamentos',
-    'Telecomunicações','Serviços públicos','Comércio','Saúde','Financeiro','Outros'];
+  const names = [translateCopy('Consumo básico'),translateCopy('Bens duráveis'),translateCopy('Manufatura'),translateCopy('Energia'),translateCopy('Química'),translateCopy('Equipamentos'),
+    translateCopy('Telecomunicações'),translateCopy('Serviços públicos'),translateCopy('Comércio'),translateCopy('Saúde'),translateCopy('Financeiro'),translateCopy('Outros')];
   $('#sectors').innerHTML = data.sectors.map((id,i) =>
     `<div class="${id===data.target?'money':''}">${names[i]}<em>${id}</em></div>`).join('');
   let current = -5;
@@ -132,7 +132,7 @@ fetch('demo.json?v=8').then(r => r.json()).then(data => {
     {
       const button = document.createElement('button');
       button.value = n;
-      button.innerHTML = `<span>${n?n+'%':'Sem choque'}</span><i style="--size:${100*value/max}%"></i><b>${fmt(value)}%</b>`;
+      button.innerHTML = `<span>${n?n+'%':translateCopy('Sem choque')}</span><i style="--size:${100*value/max}%"></i><b>${fmt(value)}%</b>`;
       button.onclick = () => {
         show(data, current = n);
       };
@@ -141,32 +141,32 @@ fetch('demo.json?v=8').then(r => r.json()).then(data => {
   }
   show(data,current);
   new ResizeObserver(() => draw(data.scenarios[0],data.scenarios[current])).observe($('#plot'));
-}).catch(() => $('#stats').textContent = 'Não foi possível carregar os dados. Recarregue a página.');
+}).catch(() => $('#stats').textContent = translateCopy('Não foi possível carregar os dados. Recarregue a página.'));
 
 function renderScores(report) {
   const study = $('#study').value;
   const year = $('#year').value;
   const results = year ? report[study].annual[year] : report[study].aggregate;
   const names = {
-    A:'Rede neural · 45 entradas', linear:'Regressão linear', MC256:'Monte Carlo · 256 trajetórias',
-    rolling:'Janela móvel · 20 pregões', EWMA:'Média móvel exponencial',
-    M1:'M1 · Histórico', M2:'M2 · Histórico + Monte Carlo',
-    M3:'M3 · Histórico + ondas', M4:'M4 · Histórico + Monte Carlo + ondas'
+    A:translateCopy('Rede neural · 45 entradas'), linear:translateCopy('Regressão linear'), MC256:translateCopy('Monte Carlo · 256 trajetórias'),
+    rolling:translateCopy('Janela móvel · 20 pregões'), EWMA:translateCopy('Média móvel exponencial'),
+    M1:translateCopy('M1 · Histórico'), M2:translateCopy('M2 · Histórico + Monte Carlo'),
+    M3:translateCopy('M3 · Histórico + ondas'), M4:translateCopy('M4 · Histórico + Monte Carlo + ondas')
   };
   const sorted = Object.entries(results).sort((a,b) => a[1].mae-b[1].mae);
   const max = sorted.at(-1)[1].mae;
   const target = study === 'B'
-    ? 'Previsão da volatilidade anualizada observada nos 20 pregões seguintes.'
-    : 'Estimativa do VaR de uma queda setorial de 5%. A referência usa 4.096 trajetórias simuladas.';
+    ? translateCopy('Previsão da volatilidade anualizada observada nos 20 pregões seguintes.')
+    : translateCopy('Estimativa do VaR de uma queda setorial de 5%. A referência usa 4.096 trajetórias simuladas.');
   const best = sorted[0];
-  $('#scores').innerHTML = '<p>'+target+'</p><div class="conclusion"><b>Menor erro em '+(year||'2007–2018')+
-    ' · '+names[best[0]]+'</b> A diferença absoluta média foi de '+fmt(best[1].mae)+' p.p.</div>'+sorted.map(([key, row]) =>
+  $('#scores').innerHTML = '<p>'+target+translateCopy('</p><div class="conclusion"><b>Menor erro em ')+(year||'2007–2018')+
+    ' · '+names[best[0]]+translateCopy('</b> A diferença absoluta média foi de ')+fmt(best[1].mae)+translateCopy(' p.p.</div>')+sorted.map(([key, row]) =>
     '<div class="score"><span>'+names[key]+'</span><i style="--size:'+(100*row.mae/max)+'%"></i><b>'+
-    fmt(row.mae)+' p.p.</b></div>').join('');
+    fmt(row.mae)+translateCopy(' p.p.</b></div>')).join('');
 }
 
 fetch('validation.json').then(r => r.json()).then(report => {
   for (const year of Object.keys(report.B.annual)) $('#year').add(new Option(year, year));
   $('#study').onchange = $('#year').onchange = () => renderScores(report);
   renderScores(report);
-}).catch(() => $('#scores').textContent = 'Métricas indisponíveis. Recarregue a página.');
+}).catch(() => $('#scores').textContent = translateCopy('Métricas indisponíveis. Recarregue a página.'));

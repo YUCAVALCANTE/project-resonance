@@ -77,3 +77,9 @@ O plano contém os pesos inicial e final e a direção de maior variação ortog
 ## Resultados e acompanhamento
 
 [Anatomia de uma crise](https://yucavalcante.com/project-resonance/#crise) separa o estudo de eventos da simulação por setor. A [avaliação temporal](https://yucavalcante.com/project-resonance/#modelos) segue o protocolo registrado. Acompanhe as [emissões prospectivas](https://yucavalcante.com/project-resonance/#dados) e consulte [os resumos versionados](https://github.com/YUCAVALCANTE/project-resonance/tree/snapshots). As amostras estáticas têm hashes em docs/manifest.json.
+
+## Uso profissional
+
+- [Mesa de análise](https://yucavalcante.com/project-resonance/#mesa) para medir impacto diário, testar proteção cambial e exportar premissas em texto.
+- [Comparativos](https://yucavalcante.com/project-resonance/#gestores) para medir a diferença entre o retorno informado e uma referência na mesma janela e moeda.
+- [English risk desk](https://yucavalcante.com/project-resonance/?lang=en#mesa). The header switches between English and Portuguese. Only the language preference persists. A reload resets the example positions.
