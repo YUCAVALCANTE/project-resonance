@@ -19,6 +19,13 @@ jobs:
           import datetime as dt, json
           limit = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=2)
           last = dt.datetime.fromisoformat(json.load(open('sources.json'))['checked'])
+          if limit.date() >= dt.date(2026,12,19) and limit >= dt.datetime(2026,12,19,12,37,tzinfo=dt.timezone.utc):
+              data = json.load(open('sources.json'))
+              for market, count in [('us',11), ('br',9), ('portfolios',3)]:
+                  if data[market]['rows'][:1] != [['2026-12-18'] + [1]*count]:
+                      raise SystemExit(f'Base incorreta em {market}')
+              if not data['br'].get('verified'):
+                  raise SystemExit('Eventos da carteira brasileira pendentes')
           for i in range(4):
               t = limit - dt.timedelta(days=i)
               for h,m in [(11,17),(22,17)]*(t.weekday()<5)+[(1,47)]*(1<=t.weekday()<=5)+[(12,37)]*(t.weekday()==5):

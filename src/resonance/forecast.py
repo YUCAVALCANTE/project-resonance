@@ -58,7 +58,12 @@ def issue(old, prices, now):
         x = np.array([prices[date.fromisoformat(t)] for t in window])
         outcomes[k] = dict(end=window[-1],actual=round(float((x[1:]/x[:-1]-1).std(ddof=1)*np.sqrt(252)*100),6),
                            hash=digest(x.astype('<f8').tobytes()), scored=now.isoformat(timespec='seconds'))
+    regimes = {}
+    for key, row in outcomes.items():
+        label = 'higher' if issues[key]['predictions']['rolling'] >= 25 else 'lower'
+        regimes.setdefault(label, {})[key] = row
     return dict(issues=issues,outcomes=outcomes,months=monthly(issues,outcomes),
+                regimes={k:monthly(issues,group) for k,group in regimes.items()},
                 missed=[k for k in expected if k not in issues])
 
 

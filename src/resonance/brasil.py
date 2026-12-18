@@ -149,7 +149,10 @@ def coverage(day):
 
 
 def latest(today):
+    from .sessions import sessions
     year = (today-timedelta(days=1)).year
+    if year == 2027 and not sessions('br',today-timedelta(days=1),date(year,1,1)):
+        year -= 1
     for y in (year, year-1):
         prices = index_prices(fetch(index_url(y)), y)
         eligible = [d for d in prices if d < today]
