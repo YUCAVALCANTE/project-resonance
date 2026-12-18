@@ -12,7 +12,7 @@ O arquivo registra o horário inicial da consulta em UTC e o identificador da ex
 
 Para conferir manualmente, use `gh workflow run refresh.yml --ref main`. Verifique as linhas por fonte no resumo, o JSON em snapshots e a versão vista em #dados. O navegador confere a publicação ao abrir e a cada 15 minutos com a aba ativa. Há cache do provedor. Se o endereço público não responder, o painel conserva a versão em memória ou a cópia inicial de docs/sources.json.
 
-Se for preciso voltar a uma versão anterior, pause o agendamento, clone snapshots em diretório separado, restaure somente sources.json de um commit conferido com git restore --source, faça um novo commit, envie sem forçar o histórico e valide a leitura. Corrija a origem por PR antes de reativar o fluxo. A coleta não retreina modelos, não altera o teste reservado nem atualiza a carteira sintética.
+Se for preciso voltar a uma versão anterior, pause o agendamento, clone snapshots em diretório separado, reponha apenas as fontes afetadas de um commit conferido, preservando emissões, avaliações e o histórico de carteiras mais recente, faça um novo commit, envie sem forçar o histórico e valide a leitura. Corrija a origem por PR antes de reativar o fluxo. A coleta não retreina modelos, não altera o teste reservado nem atualiza a carteira sintética.
 
 ## Treino mensal Brasil
 

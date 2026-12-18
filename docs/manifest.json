@@ -1,0 +1,11 @@
+{
+  "algorithm": "SHA-256 UTF-8 LF",
+  "files": {
+    "demo": "115e341debe9bc4cba89304d6574f5e365ce1e875e5fc6e848d1556f7cbbed2e",
+    "events": "c147e096b512aed49c19f17773091504cc3639796e737702ac7bde69d9fe4b5a",
+    "final": "589185957d480f9cf5d1c25f5003d9ec79b2f12cccb1522f172729d2263d335a",
+    "income": "65ab40fc0caa14bc50198767e892775488fc11fb42ef810a23e807aa047056b9",
+    "portfolios": "030d13ce55c09087607769d2e6123f3c4bf576303de2c26ebd386689708eae4e",
+    "crisis": "6d0dc3b37b2b38d5a088b87139fff8476aeb52c6556efe9cbb39e8525f2af823"
+  }
+}

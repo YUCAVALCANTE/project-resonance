@@ -8,6 +8,7 @@
     metodo: ['Como analisamos　/　03 de 03', 'Como chegamos ao resultado da abertura?', 'Comparamos os dias de choque com a frequência de quedas em todo o período. Também separamos o que ocorreu na mesma data do que veio depois.'],
     painel: [],
     caixa: ['Mercados · Aplicação', 'O que muda no caixa de uma empresa?', 'Escolha o movimento nos EUA e o prazo. Aplicamos a variação histórica do dólar ou do índice a um valor que você define. Também é possível testar uma hipótese manual.'],
+    crise: ['Laboratório · Anatomia de uma crise','Quando o setor financeiro cai, o que se espalha?', 'Primeiro, verifique como o Brasil se comportou em dias de estresse nos EUA. Depois, use um mercado simulado para testar o papel das conexões entre setores.'],
     cenarios: ['Laboratório · Simulação', 'Quanto pode perder uma carteira de US$ 100?', 'Aqui o choque é aplicado exatamente uma vez ao setor financeiro de uma carteira fictícia americana. Compare o limite de perda com e sem o choque.'],
     rede: ['Laboratório · Estudo A', 'Como a rede calcula o risco?', 'A rede estima a perda que só 5% das simulações ultrapassam, chamada VaR de 95%. Escolha uma variação e acompanhe como a rede combina 45 informações para chegar à estimativa.'],
     treino: ['Laboratório · Estudo A', 'Superfície de perda em 3D', 'Cada época é uma passagem por todos os exemplos de treino. Siga a linha amarela para ver como os ajustes dos pesos mudaram o erro.'],

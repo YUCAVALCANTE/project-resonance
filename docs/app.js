@@ -73,7 +73,7 @@ function draw(base, chosen) {
 
 let expanded = false;
 function rows() {
-  document.querySelectorAll('tbody tr').forEach((row,i) => row.hidden = !expanded && i%5 !== 0);
+  document.querySelectorAll('#pregoes tbody tr').forEach((row,i) => row.hidden = !expanded && i%5 !== 0);
   $('#expand').textContent = expanded ? 'Ver resumo de 5 em 5 pregões ↑' : 'Ver todos os pregões ↓';
   $('#expand').setAttribute('aria-expanded',expanded);
 }
@@ -111,7 +111,7 @@ function show(data, shock) {
   ].map(([title,value]) => '<div><span>'+title+'</span><output>'+value+'</output></div>').join('');
   const [low, mid, high] = chosen.bands.map(a => [100,...a]);
   const ref = [100,...base.bands[1]];
-  $('tbody').innerHTML = mid.map((m,i) => '<tr><th scope="row">D+'+i+'</th>'+
+  $('#pregoes tbody').innerHTML = mid.map((m,i) => '<tr><th scope="row">D+'+i+'</th>'+
     [ref[i],low[i],m,high[i]].map(n => '<td>'+fmt(n)+'</td>').join('')+
     '<td>'+signed(m-ref[i])+'</td></tr>').join('');
   rows();

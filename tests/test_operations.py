@@ -34,6 +34,7 @@ def test_future():
     new=issue(old,prices,at(20))
     assert new['issues'][first.isoformat()]==old['issues'][first.isoformat()]
     assert new['months']['2027-01']['n']==1 and len(new['missed'])==19
+    assert new['regimes']['lower']==new['months']
     del prices[days[1]]
     with pytest.raises(ValueError):
         issue(new,prices,at(21))

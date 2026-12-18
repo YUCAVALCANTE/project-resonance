@@ -1,0 +1,53 @@
+(async()=>{
+  const d=await fetch('crisis.json').then(r=>r.json());
+  const tile=(k,x,desc)=>'<article><small>'+k+'</small><strong>'+x+'</strong>'+desc+'</article>';
+  const tiles=(...a)=>'<div class="tiles">'+a.join('')+'</div>';
+  const id=k=>$('#'+k).selectedIndex;
+  const fine=n=>n.toFixed(4).replace('.',',');
+  const h=d.history;
+  $('#years').textContent='37 quedas de pelo menos 5% no setor financeiro americano. '+Object.entries(h.years).map(([y,n])=>n+' em '+y).join(' · ')+'.';
+  $('#matching').textContent='Para separar episódios, mantemos o primeiro choque e pulamos 20 pregões da B3. No pareamento, buscamos o dia sem choque mais próximo em retorno do mercado americano no mesmo ano, com diferença de até 0,5 ponto percentual. Os 15 pares usam '+h.unique+' controles distintos. Há reutilização de datas.';
+  function observe(){
+    const {n,stats}=h.groups[id('sample')], j=id('horizon')*2;
+    $('#observations').innerHTML=stats?tiles(tile('Amostra',n,'datas elegíveis'),
+      tile('Ibovespa · mediana',signed(stats[j][1])+'%',stats[j][3]+' quedas em '+n+' datas'),
+      tile('Dólar · mediana',signed(stats[j+1][1])+'%',stats[j+1][4]+' altas em '+n+' datas')):
+      '<p>'+n+' datas. Só mostramos taxas e medianas a partir de dez observações.</p>';
+  }
+  const names=['Consumo não durável','Bens duráveis','Indústria','Energia','Química','Equipamentos','Telecomunicações','Serviços públicos','Comércio','Saúde','Financeiro','Outros'];
+  const codes=d.names;
+  names.forEach((n,i)=>$('#sector').add(new Option(n+' · '+codes[i],i)));
+  $('#sector').value='10';
+  $('#matrix').innerHTML='<table><thead><tr><th scope="col">Setor</th>'+codes.map(k=>'<th scope="col">'+k+'</th>').join('')+'</tr></thead><tbody>'+
+    d.corr.map((r,i)=>'<tr><th scope="row">'+codes[i]+'</th>'+r.map(x=>'<td style="background:rgba('+(x<0?'235,94,37':'34,89,245')+','+(.07+.32*Math.abs(x))+')">'+fmt(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  const pos=codes.map((_,i)=>[240+170*Math.sin((i-10)*Math.PI/6),224-170*Math.cos((i-10)*Math.PI/6)]);
+  function render(){
+    const pct=parseInt($('#impulse').value), g=id('topology'), j=id('sector'), k=+$('#step').value-1;
+    const cases=d.cases[pct], a=cases[g], v=a.effect[k], w=d.graphs[g];
+    $('#counter').textContent=(k+1)+' / 20';
+    let edges='',nodes='';
+    pos.forEach(([x,y],i)=>{
+      for(let b=0;b<i;b++)if(w[i][b])edges+='<line x1="'+x+'" x2="'+pos[b][0]+'" y1="'+y+'" y2="'+pos[b][1]+'" stroke="'+([i,b].includes(j)?'#83e4ff':'#618ddd')+'" stroke-width="'+(w[i][b]*3)+'"/>';
+      nodes+='<g data-node="'+i+'" transform="translate('+x+' '+y+')"><circle r="'+(18+Math.min(18,Math.sqrt(Math.abs(v[i]))*7))+'" fill="'+(v[i]<0?'#ff9366':v[i]>0?'#76eef0':'#c6d7ff')+'" opacity=".35"/><circle r="17" fill="#071c61" stroke="'+(j===i?'#ffcc64':'white')+'" stroke-width="'+(j===i?3:1)+'"/><text y="5">'+(Math.abs(v[i])<.005?'0':Math.abs(v[i])<.05?(v[i]<0?'−':'＋'):v[i].toFixed(1).replace('.',','))+'</text><text y="38">'+codes[i]+'</text></g>';
+    });
+    $('#orbit').innerHTML='<svg role="img" aria-label="Efeito percentual por setor no passo '+(k+1)+'. '+codes.map((n,i)=>n+' '+signed(v[i])).join(', ')+'" viewBox="0 0 480 450"><circle cx="240" cy="224" r="170" fill="none" stroke="#7295e2" stroke-dasharray="2 5"/>'+edges+nodes+'</svg>';
+    const path=a.effect.map(r=>r[j]), peak=path.reduce((p,x,i)=>Math.abs(x)>Math.abs(path[p])?i:p,0);
+    $('#wave').innerHTML='<h3>'+names[j]+'　'+signed(v[j])+'%</h3><p>Efeito acumulado em relação ao mesmo setor sem choque. '+(path[peak]?'Maior desvio de '+signed(path[peak])+'% no passo '+(peak+1)+'.':'Sem desvio.')+'</p><p>Vizinhos diretos · '+(codes.filter((_,i)=>w[j][i]).join(', ')||'nenhum')+'</p><p>Laranja indica queda e azul-claro indica alta. Um sinal isolado indica menos de 0,05% em módulo. Selecione um setor no desenho ou no menu.</p>';
+    const get=c=>c.risk[id('noise')][id('mix')];
+    const [q,es]=get(a), off=get(cases[1])[0], base=get(d.cases[0][g])[0];
+    $('#contrast').innerHTML=tiles(tile('Limite de perda · VaR',fmt(q)+'%','Sem choque · '+fmt(base)+'%'),tile('Perda média · ES',fmt(es)+'%','Piores 5% dos casos'),tile('Efeito das conexões',fine(q-off)+' p.p.','VaR menos o valor sem conexões'));
+  }
+  $('#orbit').onclick=e=>{const node=e.target.closest('[data-node]');if(node){$('#sector').value=node.dataset.node;render();}};
+  $('#seeds').textContent='Com pesos iguais e sorteios normais, variamos a semente de 42 a 71. Diferença do VaR original menos o desconectado, em pontos percentuais. '+Object.entries(d.paired).map(([p,[m,a,b]])=>p+'% → média '+fine(m)+' (de '+fine(a)+' a '+fine(b)+').').join(' ')+' A dispersão mede apenas o efeito do sorteio.';
+  function stability(){
+    const s=d.selection[({b3:'br',carteiras:'us'})[document.body.dataset.view]];
+    if(!s)return;
+    $('#stability').innerHTML='<h2>Robustez da seleção · 16/12/2026</h2><h3>Quem entraria no grupo menos volátil?</h3><p>Ao retirar um retorno de cada vez, o grupo muda em '+s.changed+' dos 20 testes. Ampliar a janela também pode alterar a classificação. Mantemos os pesos originais dos 20 pregões.</p>'+
+      tiles(...Object.entries(s.windows).map(([n,ids])=>tile(n+' pregões',ids.filter(i=>s.windows[20].includes(i)).length+' de 4',ids.map(i=>s.symbols[i]).join(' · '))))+
+      '<p>Quantidade de nomes em comum com a janela original. Preços brutos na B3 e ajustados nos EUA.</p>';
+  }
+  document.addEventListener('viewchange',stability);
+  $('#sample').onchange=$('#horizon').onchange=observe;
+  for(const key of ['impulse','topology','sector','mix','noise','step'])$('#'+key).oninput=render;
+  observe();render();stability();
+})().catch(e=>{console.error(e);$('#crisis').textContent='Falha ao abrir o estudo. Recarregue a página.';});

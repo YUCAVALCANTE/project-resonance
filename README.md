@@ -36,7 +36,7 @@ Estimativa inicial de oito semanas, condicionada à validação de cada entrega.
 
 1. **Semanas 1–2 · Simulador offline.** Carteira, propagação no grafo, Monte Carlo, painel estático e reprodução em CI.
 2. **Semanas 3–4 · Dados dos EUA.** Validar arquivos locais de French e fatores, unidades, calendários, revisões e permissões. Adicionar bootstrap e testes de convergência.
-3. **Semanas 5–6 · Modelos.** Separar emulação de cenários (45 entradas) e previsão de volatilidade (32 entradas). Comparar MLP em NumPy com referências em janelas temporais, mantendo o teste final reservado.
+3. **Semanas 5–6 · Modelos.** Separar emulação de cenários (45 entradas) e previsão de volatilidade (32 entradas). Comparar MLP em NumPy com referências em janelas temporais, com avaliação final registrada em PROTOCOL.md.
 4. **Semanas 7–8 · Operação.** Validar fontes brasileiras separadamente, implementar atualização e recuperação de snapshots, testar reversão e documentar lacunas antes da publicação de resultados.
 
 Consulte [método](MODEL_CARD.md), [fontes](DATA_SOURCES.md), [operação](RUNBOOK.md) e [validação](VALIDATION.md).
@@ -73,3 +73,7 @@ Execute `python -m resonance.br_train --online` para baixar os insumos e treinar
 A [apresentação do projeto](https://yucavalcante.com/project-resonance/#projeto) e a [metodologia](https://yucavalcante.com/project-resonance/#metodo) situam este recorte no estudo A. Após validar, execute `python -m resonance.landscape`. Use `--folder` se os arquivos privados estiverem em outra pasta. O programa repete o treino da janela de 2018 com semente 11, confere os pesos finais com A-11.npz e grava docs/landscape.json. O gráfico reproduz um experimento fixo, independente da atualização automática das cotações.
 
 O plano contém os pesos inicial e final e a direção de maior variação ortogonal restante. A grade de 81 × 81 pontos mede o erro quadrático médio do alvo padronizado nos 432 exemplos de treino. A altura usa escala logarítmica. Cada linha de `path` contém as duas coordenadas, o erro no plano, o erro nos pesos reais e o erro absoluto médio do VaR em pontos percentuais nos dez cenários de validação. As 101 linhas incluem a inicialização. Os pontos intermediários podem perder informação na projeção. Para avaliar generalização, consulte todas as janelas e sementes em Modelos.
+
+## Resultados e acompanhamento
+
+[Anatomia de uma crise](https://yucavalcante.com/project-resonance/#crise) separa o estudo de eventos da simulação por setor. A [avaliação temporal](https://yucavalcante.com/project-resonance/#modelos) segue o protocolo registrado. Acompanhe as [emissões prospectivas](https://yucavalcante.com/project-resonance/#dados) e consulte [os resumos versionados](https://github.com/YUCAVALCANTE/project-resonance/tree/snapshots). As amostras estáticas têm hashes em docs/manifest.json.

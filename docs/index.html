@@ -6,19 +6,21 @@
 <meta name="description" content="Investigue o que aconteceu com o Ibovespa e o dólar em dias de choque no setor financeiro americano. Compare cenários e calcule o impacto no caixa.">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="network.css">
-<script src="app.js?v=14" defer></script>
-<script src="study.js?v=14" defer></script>
-<script src="portfolios.js?v=14" defer></script>
+<script src="app.js?v=15" defer></script>
+<script src="study.js?v=15" defer></script>
+<script src="portfolios.js?v=15" defer></script>
 <link rel="stylesheet" href="portfolios.css">
-<script src="ledger.js?v=14" defer></script>
-<script src="network.js?v=14" defer></script>
-<script src="brasil.js?v=14" defer></script>
+<script src="ledger.js?v=15" defer></script>
+<script src="network.js?v=15" defer></script>
+<script src="brasil.js?v=15" defer></script>
 <link rel="stylesheet" href="brasil.css">
 <link rel="stylesheet" href="study.css">
 
 <link rel="stylesheet" href="research.css">
+<link rel="stylesheet" href="crisis.css">
+<script src="crisis.js?v=15" defer></script>
 <script src="final.js" defer></script>
-<script src="landscape.js?v=14" defer></script>
+<script src="landscape.js?v=15" defer></script>
 <link rel="stylesheet" href="guide.css">
 <link rel="preload" as="font" type="font/woff2" href="fonts/space-grotesk.woff2" crossorigin>
 <link rel="stylesheet" href="identity.css">
@@ -39,6 +41,7 @@
     <a href="#carteiras" data-icon="layers">Carteiras EUA</a>
     <a href="#b3" data-icon="wallet">Carteiras da B3</a>
     <h2>03 · Laboratório</h2>
+    <a href="#crise" data-icon="net">Anatomia de uma crise</a>
     <a href="#cenarios" data-icon="layers">Simular uma carteira</a>
     <a href="#rede" data-icon="net">Rede neural</a>
     <a href="#treino" data-icon="wave">Treinamento 3D</a>
@@ -225,8 +228,49 @@
     </a>
   </section>
   <section data-page="cenarios" class="folio-link"><b>Seis meses de acompanhamento</b><a href="#gestores">Estudar gestores →</a><a href="#carteiras">Comparar carteiras dos EUA →</a><a href="#b3">Explorar ações da B3 →</a></section>
+  <section data-page="crise" class="folio" id="crisis">
+    <h2>01　/　O que foi observado · 2003–2018</h2>
+    <h3>Quanto da história depende de 2008?</h3>
+    <p id="years">Conferindo os 37 dias de queda de pelo menos 5% no setor financeiro americano…</p>
+    <div class="controls">
+      <label>Amostra<select id="sample"><option>Todos os choques</option><option>Sem 2008</option><option>Sem 2008 e 2009</option><option>Intervalo acima de 20 pregões</option><option>Choques com par semelhante</option><option>Dias de controle pareados</option><option>Todos os dias sem choque</option></select></label>
+      <label>Período<select id="horizon"><option>Mesma data</option><option>Pregão seguinte</option><option>5 pregões seguintes</option><option>20 pregões seguintes</option></select></label>
+    </div>
+    <div id="observations" aria-live="polite"></div>
+    <p>Na mesma data, comparamos fechamentos com o dia anterior. Depois dela, contamos a partir do fechamento do evento. A cotação de venda do BCB e os fechamentos de São Paulo e Nova York têm horários diferentes. A metodologia da Ptax mudou em julho de 2011. Os resultados descrevem movimentos conjuntos e não demonstram causalidade.</p>
+    <p id="matching"></p>
+    <h2>02　/　Experimento sintético · 12 setores dos EUA</h2>
+    <h3>Até onde chega o choque financeiro?</h3>
+    <p>Agora isolamos um mecanismo hipotético. Cada linha conecta setores com retornos correlacionados. Desligue as conexões e observe o que permanece. As posições dos setores são fixas.</p>
+    <div class="controls">
+      <label>Choque inicial<select id="impulse"><option>-10%</option><option selected>-5%</option><option>-2%</option><option>0%</option><option>+5%</option><option>+10%</option></select></label>
+      <label>Conexões<select id="topology"><option>Originais</option><option>Desligadas</option><option>Permutadas</option></select></label>
+      <label>Setor em foco<select id="sector"></select></label>
+    </div>
+    <div class="field">
+      <div id="orbit"></div>
+      <div><label for="step">Passo da simulação　<output id="counter"></output></label>
+      <input id="step" type="range" min="1" max="20" value="6">
+      <div id="wave" aria-live="polite"></div></div>
+    </div>
+    <details><summary>Mapa de correlações · 126 sessões sintéticas</summary>
+      <p>Valores de −1 a +1. Azul indica correlação positiva e laranja, negativa. Cada setor seleciona até três vizinhos de correlação positiva. Uma escolha em qualquer direção cria uma ligação. A matriz original permanece igual nos três testes.</p>
+      <div id="matrix" tabindex="0" role="region" aria-label="Correlações por setor"></div>
+    </details>
+    <h2>03　/　Risco no fim de 20 passos</h2>
+    <h3>O que muda sem o setor financeiro?</h3>
+    <div class="controls">
+      <label>Peso financeiro<select id="mix"><option>Igual aos demais · 1/12</option><option>Sem financeiro · 0%</option><option>Concentrada · 40%</option></select></label>
+      <label>Sorteios<select id="noise"><option>Normais correlacionados</option><option>Blocos de 5 sessões</option></select></label>
+    </div>
+    <div id="contrast" aria-live="polite"></div>
+    <p>O restante é dividido igualmente entre 11 setores, com rebalanceamento diário. Em 4.096 trajetórias idênticas entre cenários, calculamos o limite de perda ultrapassado em 5% dos casos (VaR) e a média das perdas nessa cauda (ES). A alternativa sorteia blocos do histórico sintético. Os resultados não representam perdas previstas para ações reais.</p>
+    <details><summary>O resultado depende da semente?</summary><p id="seeds"></p></details>
+    <div class="folio-link"><a href="#caixa">Aplicar um cenário ao caixa →</a><a href="#cenarios">Explorar os 201 cenários →</a><a href="crisis.json" download>Baixar resultados ↓</a></div>
+  </section>
   <section data-page="gestores" id="managers" class="folio"></section>
   <section data-page="carteiras b3" class="folio" id="holdings">Consultando a amostra de formação…</section>
+  <section data-page="carteiras b3" id="stability" class="folio"></section>
   <section data-page="b3" class="folio" id="mixed"></section>
   <section data-page="carteiras" class="folio"><h2>Teste de choque · EUA</h2><h3>Se os dois bancos caírem juntos, quanto muda em cada carteira?</h3><p>Aplicamos a variação escolhida a JPM e BAC sobre o capital inicial. Os demais preços ficam constantes. Abaixo, o mesmo choque entra no setor financeiro da rede americana de 12 setores. O VaR dessa rede pertence à carteira sintética de referência.</p><div id="stress" class="tiles"></div></section>
   <section id="driver" data-page="painel caixa cenarios rede carteiras">
@@ -412,7 +456,7 @@
     <div class="bar"><h2>Atualização das fontes</h2><a href="https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/refresh.yml">Execuções ↗</a></div>
     <div id="sources">Consultando indicadores…</div>
     <p id="checked"></p>
-    <section id="ledger"></section>
+    <section id="ledger" class="folio"></section>
     <p>As datas indicam o período de referência de cada fonte. O estudo brasileiro usa séries históricas do Banco Central. O simulador americano continua com dados sintéticos.</p>
   </section>
   <details data-page="cenarios" class="study-info"><summary>Ver os 12 setores da carteira</summary><div id="sectors"></div></details>
