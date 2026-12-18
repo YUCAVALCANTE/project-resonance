@@ -10,8 +10,9 @@ from .mlp import fit, predict
 SEEDS = (11, 23, 37, 53, 71)
 
 
-def split(rows, year, study):
-    if year not in range(2007, 2019) or np.max(rows[:, :2]) >= 20190101:
+def split(rows, year, study, *, final=False):
+    years_allowed = range(2019, 2026) if final else range(2007, 2019)
+    if year not in years_allowed or np.max(rows[:, :2]) >= years_allowed.stop*10000:
         raise ValueError("Período fora da validação")
     years = rows[:, 0]//10000
     valid = years == year
@@ -26,8 +27,8 @@ def split(rows, year, study):
     return rows[train], rows[valid]
 
 
-def errors(rows, study, year, directory):
-    train, valid = split(rows, year, study)
+def errors(rows, study, year, directory, *, final=False):
+    train, valid = split(rows, year, study, final=final)
     x, z = train[:, 5:], valid[:, 5:]
     y = train[:, 2]
     if study == "A":

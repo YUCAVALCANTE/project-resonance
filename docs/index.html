@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="study.css">
 
 <link rel="stylesheet" href="research.css">
+<script src="final.js" defer></script>
 <script src="landscape.js?v=12" defer></script>
 <link rel="stylesheet" href="guide.css">
 <link rel="preload" as="font" type="font/woff2" href="fonts/space-grotesk.woff2" crossorigin>
@@ -145,7 +146,7 @@
     <article hidden>
       <h3>A simulação melhora a previsão de volatilidade?</h3>
       <p><b>Estudo B.</b> A resposta é o desvio padrão dos retornos dos 20 pregões seguintes, anualizado por √252. Comparamos uma janela móvel e uma média exponencial com quatro redes que usam histórico, simulações ou ambos.</p>
-      <p><b>Corte temporal.</b> 1998 e 1999 preparam as janelas. O treino inicial usa 2000–2006. Para cada ano de 2007 a 2018, só entram no treino alvos já concluídos. Retiramos ainda as 20 últimas decisões anteriores ao ano avaliado. Os anos de 2019 a 2025 permanecem reservados.</p>
+      <p><b>Corte temporal.</b> 1998 e 1999 preparam as janelas. O treino inicial usa 2000–2006. Para cada ano de 2007 a 2018, só entram no treino alvos já concluídos. Retiramos ainda as 20 últimas decisões anteriores ao ano avaliado. O teste final de 2019 a 2025 seguiu o protocolo registrado antes da avaliação.</p>
       <p><b>Erro e incerteza.</b> Calculamos o erro absoluto médio em pontos percentuais nas mesmas datas, com cinco sementes. Reamostramos blocos de 20 e 60 pregões mil vezes. A rede completa errou 0,17 p.p. a mais que a rede só com histórico. O intervalo de 95% com blocos de 20 foi de −0,064 a +0,431 p.p. O ganho não foi consistente.</p>
       <p><b>Brasil.</b> A comparação brasileira é separada. Avalia o Ibovespa nas últimas 60 decisões com resposta conhecida, com e sem dólar, Selic e IPCA. A inflação só entra depois da divulgação. Os indicadores vêm de séries revisadas.</p>
       <a href="#modelos">Abrir resultados →</a>
@@ -356,8 +357,21 @@
       <a href="validation.json" download>Baixar métricas ↓</a>
     </div>
     <div id="scores" aria-live="polite">Carregando métricas…</div>
-    <p>Erro absoluto médio em pontos percentuais. Quanto menor, melhor. As barras usam a escala do maior erro da seleção. O teste de 2019 a 2025 permanece reservado.</p>
+    <p>Erro absoluto médio em pontos percentuais. Quanto menor, melhor. As barras usam a escala do maior erro da seleção. O teste final de 2019 a 2025 aparece separadamente abaixo.</p>
     <p><a href="https://github.com/YUCAVALCANTE/project-resonance/blob/main/VALIDATION.md">Ler protocolo e limitações ↗</a></p>
+  </section>
+  <section class="folio" id="final-study" data-page="modelos">
+    <h2>Teste final · 2019–2025</h2><h3>A rede superou as referências em dados novos?</h3>
+    <p id="verdict"></p><div id="intervals"></div>
+    <div class="filters">
+      <label>Alvo <select id="task-final"><option value="B">B · Volatilidade futura</option><option value="A">A · VaR simulado</option></select></label>
+      <label>Recorte <select id="period-final"><option value="aggregate">Teste completo</option><option value="ensemble">Média das previsões</option><option value="high">Volatilidade acima da mediana</option><option value="low">Até a mediana</option></select></label>
+    </div>
+    <div id="final-results" aria-live="polite">Carregando métricas…</div>
+    <p>Erros em pontos percentuais. MAE é a média dos erros absolutos. RMSE dá mais peso a erros grandes. P95 é o erro absoluto que apenas 5% dos casos ultrapassam. Quanto menor, melhor.</p>
+    <details><summary>Como o teste foi definido</summary><p>Em cada ano, só treinamos com respostas encerradas antes de janeiro. A regra principal calcula o erro de cada semente antes da média. O recorte alternativo combina as previsões das cinco sementes primeiro. O regime compara a volatilidade passada de 20 dias com a mediana do treino anual.</p>
+    <p>M5 aprende primeiro com 512 janelas sintéticas. HAR usa os retornos ao quadrado de 1, 5 e 20 dias. GARCH usa parâmetros fixos para atualizar a variância a partir do último retorno e da variância anterior. Os três são comparações secundárias. A hipótese principal exige vantagem da M4 sobre M1 e a média exponencial com ambos os intervalos abaixo de zero.</p></details>
+    <div class="folio-link"><a href="https://github.com/YUCAVALCANTE/project-resonance/blob/74e2dcc98eded175b08054d5220153d61dc509da/PROTOCOL.md">Protocolo registrado ↗</a><a href="final.json" download>Baixar métricas ↓</a></div>
   </section>
   <section id="brasil" data-page="brasil">
     <div class="bar"><h2>Brasil · Ibovespa</h2><a href="https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/train.yml">Treino mensal ↗</a></div>

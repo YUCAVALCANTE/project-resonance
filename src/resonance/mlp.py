@@ -19,7 +19,7 @@ def gradients(x, y, params):
     return [x.T@dh, dh.sum(0), h.T@dg, dg.sum(0), g.T@dz, dz.sum(0)]
 
 
-def fit(x, y, key, seed, epochs=12, history=None):
+def fit(x, y, key, seed, epochs=12, history=None, pretrain=None):
     if x.shape != (len(y), len(SCHEMAS[key])) or not len(y):
         raise ValueError("Dimensão incompatível")
     rng = np.random.default_rng(seed)
@@ -36,12 +36,18 @@ def fit(x, y, key, seed, epochs=12, history=None):
     t = 0
     if history is not None:
         history.append([p.copy() for p in params])
-    for _ in range(epochs):
-        order = rng.permutation(len(x))
-        for start in range(0, len(x), 64):
+    if pretrain is not None:
+        px, py = pretrain
+        px = (px-scale[0])/scale[1]
+        py = (np.log(py[:, None]+1e-8)-target[0])/target[1]
+    warm = 12 if pretrain is not None else 0
+    for epoch in range(warm+epochs):
+        inputs, labels = (px, py) if epoch < warm else (x, y)
+        order = rng.permutation(len(inputs))
+        for start in range(0, len(inputs), 64):
             ids = order[start:start+64]
             t += 1
-            for i, grad in enumerate(gradients(x[ids], y[ids], params)):
+            for i, grad in enumerate(gradients(inputs[ids], labels[ids], params)):
                 m[i] = .9*m[i]+.1*grad
                 v[i] = .999*v[i]+.001*grad**2
                 params[i] -= .001*(m[i]/(1-.9**t))/(np.sqrt(v[i]/(1-.999**t))+1e-8)

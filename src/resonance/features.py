@@ -1,4 +1,4 @@
-"""Protocol v1. No final-test observations enter the feature builder."""
+"""Protocol v1. The registered final evaluation requires explicit opt-in."""
 import numpy as np
 
 from .french import FILES, block, digest, read_csv
@@ -68,12 +68,13 @@ def forecast(x, seed):
     return np.r_[past(x), simulate(x, seed, 1000), peak.mean()*abs(amp), energy.mean()*amp**2]
 
 
-def build(folder, output):
+def build(folder, output, *, final=False):
     blob = (folder/FILES[0]).read_bytes()
     table = block(read_csv(blob), SECTORS, "value")
-    dates = np.array([int(k) for k in table if "19980101" <= k < "20190101"])
+    end = "20251231" if final else "20181231"
+    dates = np.array([int(k) for k in table if "19980101" <= k <= end])
     returns = np.stack([table[str(k)] for k in dates])
-    if not np.isfinite(returns).all() or dates[0]//10000 != 1998 or dates[-1] != 20181231:
+    if not np.isfinite(returns).all() or dates[0]//10000 != 1998 or dates[-1] != int(end):
         raise ValueError("Cobertura histórica incompleta")
     p = returns.mean(axis=1)
     a, b = [], []
@@ -93,4 +94,4 @@ def build(folder, output):
                 label = simulate(x, [day, j, 2], 4096, delta)[0]
                 short = simulate(x, [day, j, 3], 256, delta)[0]
                 a.append(np.r_[day, day, label, j, short, features])
-    np.savez(output, A=a, B=b, sha256=digest(blob))
+    np.savez(output, A=a, B=b, sha256=digest(blob), dates=dates, portfolio=p)
