@@ -1,48 +1,91 @@
 {
-  "checked": "2026-12-17T21:58:25+00:00",
-  "run": "50167490680",
+  "checked": "2026-12-18T00:34:29+00:00",
+  "run": "50193500897",
   "sources": {
     "11": {
       "date": "2026-12-17",
       "value": 0.050788,
       "updated": "2026-12-17T21:58:25+00:00",
-      "ok": true
+      "ok": true,
+      "max_age_days": 5,
+      "fresh": true
     },
     "1": {
       "date": "2026-12-17",
       "value": 5.7256,
       "updated": "2026-12-17T16:29:16+00:00",
-      "ok": true
+      "ok": true,
+      "max_age_days": 5,
+      "fresh": true
     },
     "433": {
       "date": "2026-11-01",
       "value": 0.36,
       "updated": "2026-12-17T16:29:16+00:00",
-      "ok": true
+      "ok": true,
+      "max_age_days": 55,
+      "fresh": true
     },
     "us": {
       "date": "2026-10-30",
       "sha256": "a48278cd63b0975b16e411c86f3d3bd07c51674723402072bb428a6cbfe980d9",
       "updated": "2026-12-17T16:29:16+00:00",
-      "ok": true
+      "ok": true,
+      "max_age_days": 75,
+      "fresh": true
     },
     "b3": {
-      "date": "2026-12-16",
+      "date": "2026-12-17",
       "count": 4,
-      "updated": "2026-12-17T16:49:53+00:00",
-      "ok": true
+      "updated": "2026-12-18T00:34:29+00:00",
+      "ok": true,
+      "max_age_days": 5,
+      "fresh": true
     }
   },
   "portfolios": {
+    "expected": null,
+    "closing": "2027-06-18",
     "ok": true,
-    "rows": []
+    "rows": [],
+    "state": "waiting"
   },
   "us": {
+    "expected": null,
+    "closing": "2027-06-17",
     "ok": true,
-    "rows": []
+    "rows": [],
+    "state": "waiting"
   },
   "br": {
+    "expected": null,
+    "closing": "2027-06-18",
     "ok": true,
-    "rows": []
-  }
+    "rows": [],
+    "state": "waiting"
+  },
+  "forecasts": {
+    "issues": {
+      "2026-12-17": {
+        "issued": "2026-12-18T00:34:29+00:00",
+        "cutoff": "2026-12-17",
+        "hash": "5be3ab38cc65e0e54dcac85f1935b16b2d0b7785c278683e73ab0cc016990106",
+        "predictions": {
+          "EWMA": 28.975929,
+          "rolling": 27.011304
+        },
+        "code": "2360d3efc7e0196c31d4e88840f8b5c27b2fce63",
+        "run": "50193500897",
+        "version": "br-live-1",
+        "unit": "% a.a.",
+        "horizon": 20
+      }
+    },
+    "outcomes": {},
+    "months": {},
+    "missed": [],
+    "ok": true
+  },
+  "common": null,
+  "code": "2360d3efc7e0196c31d4e88840f8b5c27b2fce63"
 }
