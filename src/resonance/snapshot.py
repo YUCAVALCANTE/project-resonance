@@ -13,6 +13,9 @@ from .french import CATALOG, FACTORS, SECTORS, block, digest, discover, fetch, r
 from .brasil import latest
 from .portfolios import track
 from .stocks import observe
+from .sessions import feed
+from .income import total_return
+from .forecast import refresh, LOCAL
 
 SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{}/dados/ultimos/{}?formato=json"
 
@@ -79,21 +82,53 @@ def main():
     data = collect(old, loaders, now)
     if any("date" not in data[k] for k in ("11", "1", "433", "us")):
         raise ValueError("Não há versão anterior válida")
+    for key, item in data.items():
+        ttl = {'us':75,'433':55}.get(key,5)
+        item['max_age_days'] = ttl
+        item['fresh'] = 'date' in item and (datetime.fromisoformat(now).astimezone(LOCAL).date() -
+                        datetime.fromisoformat(item['date']).date()).days <= ttl
     report = {"checked": now, "run": os.getenv("GITHUB_RUN_ID"), "sources": data}
-    previous = prior.get("portfolios", {}).get("rows", [])
-    through = datetime.fromisoformat(now).astimezone(timezone(timedelta(hours=-3))).date() - timedelta(days=1)
+    stamp = datetime.fromisoformat(now)
+    local = stamp.astimezone(LOCAL)
+    through = local.date() - timedelta(days=1)
+    previous = prior.get('portfolios', {})
+    report['portfolios'] = feed('br',through,previous,lambda:track(through,previous.get('rows',[])))
+    for market in ('us','br'):
+        held = prior.get(market,{})
+        raw = {}
+        def load():
+            values = observe(market,through,[] if held.get('verified') is False else held.get('rows',[]),raw=raw,
+                             reconcile=local.weekday()==5 or os.getenv('RECONCILE')=='true')
+            if market=='br':
+                large = any(abs(b/a-1)>=.4 for x,y in zip(values,values[1:]) for a,b in zip(x[1:],y[1:]))
+                try:
+                    adjusted,ledger = total_return(raw)
+                    raw.clear()
+                    raw.update(adjusted=adjusted,events=ledger,verified=True)
+                except Exception as exc:
+                    print('Proventos',type(exc).__name__)
+                    raw.clear()
+                    if large:
+                        raise
+            return values
+        item = feed(market,through,held,load)
+        if market=='br' and item['ok'] and item['rows']:
+            if 'verified' in raw:
+                item.update(raw)
+            elif not item.get('verified'):
+                item.update(verified=False)
+                if item['state']=='closed':
+                    item['state']='pending'
+        report[market] = item
+    previous = prior.get('forecasts',{})
     try:
-        report["portfolios"] = {"ok": True, "rows": track(through, previous)}
+        report['forecasts'] = dict(refresh(previous,stamp),ok=True)
     except Exception as exc:
-        print("Carteiras:", type(exc).__name__)
-        report["portfolios"] = {"ok": False, "rows": previous}
-    for market in ("us", "br"):
-        held = prior.get(market, {}).get("rows", [])
-        try:
-            report[market] = {"ok": True, "rows": observe(market, through, held)}
-        except Exception as exc:
-            print(market, type(exc).__name__)
-            report[market] = {"ok": False, "rows": held}
+        print('Previsão',type(exc).__name__)
+        report['forecasts'] = dict(previous,ok=False)
+    report['common'] = max({r[0] for r in report['us']['rows']} &
+                           {r[0] for r in report['br']['rows']},default=None)
+    report['code'] = os.getenv('GITHUB_SHA')
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n", encoding="utf8")
     tmp.replace(path)

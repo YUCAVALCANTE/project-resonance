@@ -6,18 +6,19 @@
 <meta name="description" content="Investigue o que aconteceu com o Ibovespa e o dólar em dias de choque no setor financeiro americano. Compare cenários e calcule o impacto no caixa.">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="network.css">
-<script src="app.js?v=12" defer></script>
-<script src="study.js?v=12" defer></script>
-<script src="portfolios.js?v=12" defer></script>
+<script src="app.js?v=14" defer></script>
+<script src="study.js?v=14" defer></script>
+<script src="portfolios.js?v=14" defer></script>
 <link rel="stylesheet" href="portfolios.css">
-<script src="network.js?v=12" defer></script>
-<script src="brasil.js?v=12" defer></script>
+<script src="ledger.js?v=14" defer></script>
+<script src="network.js?v=14" defer></script>
+<script src="brasil.js?v=14" defer></script>
 <link rel="stylesheet" href="brasil.css">
 <link rel="stylesheet" href="study.css">
 
 <link rel="stylesheet" href="research.css">
 <script src="final.js" defer></script>
-<script src="landscape.js?v=12" defer></script>
+<script src="landscape.js?v=14" defer></script>
 <link rel="stylesheet" href="guide.css">
 <link rel="preload" as="font" type="font/woff2" href="fonts/space-grotesk.woff2" crossorigin>
 <link rel="stylesheet" href="identity.css">
@@ -124,9 +125,9 @@
     <article hidden>
       <h3>Como acompanhamos as carteiras?</h3>
       <p>Primeiro consultamos resultados públicos de carteiras brasileiras e de fundos americanos. Esse histórico dá contexto para o estudo. As ações e os pesos do nosso teste foram escolhidos separadamente.</p>
-      <p>Em cada país, ordenamos oito ações pela volatilidade dos 20 pregões até 16/12/2026. Na carteira de menor risco, cada uma das quatro menos voláteis recebe 20% do capital e cada uma das demais recebe 5%. Na equilibrada, cada papel recebe 12,5%. A de maior risco inverte a primeira distribuição. O risco futuro pode mudar.</p>
+      <p>Em cada país, ordenamos oito ações pela volatilidade dos 20 pregões até 16/12/2026. Na carteira de menor volatilidade inicial dos papéis, cada uma das quatro menos voláteis recebe 20% do capital e cada uma das demais recebe 5%. Na equilibrada, cada papel recebe 12,5%. A de maior volatilidade inicial inverte a primeira distribuição. O risco futuro pode mudar.</p>
       <p>Aplicamos 10 mil unidades virtuais da moeda local, sem custos nem mudanças de posição, de 18/12/2026 a 18/06/2027. O histórico usado para escolher os pesos fica fora da avaliação. A contribuição de uma ação é seu peso inicial vezes seu retorno.</p>
-      <p>Comparamos as carteiras dos EUA com o SPY, fundo que acompanha o S&amp;P 500. Na B3, os preços das ações não têm ajuste para dividendos e outros eventos, enquanto o Ibovespa inclui proventos. Essa diferença limita a comparação.</p>
+      <p>Comparamos as carteiras dos EUA com o SPY, fundo que acompanha o S&amp;P 500. Na B3, comparamos com o Ibovespa apenas na série que incorpora os eventos identificados. O preço bruto fica disponível em separado.</p>
       <a href="#carteiras">Carteiras dos EUA →</a> <a href="#b3">Carteiras da B3 →</a>
     </article>
     <article hidden>
@@ -411,6 +412,7 @@
     <div class="bar"><h2>Atualização das fontes</h2><a href="https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/refresh.yml">Execuções ↗</a></div>
     <div id="sources">Consultando indicadores…</div>
     <p id="checked"></p>
+    <section id="ledger"></section>
     <p>As datas indicam o período de referência de cada fonte. O estudo brasileiro usa séries históricas do Banco Central. O simulador americano continua com dados sintéticos.</p>
   </section>
   <details data-page="cenarios" class="study-info"><summary>Ver os 12 setores da carteira</summary><div id="sectors"></div></details>

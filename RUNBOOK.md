@@ -21,3 +21,18 @@ O workflow train.yml consulta as fontes no dia 1 às 06h47 de Brasília ou por `
 A versão identifica o protocolo e as amostras. Na máquina local, guarde private/br/models em armazenamento privado. Execute `python -m resonance.br_train --recover HASH` com a versão do relatório. O comando verifica a integridade das amostras, reconstrói os dez arquivos NPZ em private/br/recovered e confere as métricas. Não altera a versão corrente. Para uma reprodução exata use o mesmo código, NumPy e ambiente. O runner público descarta os dados e pesos ao terminar. Só os relatórios ficam no GitHub. A recuperação dos pesos antigos depende da cópia privada das amostras daquela versão.
 
 Para manter a mesma versão entre sistemas, o treino brasileiro fixa dez casas decimais nas amostras antes de calcular o hash e treinar. O hash dos arquivos de recuperação continua verificando todos os bytes numéricos armazenados.
+
+## Operação do semestre
+
+A carteira usa a última sessão encerrada até ontem em Brasília. Em 2027, o ciclo americano termina em 17 de junho e o brasileiro em 18 de junho. Conferir mudanças extraordinárias nos calendários da NYSE e B3 e atualizar sessions.py antes de 2028. Na primeira consulta de 19/12/26 às 09h37, verificar estado active, base 18/12, todos os fatores 1 e br.verified. Em falha, executar refresh manual com reconcile. A rotina de sábado reconfere o histórico inteiro. Uma divergência de calendário mantém a versão anterior. O monitor independente no Actions admite duas horas de atraso e compartilha a disponibilidade do GitHub. Limites operacionais em dias corridos para o alerta de defasagem são 75 para French, 55 para IPCA e 5 para os demais.
+
+Após cada treino com nova versão, baixar o artefato recovery da execução antes da expiração de 90 dias e preservar em armazenamento privado. A chave local privada não vai ao Git. Guardar outra cópia segura. Restaurar em pasta isolada, com o certificado do commit do treino.
+
+```sh
+openssl cms -decrypt -binary -inform DER -in recovery.cms -inkey private/recovery.key -recip .github/recovery.pem -out private/restore.tgz
+mkdir -p private/restore
+tar -xzf private/restore.tgz -C private/restore
+python -m resonance.br_train --folder private/restore --recover HASH_DA_VERSAO
+```
+
+Comparar métricas e ambiente antes de reverter. Não publicar a chave, os pesos ou amostras. Sem a chave não há recuperação do arquivo cifrado.

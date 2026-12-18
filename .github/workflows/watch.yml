@@ -1,0 +1,28 @@
+name: Verificar atraso de publicação
+on:
+  schedule:
+    - cron: '32 14,23 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: snapshots
+          persist-credentials: false
+      - name: Verificar último ciclo esperado com duas horas de tolerância
+        run: |
+          python - <<'PY'
+          import datetime as dt, json
+          limit = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=2)
+          last = dt.datetime.fromisoformat(json.load(open('sources.json'))['checked'])
+          for i in range(4):
+              t = limit - dt.timedelta(days=i)
+              for h,m in [(11,17),(22,17)]*(t.weekday()<5)+[(1,47)]*(1<=t.weekday()<=5)+[(12,37)]*(t.weekday()==5):
+                  due = t.replace(hour=h, minute=m,second=0,microsecond=0)
+                  if last < due <= limit:
+                      raise SystemExit(f'Ciclo ausente desde {due}, última consulta {last}')
+          PY

@@ -5,6 +5,11 @@ on:
     - cron: '47 1 * * 2-6'
     - cron: '37 12 * * 6'
   workflow_dispatch:
+    inputs:
+      reconcile:
+        type: boolean
+        default: true
+        description: Conferir novamente todos os preços da B3
 
 concurrency:
   group: resonance-refresh
@@ -30,6 +35,8 @@ jobs:
           ref: snapshots
           path: public-data
       - name: Conferir fontes e preservar valores válidos
+        env:
+          RECONCILE: ${{ inputs.reconcile }}
         run: python -m resonance.snapshot public-data/sources.json
       - name: Publicar somente o resumo
         working-directory: public-data
@@ -42,4 +49,4 @@ jobs:
           git fetch origin snapshots
           git show FETCH_HEAD:sources.json | cmp - sources.json
           jq -r '.sources | to_entries[] | [.key,.value.date,.value.ok] | @tsv' sources.json >> "$GITHUB_STEP_SUMMARY"
-          jq -e '.us.ok and .br.ok and .portfolios.ok and all(.sources[]; .ok)' sources.json
+          jq -e '.us.ok and .br.ok and .portfolios.ok and .forecasts.ok and ((.br.rows|length)==0 or .br.verified) and all(.sources[]; .ok and .fresh)' sources.json
