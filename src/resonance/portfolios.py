@@ -29,9 +29,13 @@ def factors(index, dollar, rates, through):
 
 
 def track(through, previous):
+    if through < START:
+        return []
     if previous and previous[-1][0] == END.isoformat():
         return previous
     index, dollar, rates = {}, {}, {}
+    from .sessions import calendar
+    through = date.fromisoformat(calendar("br",through)[-1])
     for year in range(START.year, min(END, through).year+1):
         index.update(index_prices(fetch(index_url(year)), year))
         dollar.update(sgs(fetch(SGS.format(1, year, year))))

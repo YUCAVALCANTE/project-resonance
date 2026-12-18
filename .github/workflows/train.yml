@@ -31,6 +31,19 @@ jobs:
           path: public-data
       - name: Treinar somente com alterações elegíveis
         run: python -m resonance.br_train --online --output public-data/brasil.json
+      - name: Proteger pesos e amostras para recuperação
+        run: |
+          if test -d private/br/models; then
+            pip freeze > private/br/environment.txt
+            tar -czf "$RUNNER_TEMP/recovery.tgz" -C private/br models environment.txt
+            openssl cms -encrypt -binary -aes-256-gcm -in "$RUNNER_TEMP/recovery.tgz" -outform DER -out "$RUNNER_TEMP/recovery.cms" .github/recovery.pem
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/recovery.cms
+          if-no-files-found: ignore
+          retention-days: 90
       - name: Versionar métricas e verificar publicação
         working-directory: public-data
         run: |

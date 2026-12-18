@@ -2,7 +2,7 @@
   const pct = n => signed(n*100)+'%';
   const day = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split('-').reverse().join('/') : '—';
   const colors = ['#1037bd','#00706f','#b05026','#536679','#8653a5','#946509'];
-  const labels = ['Menor risco','Equilibrada','Maior risco'];
+  const labels = ['Menor vol. inicial','Pesos iguais','Maior vol. inicial'];
   const names = {
     us:['JPMorgan Chase','Bank of America','Microsoft','NVIDIA','Walmart','Coca-Cola','TKO Group','Oruka Therapeutics'],
     br:['Petrobras','Vale','Itaú Unibanco','Bradesco','PRIO','Rede D’Or','Embraer','Sabesp']
@@ -20,6 +20,7 @@
   const spread = s => s.vol===null?'—':fmt(s.vol*100)+'%';
   const tile = (title,value,desc) => '<article><small>'+title+'</small><strong>'+value+'</strong>'+desc+'</article>';
   function graph(rows,series,titles) {
+    if(rows.length===1)return '<p>Base de '+day(rows[0][0])+' · saldo inicial de '+money(10000)+'. O retorno começa no próximo fechamento.</p>';
     const all=series.flat(), lo=Math.min(...all,1)-.003, hi=Math.max(...all,1)+.003;
     const y=v=>16+184*(hi-v)/(hi-lo);
     const dashes=['none','12 5','3 4','12 4 3 4','5 3','16 4 3 4 3 4'];
@@ -49,7 +50,30 @@
   function stress(w){
     $('#stress').innerHTML=w.map((a,i)=>tile(labels[i],money(100*shock*(a[0]+a[1])),fmt(100*(a[0]+a[1]))+'% em bancos · choque de '+signed(shock)+'%')).join('');
   }
-  let weights;
+  let weights, income, raw=false, common=false;
+  function risk(rows,w,symbols,basket){
+    if(rows.length<3)return '<p>A decomposição de risco exige pelo menos três fechamentos.</p>';
+    const daily=basket.slice(1).map((x,i)=>x/basket[i]-1);
+    const mean=daily.reduce((s,x)=>s+x,0)/daily.length;
+    const den=daily.reduce((s,x)=>s+(x-mean)**2,0);
+    if(!den)return '<p>Sem variação para distribuir.</p>';
+    const groups=market==='us'?['Bancos','Bancos','Tecnologia','Tecnologia','Varejo','Bebidas','Entretenimento','Saúde']:['Petróleo','Mineração','Bancos','Bancos','Petróleo','Saúde','Aviação','Saneamento'];
+    const sectors={};
+    const parts=w.map((p,j)=>{
+      const share=daily.reduce((s,x,i)=>s+(x-mean)*p*(rows[i+1][j+1]-rows[i][j+1])/basket[i],0)/den;
+      const a=sectors[groups[j]]??={p:0,r:0};
+      a.p+=p;a.r+=share;
+      return '<p><b>'+symbols[j]+'</b>　'+pct(share)+'</p>';
+    });
+    const months=new Map();
+    rows.slice(1).forEach(([d],i)=>{
+      const k=d.slice(0,7);
+      months.set(k,(months.get(k)||1)*(1+daily[i]));
+    });
+    return '<details><summary>Risco por setor e por ação</summary><p>Parte da variância diária atribuída a cada posição pela covariância da sua contribuição com a carteira. Valores negativos indicam compensação. Estimativas instáveis em períodos curtos.</p>'+
+      Object.entries(sectors).map(([k,a])=>'<p><b>'+k+'</b> · '+fmt(a.p*100)+'% do capital inicial · '+pct(a.r)+' do risco</p>').join('')+parts.join('')+'</details>'+
+      '<details><summary>Retornos mensais até o último fechamento</summary>'+[...months].map(([k,v])=>'<p>'+day(k+'-01').slice(3)+' · '+pct(v-1)+'</p>').join('')+'</details>';
+  }
   function render(){
     if(!data || !market)return;
     const br=market==='br', set=data[market], symbols=set.symbols, pilot=set.rows;
@@ -59,26 +83,34 @@
       return k===1?.125:((k===0?j:7-j)<4?.2:.05);
     }));
     if(!br)stress(weights);
-    const feed=report?.[market], ready=feed?.rows?.length>1;
-    const active=live&&ready, rows=active?feed.rows:pilot;
+    const feed=report?.[market], ready=feed?.rows?.length>0;
+    const active=live&&ready, adjusted=active?(feed.verified?feed.adjusted:null):income?.rows;
+    const compare=!br||(!raw&&!!adjusted);
+    const cutoff=active&&common&&report.common;
+    const rows=(br&&compare?adjusted:active?feed.rows:pilot).filter(r=>!cutoff||r[0]<=cutoff);
     const stocks=symbols.map((s,i)=>rows.map(r=>r[i+1]));
     const basket=weights.map(w=>rows.map(r=>w.reduce((v,p,i)=>v+p*r[i+1],0)));
     const totals=basket.map(stats);
     const items=rank.map(({i})=>({i,...stats(stocks[i]),part:weights[selected][i]*(stocks[i].at(-1)-1)}));
     const sorted=[...items].sort((a,b)=>b.part-a.part);
-    const status=!feed?'Sem confirmação da consulta automática':!feed.ok?'Consulta incompleta · última série válida':!ready?'Aguardando dois fechamentos':day(feed.rows.at(-1)[0])==='18/06/2027'?'Período encerrado':'Último fechamento em '+day(feed.rows.at(-1)[0]);
-    $('#holdings').innerHTML='<div class="folio-link"><b>18/12/2026 → 18/06/2027</b><span>'+status+'</span><a href="#dados">Horários automáticos →</a></div>'+
-      '<p>Ordenamos os papéis pela volatilidade diária nos 20 pregões até 16/12/2026. A carteira de menor risco concentra 80% nos quatro menos voláteis. A de maior risco inverte os pesos. A equilibrada divide o capital igualmente. Os rótulos descrevem a estratégia e podem divergir do risco observado.</p>'+
+    const status=!feed?'Sem confirmação da consulta automática':!feed.ok?'Consulta incompleta · última série válida':!ready?'Base prevista na consulta de 19/12 às 09h37':feed.state==='closed'?'Período encerrado':'Último fechamento em '+day(feed.rows.at(-1)[0]);
+    $('#holdings').innerHTML='<div class="folio-link"><b>18/12/2026 → '+(br?'18':'17')+'/06/2027</b><span>'+status+'</span><a href="#dados">Horários automáticos →</a></div>'+
+      '<p>Ordenamos os papéis pela volatilidade diária nos 20 pregões até 16/12/2026. A estratégia de menor volatilidade inicial concentra 80% nos quatro menos voláteis. A de maior volatilidade inicial inverte os pesos. A equilibrada divide o capital igualmente. Os rótulos descrevem a estratégia e podem divergir do risco observado.</p>'+
       '<div class="switches"><button id="formation" aria-pressed="'+!active+'">Formação · 20 pregões</button><button id="forward" aria-pressed="'+!!active+'" '+(ready?'':'disabled')+'>Acompanhamento · 6 meses</button></div>'+
+      (active&&report.common?'<div class="switches"><button id="common" aria-pressed="'+common+'">Até a última data comum · '+day(report.common)+'</button></div>':'')+
+      (br?'<div class="switches"><button id="total" aria-pressed="'+compare+'" '+(adjusted?'':'disabled')+'>Com proventos</button><button id="raw" aria-pressed="'+!compare+'">Preço bruto</button></div>'+
+        (compare?'<details><summary>Eventos considerados · Yahoo Finance</summary>'+((active?feed.events:income.events).filter(x=>x.date<=rows.at(-1)[0]&&symbols.includes(x.symbol)).map(x=>'<p>'+day(x.date)+' · '+x.symbol+' · R$ '+Number(x.cash).toFixed(6)+' por ação · fator '+Number(x.ratio)+'</p>').join('')||'<p>Nenhum evento identificado.</p>')+'</details>':'<p>'+(adjusted?'':'Conferência pendente. ')+'Comparação com o Ibovespa suspensa na série de preços.</p>'):'')+
+      (active&&feed.revision?'<p>Houve revisão de cotações anteriores nesta consulta.</p>':'')+
       '<h3>'+(active?'Resultado desde a montagem':'Como esses pesos teriam se comportado?')+'</h3>'+
       (!active?'<p>Reconstituição com cotações reais da própria janela de seleção. O desempenho abaixo não conta no teste de seis meses.</p>':'')+
-      graph(rows,[...basket,...stocks.slice(8)],[...labels,...symbols.slice(8)])+
+      graph(rows,compare?[...basket,...stocks.slice(8)]:basket,compare?[...labels,...symbols.slice(8)]:labels)+
       '<div class="tiles">'+totals.map((s,i)=>'<button data-basket="'+i+'" aria-pressed="'+(selected===i)+'">'+tile(labels[i],money(10000*(1+s.ret)),pct(s.ret)+' acumulados<br>Vol. diária　'+spread(s)+'<br>Maior queda　'+pct(s.dd))+'</button>').join('')+'</div>'+
+      risk(rows,weights[selected],symbols,basket[selected])+
       '<h3>'+labels[selected]+' · contribuição individual</h3><p>Selecione uma carteira acima para recalcular o peso e a contribuição de cada ação. A contribuição em pontos percentuais é o peso inicial multiplicado pelo retorno do papel.</p>'+
       '<div class="positions"><div><small>Ação</small><small>Peso</small><small>Retorno</small><small>Vol. diária</small><small>Maior queda</small><small>Contribuição</small></div>'+
       items.map(({i,ret,vol,dd,part},j)=>'<div><b>'+symbols[i]+'<em>'+names[market][i]+' · '+(j<4?'menor':'maior')+' vol. inicial</em></b><span>'+fmt(100*weights[selected][i])+'%</span><span>'+pct(ret)+'</span><span>'+spread({vol})+'</span><span>'+pct(dd)+'</span><b style="color:'+(part<0?'#ab4724':'#113ac9')+'">'+signed(100*part)+' p.p.</b></div>').join('')+'</div>'+
-      '<p><b>'+symbols[sorted[0].i]+'</b> teve a maior contribuição ('+signed(sorted[0].part*100)+' p.p.) e <b>'+symbols[sorted.at(-1).i]+'</b> a menor ('+signed(sorted.at(-1).part*100)+' p.p.). A diferença da carteira para o '+symbols[8]+' foi de '+signed((totals[selected].ret-stats(stocks[8]).ret)*100)+' p.p.</p>'+
-      '<p>'+(br?'A B3 fornece preços brutos no COTAHIST. Dividendos, bonificações e desdobramentos podem distorcer a comparação com o Ibovespa, que inclui proventos. Esta é uma comparação de preços da carteira com o índice, sem atribuição de desempenho superior. <a href="https://b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/historico/mercado-a-vista/cotacoes-historicas/">Fonte B3 ↗</a>':'Fechamentos ajustados em USD do Yahoo Finance. SPY acompanha o S&P 500. GURU e GVIP são referências adicionais. <a href="#gestores">Comparar estratégias →</a>')+'</p>'+
+      '<p><b>'+symbols[sorted[0].i]+'</b> teve a maior contribuição ('+signed(sorted[0].part*100)+' p.p.) e <b>'+symbols[sorted.at(-1).i]+'</b> a menor ('+signed(sorted.at(-1).part*100)+' p.p.).'+(compare?' A diferença da carteira para o '+symbols[8]+' foi de '+signed((totals[selected].ret-stats(stocks[8]).ret)*100)+' p.p.':'')+'</p>'+
+      '<p>'+(br?'A B3 fornece preços brutos no COTAHIST. Na série ajustada, conferimos os fechamentos e reinvestimos o caixa informado pelo Yahoo Finance na data ex. Eventos omitidos ou revisados pelo fornecedor podem mudar o resultado. O Ibovespa inclui proventos. <a href="https://b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/historico/mercado-a-vista/cotacoes-historicas/">Fonte B3 ↗</a>':'Fechamentos ajustados em USD do Yahoo Finance. SPY acompanha o S&P 500. GURU e GVIP são referências adicionais. <a href="#gestores">Comparar estratégias →</a>')+'</p>'+
       '<details><summary>Como calculamos os resultados</summary><p>Capital virtual, frações teóricas, sem aportes, rebalanceamento, taxas de negociação ou impostos. A volatilidade é o desvio padrão amostral dos retornos diários. A maior queda mede o pior recuo desde um pico anterior. Cada mercado usa seu calendário e só incorpora dias encerrados. A seleção curta pode concentrar risco em um único setor. Estudo educacional sem recomendação de compra.</p></details>';
     const viewer=document.createElement('div');
     viewer.innerHTML='<h3>Desempenho individual</h3><div class="switches">'+symbols.slice(0,8).map((s,i)=>'<button data-security="'+i+'">'+s+'</button>').join('')+'</div><div id="detail-chart"></div>';
@@ -86,20 +118,22 @@
     const inspect=i=>{
       focus=i;
       viewer.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.security===i));
-      $('#detail-chart').innerHTML=graph(rows,[stocks[i],basket[selected],stocks[8]],[symbols[i],labels[selected],symbols[8]])+
+      $('#detail-chart').innerHTML=graph(rows,[stocks[i],basket[selected],stocks[8]].slice(0,compare?3:2),[symbols[i],labels[selected],symbols[8]].slice(0,compare?3:2))+
         '<p>'+names[market][i]+' · '+money(10000*weights[selected][i])+' iniciais → '+money(10000*weights[selected][i]*stocks[i].at(-1))+
-        ' ao final do período exibido. Diferença de '+signed((stocks[i].at(-1)-stocks[8].at(-1))*100)+' p.p. frente ao '+symbols[8]+'.</p>';
+        ' ao final do período exibido.'+(compare?' Diferença de '+signed((stocks[i].at(-1)-stocks[8].at(-1))*100)+' p.p. frente ao '+symbols[8]+'.':'')+'</p>';
     };
     viewer.querySelectorAll('button').forEach(b=>b.onclick=()=>inspect(+b.dataset.security));
     inspect(focus);
     document.querySelectorAll('[data-basket]').forEach(b=>b.onclick=()=>{selected=+b.dataset.basket;render();$('[data-basket="'+selected+'"]').focus({preventScroll:true});});
     $('#formation').onclick=()=>{live=false;render();};
     $('#forward').onclick=()=>{live=true;render();};
+    if($('#common'))$('#common').onclick=()=>{common=!common;render();$('#common').focus({preventScroll:true});};
     if(br){
+      for(const key of ['total','raw'])$('#'+key).onclick=()=>{raw=key==='raw';render();$('#'+key).focus({preventScroll:true});};
       const rows=report?.portfolios?.rows||[];
       const mix=[.1,.45,.8].map(w=>rows.map(([,ib,fx,sel])=>w*ib+.1*fx+(.9-w)*sel));
       $('#mixed').innerHTML='<h2>Controle · Brasil</h2><h3>E se trocássemos juros por bolsa?</h3><p>Três combinações com 10% em dólar e o restante em Ibovespa e Selic diária. Mesmas datas e capital inicial. Dados da B3 e do Banco Central. '+(report?.portfolios?.ok===false?'Consulta incompleta. ':'')+'</p>'+
-        (rows.length>1?graph(rows,mix,labels):'<p>Aguardando dois fechamentos comuns do período de seis meses.</p>')+
+        (rows.length>1?graph(rows,mix,['10% bolsa','45% bolsa','80% bolsa']):'<p>Aguardando dois fechamentos comuns do período de seis meses.</p>')+
         '<div class="tiles">'+[10,45,80].map((v,i)=>tile(v+'% Ibovespa',money(10000*(mix[i].at(-1)??1)),(90-v)+'% Selic · 10% dólar')).join('')+'</div>';
     }
   }
@@ -110,7 +144,7 @@
   document.addEventListener('viewchange',page);
   document.addEventListener('source-update',e=>{report=e.detail.report;render();});
   document.addEventListener('scenario',e=>{shock=e.detail.shock;if(market==='us'&&weights)stress(weights);});
-  fetch('portfolios.json').then(r=>r.json()).then(d=>{data=d;managers();page();}).catch(e=>{
+  Promise.all(['portfolios','income'].map(k=>fetch(k+'.json').then(r=>r.json()).catch(()=>null))).then(([d,a])=>{data=d;income=a;managers();page();}).catch(e=>{
     $('#holdings').textContent=$('#managers').textContent='Não foi possível abrir o comparativo.';console.error(e);
   });
 })();

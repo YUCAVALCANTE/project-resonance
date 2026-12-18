@@ -136,7 +136,7 @@
       const day = date.slice(monthly?1:0).join('/');
       const value = id==='us' ? day : row.value.toFixed(precision).replace('.',',')+unit;
       for (const [tag,text] of [['small',title],['strong',value],['span',
-        (row.ok?'':'Consulta falhou · ')+(id==='us'?'Último pregão comum':day)]]) {
+        (row.ok?(row.fresh===false?'Defasado · ':''):'Consulta falhou · ')+(id==='us'?'Último pregão comum':day)]]) {
         const el=document.createElement(tag);
         el.textContent=text;
         card.append(el);
@@ -151,6 +151,7 @@
     last=report.checked;
     const when = new Date(last).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
     $('#checked').textContent=(fallback?'Cópia local · ':'')+'Consulta em '+when+' (Brasília) · Kenneth French e BCB/SGS';
+    if (Date.now()-Date.parse(last)>54*3600000) $('#checked').textContent+=' · Consulta atrasada';
     document.dispatchEvent(new CustomEvent('source-update',{detail:{report,when,fallback}}));
   }
   async function update() {

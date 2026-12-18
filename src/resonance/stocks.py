@@ -8,6 +8,7 @@ from urllib.request import Request
 from .brasil import B3, WATCH, cotahist, index_prices, index_url
 from .french import fetch
 from .portfolios import START, END
+from .sessions import calendar, check
 
 BR = dict(WATCH, PRIO3="BRPRIOACNOR1", RDOR3="BRRDORACNOR8",
           EMBJ3="BREMBJACNOR1", SBSP3="BRSBSPACNOR5")
@@ -43,7 +44,7 @@ def america(through, cache=None):
             url = "https://query1.finance.yahoo.com/v8/finance/chart/"+symbol+"?range=1y&interval=1d"
             blob = fetch(Request(url, headers={"User-Agent": "Mozilla/5.0"}))
         tables[symbol] = quotes(blob, symbol)
-    return {d: [tables[s][d] for s in US] for d in sorted(tables["SPY"]) if d <= through}
+    return {d: [tables[s][d] for s in US] for d in sorted(tables["SPY"]) if d <= through and (cache or d>=START)}
 
 
 def brazil(through, cache=None, previous=None):
@@ -75,17 +76,22 @@ def brazil(through, cache=None, previous=None):
     return result
 
 
-def observe(market, through, previous):
+def observe(market, through, previous, *, raw=None, reconcile=False):
     if through < START:
         return []
-    if previous and previous[-1][0] == END.isoformat():
+    if previous and previous[-1][0] == calendar(market, END)[-1]:
+        check(market,previous,through)
         return previous
-    until = min(through, END)
-    data = brazil(until, previous=previous) if market == "br" else america(until)
-    rows = normalize({d: v for d, v in data.items() if d >= START})
+    until = date.fromisoformat(calendar(market,through)[-1])
+    data = brazil(until, previous=None if reconcile else previous) if market == "br" else america(until)
+    observed = {d:v for d,v in data.items() if START<=d<=until}
+    rows = normalize(observed)
+    check(market,rows,through)
+    if raw is not None:
+        raw.update(observed)
     if not rows or rows[0][0] != START.isoformat() or not {r[0] for r in previous} <= {r[0] for r in rows}:
         raise ValueError("Cobertura insuficiente")
-    if market == "br" and any(abs(b/a-1) >= .4 for x, y in zip(rows, rows[1:])
+    if market == "br" and raw is None and any(abs(b/a-1) >= .4 for x, y in zip(rows, rows[1:])
                               for a, b in zip(x[1:], y[1:])):
         raise ValueError("Salto exige revisão")
     return rows

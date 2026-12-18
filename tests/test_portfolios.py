@@ -41,9 +41,12 @@ def test_coverage_and_freeze(monkeypatch):
         normalize({START: [0]})
     data = {BASE: [2], START: [4], START+timedelta(days=3): [5]}
     monkeypatch.setattr("resonance.stocks.america", lambda d: {k:v for k,v in data.items() if k<=d})
-    rows = observe("us", END, [])
+    rows = observe("us", START+timedelta(days=3), [])
+    with pytest.raises(ValueError):
+        observe("us", END, [])
     assert rows == [[START.isoformat(), 1], [(START+timedelta(days=3)).isoformat(), 1.25]]
     with pytest.raises(ValueError):
         observe("us", START, rows)
-    final = [[END.isoformat(), 2]]
+    from resonance.sessions import calendar
+    final = [[d, 2] for d in calendar("br", END)]
     assert observe("br", END+timedelta(days=1), final) == final
