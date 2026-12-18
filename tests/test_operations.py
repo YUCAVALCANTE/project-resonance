@@ -56,3 +56,18 @@ def test_split_and_dividend():
     raw[days[0]][0]=103
     with pytest.raises(ValueError):
         total_return(raw,loader)
+
+
+def test_empty_cache_response():
+    from urllib.error import HTTPError
+    from urllib.parse import parse_qs
+    from resonance.brasil import SGS, fetch_sgs
+    calls = []
+    def server(url):
+        calls.append(url)
+        if len(calls)<3:
+            raise HTTPError(url,304,'Not Modified',{},None)
+        return b'complete'
+    assert fetch_sgs(SGS.format(1,2026,2026),server)==b'complete'
+    assert len(set(calls))==3
+    assert all(parse_qs(u.split('?')[1])==parse_qs(calls[0].split('?')[1]) for u in calls)
