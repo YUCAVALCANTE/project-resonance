@@ -1,4 +1,5 @@
 const englishCopy = {
+  "Desenvolvi o Resonance com amigos da minha pós em Modelagem Financeira na Wharton.": "I built Resonance with friends from my postgraduate program in financial modeling at Wharton.",
   "Mesa de análise":"Risk desk",
   "Testar minhas exposições →":"Test my exposures →",
   "01　/　Risco":"01　/　Risk",
