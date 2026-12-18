@@ -1,6 +1,6 @@
 {
-  "checked": "2026-12-18T00:34:29+00:00",
-  "run": "50193500897",
+  "checked": "2026-12-18T00:43:29+00:00",
+  "run": "50194793350",
   "sources": {
     "11": {
       "date": "2026-12-17",
@@ -83,9 +83,10 @@
     },
     "outcomes": {},
     "months": {},
+    "regimes": {},
     "missed": [],
     "ok": true
   },
   "common": null,
-  "code": "2360d3efc7e0196c31d4e88840f8b5c27b2fce63"
+  "code": "a958a29ffdb15db03f29f632e9b9e7e8aff271e1"
 }
