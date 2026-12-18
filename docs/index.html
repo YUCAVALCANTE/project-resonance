@@ -6,7 +6,7 @@
 <meta name="description" content="Investigue o que aconteceu com o Ibovespa e o dólar em dias de choque no setor financeiro americano. Compare cenários e calcule o impacto no caixa.">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="network.css">
-<script src="english.js?v=18" defer></script>
+<script src="english.js?v=19" defer></script>
 <script src="locale.js?v=18" defer></script>
 <script src="app.js?v=18" defer></script>
 <script src="study.js?v=18" defer></script>
@@ -29,6 +29,8 @@
 <link rel="stylesheet" href="guide.css">
 <link rel="preload" as="font" type="font/woff2" href="fonts/space-grotesk.woff2" crossorigin>
 <link rel="stylesheet" href="identity.css?v=18">
+<link rel="stylesheet" href="motion.css?v=19">
+<script src="motion.js?v=19" defer></script>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <aside id="sidebar" aria-label="Navegação do projeto">
@@ -75,6 +77,7 @@
       <p>Uma empresa brasileira precisa pagar uma compra em dólares. Se a cotação subir, a mesma conta vai custar mais reais.</p>
       <p>O Resonance investiga como o dólar e a bolsa brasileira se movem em dias de choque nos EUA, o impacto nas carteiras e até onde conseguimos antecipar o risco.</p>
       <div class="actions"><a href="#mesa">Testar minhas exposições →</a><a href="#gestores">Comparar mercados agora →</a><a href="#analise">Entender o que analisamos →</a></div>
+      <p class="origin">Desenvolvi o Resonance com amigos da minha pós em Modelagem Financeira na Wharton.</p>
     </div>
     <div class="first-example">
       <small>Ibovespa　/　2003–2018</small>
@@ -82,7 +85,7 @@
       <div class="switch-time" role="group" aria-label="Quando observar a bolsa brasileira">
         <button aria-pressed="true" data-when="0">No mesmo dia</button><button aria-pressed="false" data-when="1">No pregão seguinte</button>
       </div>
-      <div aria-live="polite"><strong id="first-total"></strong><div aria-hidden="true" id="first-dots"></div><p id="first-text">Carregando a comparação…</p></div>
+      <div aria-live="polite"><div class="figure-line"><strong id="first-total"></strong><svg id="resonance-mark" viewBox="0 -30 228 164" fill="none" aria-hidden="true"></svg></div><div aria-hidden="true" id="first-dots"></div><p id="first-text">Carregando a comparação…</p></div>
     </div>
   </section>
   <section id="tasks" data-page="projeto">

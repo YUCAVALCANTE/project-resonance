@@ -23,6 +23,7 @@ jobs:
           python -c "import json; assert json.load(open('first.json')) == json.load(open('docs/demo.json'))"
           node --check docs/english.js
           node --check docs/locale.js
+          node --check docs/motion.js
           node --check docs/markets.js
           node --check docs/desk.js
           node tests/desk.cjs
