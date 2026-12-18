@@ -6,7 +6,7 @@
   let trace, animation, pending, drag, ratio, lossMin, lossRange;
   const heightOf = v => (Math.log(v)-lossMin)/lossRange;
   const clamp = (v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-  const num = v=>v.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3});
+  const num = v=>v.toLocaleString(uiLocale,{minimumFractionDigits:3,maximumFractionDigits:3});
 
   function stroke(c, points, color, thickness=1, fill=false) {
     c.beginPath();
@@ -100,8 +100,8 @@
         const [x,y]=ground(i,j);
         c.fillText(txt,clamp(x,55,width-55),clamp(y+16,15,height-5));
       };
-      label('Direção 1',n/2,ca>=0?n:0);
-      label('Direção 2',sa>=0?n:0,n/2);
+      label(translateCopy('Direção 1'),n/2,ca>=0?n:0);
+      label(translateCopy('Direção 2'),sa>=0?n:0,n/2);
     }
     const axis=(val,k)=>n*(val-data.lower[k])/(data.upper[k]-data.lower[k]);
     trace=data.path.map(([x,y,v])=>screen(project(axis(x,0),axis(y,1),heightOf(v))));
@@ -130,7 +130,7 @@
     dot(epoch,5.5,'#ff875b');
     ctx.font='bold 12px Segoe UI, sans-serif';
     ctx.textAlign='center';
-    for(const [i,text] of [[0,'Início'],[epoch,'Época '+epoch]]) {
+    for(const [i,text] of [[0,translateCopy('Início')],[epoch,translateCopy('Época ')+epoch]]) {
       if(i===0 && epoch<6)continue;
       const x=clamp(trace[i][0],42,width-42),y=clamp(trace[i][1]-26,13,height-14);
       ctx.fillStyle='#081b33ed';
@@ -147,37 +147,36 @@
     epoch=i;
     $('#epoch').value=i;
     $('#frame').textContent=i+' / 100';
-    $('#epoch-title').textContent=i?'Época '+i+' de 100':'Antes do primeiro ajuste';
+    $('#epoch-title').textContent=i?translateCopy('Época ')+i+translateCopy(' de 100'):translateCopy('Antes do primeiro ajuste');
     const [, , , loss, validation]=data.path[i];
     $('#loss').textContent=num(loss);
-    $('#val').textContent=fmt(validation)+' p.p.';
-    $('#phase').textContent=i===0?'Pesos iniciais':i<10?'Primeiros ajustes':i<50?'Refinamento':'Ajustes finais';
+    $('#val').textContent=fmt(validation)+translateCopy(' p.p.');
+    $('#phase').textContent=i===0?translateCopy('Pesos iniciais'):i<10?translateCopy('Primeiros ajustes'):i<50?translateCopy('Refinamento'):translateCopy('Ajustes finais');
     const reduction=100*(1-loss/data.path[0][3]);
-    $('#lesson').textContent=i===0?'A rede começa com pesos aleatórios. A cada época, ela compara suas estimativas com as perdas simuladas e corrige os pesos.':
-      'Desde o início, a perda de treino caiu '+fmt(reduction)+'%. Para saber se o ajuste ajuda em casos novos, compare o erro de validação.';
+    $('#lesson').textContent=i===0?translateCopy('A rede começa com pesos aleatórios. A cada época, ela compara suas estimativas com as perdas simuladas e corrige os pesos.'):
+      translateCopy('Desde o início, a perda de treino caiu ')+fmt(reduction)+translateCopy('%. Para saber se o ajuste ajuda em casos novos, compare o erro de validação.');
     const points=data.path.map((p,j)=>[4+2.72*j,6+52*(1-p[3]/data.path[0][3])]);
     $('#learning').setAttribute('viewBox','0 0 280 78');
     $('#learning').innerHTML=`<path d="M4 58H276" stroke="#c8d7df"/>
       <polyline points="${points.join(' ')}" fill="none" stroke="#adc7d0" stroke-width="2"/>
       <polyline points="${points.slice(0,i+1).join(' ')}" fill="none" stroke="#113ac9" stroke-width="2.5"/>
-      <circle cx="${points[i][0]}" cy="${points[i][1]}" r="3.8" fill="#113ac9"/>
-      <g fill="#54667a" font-size="10"><text x="3" y="74">Início</text><text x="276" y="74" text-anchor="end">100 épocas</text></g>`;
+      <circle cx="${points[i][0]}" cy="${points[i][1]}${translateCopy("\" r=\"3.8\" fill=\"#113ac9\"/>\n      <g fill=\"#54667a\" font-size=\"10\"><text x=\"3\" y=\"74\">Início</text><text x=\"276\" y=\"74\" text-anchor=\"end\">100 épocas</text></g>")}`;
     draw();
   }
   function pause() {
     clearInterval(animation);animation=null;
-    $('#animate').textContent=epoch===100?'▶ Reproduzir':'▶ Continuar';
+    $('#animate').textContent=epoch===100?translateCopy('▶ Reproduzir'):translateCopy('▶ Continuar');
   }
   $('#animate').onclick=()=>{
     if(animation) return pause();
     if(epoch===100) update(0);
-    $('#animate').textContent='Ⅱ Pausar';
+    $('#animate').textContent=translateCopy('Ⅱ Pausar');
     animation=setInterval(()=>{update(epoch+1);if(epoch===100)pause();},130);
   };
   $('#epoch').oninput=e=>{if(data){update(+e.target.value);pause();}};
   function view(value) {
     plan=value;
-    $('#view2d').textContent=plan?'Ver em 3D':'Vista superior';
+    $('#view2d').textContent=plan?translateCopy('Ver em 3D'):translateCopy('Vista superior');
     refresh();
   }
   $('#view2d').onclick=()=>view(!plan);
@@ -212,5 +211,5 @@
     $('#animate').disabled=false;
     update(100);
     refresh();
-  }).catch(()=>$('#phase').textContent='Não foi possível carregar a superfície. Recarregue a página.');
+  }).catch(()=>$('#phase').textContent=translateCopy('Não foi possível carregar a superfície. Recarregue a página.'));
 })();

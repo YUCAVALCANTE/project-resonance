@@ -114,3 +114,17 @@ main>section:not(.opening,#chapter),.deeper,.auto-strip{border:1px solid var(--l
  #first-dots{gap:3px}
  .crumb{overflow-wrap:anywhere}
 }
+
+#languages{display:flex;flex:none;border:1px solid var(--line)}
+#languages a{display:grid;place-items:center;min-width:36px;min-height:34px;padding:0;font:600 13px var(--technical);color:var(--blue)}
+#languages a[aria-current]{background:var(--blue);color:white}
+#recent h3{font-size:21px}
+#recent .tiles strong{font-variant-numeric:tabular-nums}
+#archive summary{cursor:pointer}
+@media(max-width:690px){
+ header{gap:6px;padding-inline:8px}
+ header .live{display:none}
+ .crumb{overflow-wrap:anywhere;min-width:0}
+ header #download{font-size:0;width:30px;min-width:30px;padding:4px}
+ header #download svg{display:block}
+}

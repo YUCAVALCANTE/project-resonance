@@ -6,24 +6,29 @@
 <meta name="description" content="Investigue o que aconteceu com o Ibovespa e o dólar em dias de choque no setor financeiro americano. Compare cenários e calcule o impacto no caixa.">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="network.css">
-<script src="app.js?v=15" defer></script>
-<script src="study.js?v=15" defer></script>
-<script src="portfolios.js?v=15" defer></script>
+<script src="english.js?v=18" defer></script>
+<script src="locale.js?v=18" defer></script>
+<script src="app.js?v=18" defer></script>
+<script src="study.js?v=18" defer></script>
+<script src="portfolios.js?v=18" defer></script>
 <link rel="stylesheet" href="portfolios.css">
-<script src="ledger.js?v=15" defer></script>
-<script src="network.js?v=15" defer></script>
-<script src="brasil.js?v=15" defer></script>
+<script src="ledger.js?v=18" defer></script>
+<script src="markets.js?v=18" defer></script>
+<script src="desk.js?v=18" defer></script>
+<link rel="stylesheet" href="desk.css?v=18">
+<script src="network.js?v=18" defer></script>
+<script src="brasil.js?v=18" defer></script>
 <link rel="stylesheet" href="brasil.css">
 <link rel="stylesheet" href="study.css">
 
 <link rel="stylesheet" href="research.css">
 <link rel="stylesheet" href="crisis.css">
-<script src="crisis.js?v=15" defer></script>
-<script src="final.js" defer></script>
-<script src="landscape.js?v=15" defer></script>
+<script src="crisis.js?v=18" defer></script>
+<script src="final.js?v=18" defer></script>
+<script src="landscape.js?v=18" defer></script>
 <link rel="stylesheet" href="guide.css">
 <link rel="preload" as="font" type="font/woff2" href="fonts/space-grotesk.woff2" crossorigin>
-<link rel="stylesheet" href="identity.css">
+<link rel="stylesheet" href="identity.css?v=18">
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <aside id="sidebar" aria-label="Navegação do projeto">
@@ -31,13 +36,14 @@
   <nav aria-label="Seções" class="tabs">
     <h2>Comece aqui</h2>
     <a href="#projeto" data-icon="home">O projeto</a>
+    <a href="#mesa" data-icon="grid">Mesa de análise</a>
     <a href="#analise" data-icon="grid">O que analisamos</a>
     <a href="#metodo" data-icon="book">Como analisamos</a>
     <h2>01 · Mercados</h2>
     <a href="#painel" data-icon="grid">EUA e Brasil</a>
     <a href="#caixa" data-icon="wallet">Impacto no caixa</a>
     <h2>02 · Carteiras</h2>
-    <a href="#gestores" data-icon="book">Carteiras públicas</a>
+    <a href="#gestores" data-icon="book">Comparativos</a>
     <a href="#carteiras" data-icon="layers">Carteiras EUA</a>
     <a href="#b3" data-icon="wallet">Carteiras da B3</a>
     <h2>03 · Laboratório</h2>
@@ -57,6 +63,7 @@
 <header>
   <button id="toggle" aria-controls="sidebar" aria-label="Alternar menu lateral" aria-expanded="true" data-icon="panel"></button>
   <div class="crumb"><span>Project Resonance　/　</span><b id="pageTitle">O projeto</b></div>
+  <div id="languages" role="group" aria-label="Idioma / Language"><a lang="pt-BR" hreflang="pt" aria-label="PT · Português">PT</a><a lang="en" hreflang="en" aria-label="EN · English">EN</a></div>
   <a href="#dados" class="live"><i></i><span>Atualização automática</span><span class="short">Horários</span></a>
   <a id="download" download="resonance-demo.json" data-icon="download">Exportar cenário</a>
 </header>
@@ -67,7 +74,7 @@
       <h1>Quando o setor financeiro dos EUA cai, o que muda no Brasil?</h1>
       <p>Uma empresa brasileira precisa pagar uma compra em dólares. Se a cotação subir, a mesma conta vai custar mais reais.</p>
       <p>O Resonance investiga como o dólar e a bolsa brasileira se movem em dias de choque nos EUA, o impacto nas carteiras e até onde conseguimos antecipar o risco.</p>
-      <div class="actions"><a href="#analise">Entender o que analisamos →</a></div>
+      <div class="actions"><a href="#mesa">Testar minhas exposições →</a><a href="#gestores">Comparar mercados agora →</a><a href="#analise">Entender o que analisamos →</a></div>
     </div>
     <div class="first-example">
       <small>Ibovespa　/　2003–2018</small>
@@ -78,11 +85,17 @@
       <div aria-live="polite"><strong id="first-total"></strong><div aria-hidden="true" id="first-dots"></div><p id="first-text">Carregando a comparação…</p></div>
     </div>
   </section>
+  <section id="tasks" data-page="projeto">
+    <a href="#mesa"><small>01　/　Risco</small><b>Meu limite seria atingido? →</b><span>Informe suas posições e reproduza um dia de estresse recente.</span></a>
+    <a href="#gestores"><small>02　/　Desempenho</small><b>Superei a referência? →</b><span>Compare o seu retorno com ações, juros ou fundos no mesmo período.</span></a>
+    <a href="#caixa"><small>03　/　Tesouraria</small><b>Quanto muda a fatura? →</b><span>Converta uma variação do dólar em custo ou receita em reais.</span></a>
+  </section>
   <section class="guide start-note" data-page="projeto">
     <h2>O que esse exemplo ensina?</h2>
     <p>O prazo muda a resposta. Uma queda frequente no mesmo dia pode dizer pouco sobre o dia seguinte. Os dois mercados também podem reagir à mesma notícia. Por isso, separamos o que aconteceu, o que poderia acontecer e o que conseguimos prever.</p>
   </section>
   <section id="chapter" hidden><small></small><h1></h1><p></p></section>
+  <section class="folio" id="desk" data-page="mesa"></section>
   <section class="story" data-page="analise">
     <article><small>01　/　Mercados</small><h3>O que aconteceu com a bolsa e o dólar?</h3>
       <p>Olhamos o setor financeiro dos Estados Unidos, que inclui bancos e outras empresas financeiras. Chamamos uma alta ou queda brusca de <b>choque</b>. No Brasil, acompanhamos o <b>Ibovespa</b>, índice que resume o desempenho de uma carteira de ações da B3, a bolsa brasileira. Também medimos quanto custa um dólar em reais.</p>
@@ -268,7 +281,17 @@
     <details><summary>O resultado depende da semente?</summary><p id="seeds"></p></details>
     <div class="folio-link"><a href="#caixa">Aplicar um cenário ao caixa →</a><a href="#cenarios">Explorar os 201 cenários →</a><a href="crisis.json" download>Baixar resultados ↓</a></div>
   </section>
-  <section data-page="gestores" id="managers" class="folio"></section>
+  <section data-page="gestores" id="recent" class="folio"></section>
+  <section data-page="gestores" class="folio">
+    <h2>Resumo de pesquisa · Jun/2026</h2>
+    <h3>Por que olhar além dos vencedores?</h3>
+    <p>Na categoria de fundos de ações Brasil do SPIVA, 46,3% ficaram abaixo da referência no primeiro semestre de 2026. Na janela de dez anos encerrada em junho, foram 89,2%. O levantamento compara fundos ativos com o índice da categoria. As carteiras recomendadas do arquivo formam outra amostra.</p>
+    <a href="https://www.spglobal.com/spdji/en/spiva/article/spiva-latin-america/">SPIVA Latin America ↗</a>
+  </section>
+  <details data-page="gestores" class="study-info" id="archive" open><summary>Arquivo histórico · ETFs de 2023 a 2025 e carteiras brasileiras de 2025</summary>
+    <p>Os rankings abaixo cobrem períodos encerrados. Não temos a composição diária atual das carteiras recomendadas brasileiras para calcular um ranking equivalente.</p>
+    <section id="managers" class="folio"></section>
+  </details>
   <section data-page="carteiras b3" class="folio" id="holdings">Consultando a amostra de formação…</section>
   <section data-page="carteiras b3" id="stability" class="folio"></section>
   <section data-page="b3" class="folio" id="mixed"></section>

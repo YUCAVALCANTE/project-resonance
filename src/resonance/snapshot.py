@@ -13,6 +13,7 @@ from .french import CATALOG, FACTORS, SECTORS, block, digest, discover, fetch, r
 from .brasil import latest
 from .portfolios import track
 from .stocks import observe
+from .markets import update
 from .sessions import feed
 from .income import total_return
 from .forecast import refresh, LOCAL
@@ -128,6 +129,8 @@ def main():
         report['forecasts'] = dict(previous,ok=False)
     report['common'] = max({r[0] for r in report['us']['rows']} &
                            {r[0] for r in report['br']['rows']},default=None)
+    limit = local.date() if local.hour>=21 else through
+    report['markets'] = update(prior.get('markets',{}),limit)
     report['code'] = os.getenv('GITHUB_SHA')
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n", encoding="utf8")
