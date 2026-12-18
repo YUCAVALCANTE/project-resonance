@@ -28,11 +28,27 @@ def download(url):
             time.sleep(2**attempt)
 
 
+def recent_ipca(year, loader, today=None):
+    # The current reference year is incomplete until the following January.
+    url = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados/ultimos/12?formato=json'
+    blob = loader(url)
+    points = sgs(blob)
+    if len(points)!=12 or not 0 <= ((today or date.today())-max(points)).days <= 60:
+        raise ValueError('Janela de IPCA incompleta')
+    rows = [r for r in json.loads(blob) if r['data'].endswith('/'+str(year))]
+    if sorted(datetime.strptime(r['data'],'%d/%m/%Y').month for r in rows)!=list(range(1,len(rows)+1)):
+        raise ValueError('IPCA com lacuna')
+    return json.dumps(rows).encode()
+
+
 def read_sources(folder, years, online):
     def read(name, url):
         path = folder/name
         if online:
-            data = download(url)
+            if name == f'433-{date.today().year}.json':
+                data = recent_ipca(date.today().year, download)
+            else:
+                data = download(url)
             json.loads(data)
             path.write_bytes(data)
         return path.read_bytes()
@@ -47,6 +63,8 @@ def read_sources(folder, years, online):
         prices.update(p)
         for code in series:
             data = sgs(read(f"{code}-{year}.json", SGS.format(code, year, year)))
+            if not data and code==433 and year==date.today().year and date.today().month<=2:
+                continue
             if not data or any(d.year != year for d in data):
                 raise ValueError("Janela SGS incompatível")
             series[code].update(data)
