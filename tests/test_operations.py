@@ -71,3 +71,14 @@ def test_empty_cache_response():
     assert fetch_sgs(SGS.format(1,2026,2026),server)==b'complete'
     assert len(set(calls))==3
     assert all(parse_qs(u.split('?')[1])==parse_qs(calls[0].split('?')[1]) for u in calls)
+
+
+def test_current_ipca():
+    from resonance.br_train import recent_ipca
+    from resonance.brasil import sgs
+    y = 2026
+    rows = [dict(data=f'01/{m:02d}/{y}',valor='0.10') for m in range(1,12)]
+    rows.append(dict(data=f'01/12/{y-1}',valor='0.25'))
+    assert len(sgs(recent_ipca(y,lambda _:json.dumps(rows),date(y,12,17))))==11
+    with pytest.raises(ValueError):
+        recent_ipca(y,lambda _:json.dumps(rows[1:]),date(y,12,17))
