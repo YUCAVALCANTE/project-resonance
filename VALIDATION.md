@@ -83,3 +83,9 @@ Consideramos apenas datas com observação americana, fechamento da B3 e câmbio
 Em 37 datas de queda de pelo menos 5%, o Ibovespa caiu em 34 no mesmo dia e em 19 no pregão seguinte. O dólar subiu em 27 no mesmo dia. Dezesseis eventos ocorreram em 2008. O filtro de sensibilidade exclui datas iniciais daquele ano. Medianas e quartis descrevem a distribuição empírica. As janelas sobrepostas e a concentração em crises impedem interpretar essas frequências como probabilidades independentes ou efeitos causais. Não há controle por fatores globais ou notícias locais. O limite de dez observações para exibir resultados é uma escolha de apresentação.
 
 Em [events.json](docs/events.json), stats contém pares de linhas do Ibovespa e do dólar na ordem dos horizontes. As colunas são P25, P50, P75 em porcentagem, número de quedas e número de altas. Os hashes identificam as fontes locais. Não há linhas individuais da base americana. Os resultados do simulador e da rede usam dados sintéticos independentes deste estudo.
+
+## Encerramento do teste americano em 17/12/2026
+
+[Registro prévio](https://github.com/YUCAVALCANTE/project-resonance/blob/74e2dcc98eded175b08054d5220153d61dc509da/PROTOCOL.md). A amostra de 2019 a 2025 foi usada uma vez sob esse protocolo. Em A (83 datas) o Monte Carlo curto teve MAE de 0,436 p.p. contra 1,759 da rede. Em B (1.740 datas), M4 teve 5,993 p.p., EWMA 6,028 e M1 6,097. Os intervalos pareados incluem zero. Não houve promoção. O menor MAE secundário foi o do GARCH fixo (5,921). A regressão HAR usa médias de quadrados diários como aproximação, sem dados intradiários.
+
+Manifesto e resultados em docs/final.json. Para reproduzir em pasta isolada com o ZIP de hash idêntico, use python -m resonance.final private/us private/reproducao.json com OPENBLAS_NUM_THREADS=1. O destino deve ser novo. As entradas anuais são privadas. A validação original continua independente. Novas hipóteses exigem nova janela prospectiva.

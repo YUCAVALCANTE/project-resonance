@@ -27,3 +27,4 @@ jobs:
           node --check docs/study.js
           node --check docs/landscape.js
           node --check docs/portfolios.js
+          node --check docs/final.js

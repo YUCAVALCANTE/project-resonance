@@ -6,7 +6,7 @@ O pulso log(1 + choque) começa em Money com velocidade zero. Após o primeiro p
 
 A carteira é rebalanceada diariamente sem custos. O VaR é o quantil linear de 95% da perda terminal em 20 passos. O ES é a média das perdas iguais ou superiores ao quantil. A faixa diária mostra quantis marginais, sem garantir cobertura de uma trajetória inteira. Diferenças são calculadas antes do arredondamento.
 
-Não há rede neural treinada, validação histórica nem evidência de desempenho real.
+A primeira demonstração é sintética. As redes e a validação histórica das fases posteriores são documentadas abaixo e em PROTOCOL.md.
 
 ## Redes experimentais · protocolo 1
 
