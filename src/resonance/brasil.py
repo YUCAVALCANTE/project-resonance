@@ -8,6 +8,7 @@ import math
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.request import Request
+from urllib.parse import parse_qsl, urlencode
 from zipfile import ZipFile
 
 from .french import fetch
@@ -39,6 +40,20 @@ def index_prices(blob, year):
                     raise ValueError("Pontuação inválida")
                 prices[date(year, month, row["day"])] = value
     return prices
+
+
+def fetch_sgs(url, loader):
+    # A 304 without a cached body is unusable. Request the same interval
+    # using equivalent query encodings and require a complete response.
+    base, query = url.split('?', 1)
+    params = parse_qsl(query, strict_parsing=True)
+    for variant in (query, urlencode(params[::-1]), urlencode(params)):
+        try:
+            return loader(base+'?'+variant)
+        except OSError as exc:
+            print('SGS', base.rsplit('/',2)[-2], type(exc).__name__, getattr(exc,'code',None))
+            error = exc
+    raise error
 
 
 def sgs(blob):

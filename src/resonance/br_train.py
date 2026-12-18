@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .brasil import IBGE, SGS, index_prices, index_url, released_ipca, sgs
+from .brasil import IBGE, SGS, fetch_sgs, index_prices, index_url, released_ipca, sgs
 from .features import SCHEMAS
 from .french import digest, fetch
 from .mlp import fit, predict
@@ -17,6 +17,8 @@ from .research import SEEDS
 
 
 def download(url):
+    if url.startswith('https://api.bcb.gov.br/'):
+        return fetch_sgs(url, fetch)
     for attempt in range(3):
         try:
             return fetch(url)

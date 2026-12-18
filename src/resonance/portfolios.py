@@ -2,7 +2,7 @@
 from datetime import date
 from math import prod
 
-from .brasil import SGS, index_prices, index_url, sgs
+from .brasil import SGS, fetch_sgs, index_prices, index_url, sgs
 from .french import fetch
 
 START = date(2026, 12, 18)
@@ -38,8 +38,8 @@ def track(through, previous):
     through = date.fromisoformat(calendar("br",through)[-1])
     for year in range(START.year, min(END, through).year+1):
         index.update(index_prices(fetch(index_url(year)), year))
-        dollar.update(sgs(fetch(SGS.format(1, year, year))))
-        rates.update(sgs(fetch(SGS.format(11, year, year))))
+        dollar.update(sgs(fetch_sgs(SGS.format(1, year, year), fetch)))
+        rates.update(sgs(fetch_sgs(SGS.format(11, year, year), fetch)))
     rows = factors(index, dollar, rates, through)
     if not {r[0] for r in previous}.issubset(r[0] for r in rows):
         raise ValueError("Perda de cobertura")
