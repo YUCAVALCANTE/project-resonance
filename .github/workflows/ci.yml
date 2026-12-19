@@ -27,6 +27,7 @@ jobs:
           node --check docs/markets.js
           node --check docs/desk.js
           node tests/desk.cjs
+          node --check docs/studio.js
           node --check docs/app.js
           node --check docs/network.js
           node --check docs/brasil.js

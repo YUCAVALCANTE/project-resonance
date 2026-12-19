@@ -21,7 +21,7 @@ const icons = {
 const icon = key => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[key]}"/></svg>`;
 document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
 
-const compact = matchMedia('(max-width:1150px)');
+const compact = matchMedia('all');
 function menu(open) {
   document.body.classList.toggle('collapsed',!compact.matches && !open);
   document.body.classList.toggle('open',compact.matches && open);
