@@ -83,3 +83,7 @@ O plano contém os pesos inicial e final e a direção de maior variação ortog
 - [Mesa de análise](https://yucavalcante.com/project-resonance/#mesa) para medir impacto diário, testar proteção cambial e exportar premissas em texto.
 - [Comparativos](https://yucavalcante.com/project-resonance/#gestores) para medir a diferença entre o retorno informado e uma referência na mesma janela e moeda.
 - [English risk desk](https://yucavalcante.com/project-resonance/?lang=en#mesa). The header switches between English and Portuguese. Only the language preference persists. A reload resets the example positions.
+
+## Autoria e licença
+
+Criado por [Yury Cavalcante](https://yucavalcante.com/). Consulte os [termos de uso do software e a licença dos textos e ilustrações](LICENSE.md). A venda, a revenda e a distribuição comercial do software ou de adaptações exigem autorização prévia por escrito.

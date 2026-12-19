@@ -130,7 +130,7 @@
   $('#reset').onclick = () => select(0);
   $('#exclude').onchange = render;
   document.querySelectorAll('#horizons button').forEach(b => {
-    b.onclick = () => { horizon=Number(b.dataset.h); render(); };
+    b.onclick = () => { horizon=[0,1,5,20].indexOf(Number(b.dataset.h)); render(); };
   });
 
   function cash() {
@@ -196,7 +196,7 @@
     $('#slide').style.setProperty('--pos',(n+10)*5+'%');
     $('#domain').textContent=(n>-2?translateCopy('Fora da faixa de treino · '):'')+pct(n);
     $('#sim-explain').textContent=translateCopy('Em cerca de 5% das trajetórias, a carteira perdeu mais de US$ ')+fmt(current.var95)+translateCopy(' a cada US$ 100. Sem choque, o limite foi de US$ ')+fmt(data.scenarios[0].var95)+translateCopy('. Esta carteira não representa o Ibovespa.');
-    for(const b of document.querySelectorAll('#horizons button')) b.setAttribute('aria-pressed',Number(b.dataset.h)===horizon);
+    for(const b of document.querySelectorAll('#horizons button')) b.setAttribute('aria-pressed',[0,1,5,20].indexOf(Number(b.dataset.h))===horizon);
     if(!study) return;
     const cut=$('#exclude').checked;
     const panel=cut?study.outside:study.all;

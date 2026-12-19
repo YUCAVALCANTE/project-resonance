@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="network.css">
 <script src="english.js?v=19" defer></script>
 <script src="locale.js?v=18" defer></script>
-<script src="app.js?v=18" defer></script>
-<script src="study.js?v=18" defer></script>
+<script src="app.js?v=20" defer></script>
+<script src="study.js?v=20" defer></script>
 <script src="portfolios.js?v=18" defer></script>
 <link rel="stylesheet" href="portfolios.css">
 <script src="ledger.js?v=18" defer></script>
@@ -23,7 +23,7 @@
 
 <link rel="stylesheet" href="research.css">
 <link rel="stylesheet" href="crisis.css">
-<script src="crisis.js?v=18" defer></script>
+<script src="crisis.js?v=20" defer></script>
 <script src="final.js?v=18" defer></script>
 <script src="landscape.js?v=18" defer></script>
 <link rel="stylesheet" href="guide.css">
@@ -31,55 +31,110 @@
 <link rel="stylesheet" href="identity.css?v=18">
 <link rel="stylesheet" href="motion.css?v=19">
 <script src="motion.js?v=19" defer></script>
+<link rel="stylesheet" href="studio.css?v=20">
+<script src="studio.js?v=20" defer></script>
+<meta name="author" content="Yury Cavalcante">
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <aside id="sidebar" aria-label="Navegação do projeto">
   <a href="#projeto" class="brand"><i aria-hidden="true"></i>Resonance</a>
   <nav aria-label="Seções" class="tabs">
-    <h2>Comece aqui</h2>
+    <div class="navset"><h2>Comece aqui</h2>
     <a href="#projeto" data-icon="home">O projeto</a>
     <a href="#mesa" data-icon="grid">Mesa de análise</a>
     <a href="#analise" data-icon="grid">O que analisamos</a>
     <a href="#metodo" data-icon="book">Como analisamos</a>
-    <h2>01 · Mercados</h2>
+    </div><div class="navset"><h2>01 · Mercados</h2>
     <a href="#painel" data-icon="grid">EUA e Brasil</a>
     <a href="#caixa" data-icon="wallet">Impacto no caixa</a>
-    <h2>02 · Carteiras</h2>
+    </div><div class="navset"><h2>02 · Carteiras</h2>
     <a href="#gestores" data-icon="book">Comparativos</a>
     <a href="#carteiras" data-icon="layers">Carteiras EUA</a>
     <a href="#b3" data-icon="wallet">Carteiras da B3</a>
-    <h2>03 · Laboratório</h2>
+    </div><div class="navset"><h2>03 · Laboratório</h2>
     <a href="#crise" data-icon="net">Anatomia de uma crise</a>
     <a href="#cenarios" data-icon="layers">Simular uma carteira</a>
     <a href="#rede" data-icon="net">Rede neural</a>
     <a href="#treino" data-icon="wave">Treinamento 3D</a>
-    <h2>04 · Resultados</h2>
+    </div><div class="navset"><h2>04 · Resultados</h2>
     <a href="#modelos" data-icon="table">Validação nos EUA</a>
     <a href="#brasil" data-icon="table">Modelo brasileiro</a>
     <a href="#dados" data-icon="db">Dados e horários</a>
-  </nav>
+  </div></nav>
   <div class="bottom"><a href="https://yucavalcante.com/#project-resonance" data-icon="home">Portfólio</a>
   <a href="https://github.com/YUCAVALCANTE/project-resonance" data-icon="code">Repositório ↗</a></div>
 </aside>
 <div class="workspace">
-<header>
+<header><a class="brand" href="#projeto"><i></i>Resonance</a>
+<nav id="primary"><a href="#painel" data-en="Markets">Mercados</a><a href="#gestores" data-en="Portfolios">Carteiras</a><a href="#crise" data-en="Lab">Laboratório</a><a href="#modelos" data-en="Results">Resultados</a></nav>
   <button id="toggle" aria-controls="sidebar" aria-label="Alternar menu lateral" aria-expanded="true" data-icon="panel"></button>
   <div class="crumb"><span>Project Resonance　/　</span><b id="pageTitle">O projeto</b></div>
   <div id="languages" role="group" aria-label="Idioma / Language"><a lang="pt-BR" hreflang="pt" aria-label="PT · Português">PT</a><a lang="en" hreflang="en" aria-label="EN · English">EN</a></div>
   <a href="#dados" class="live"><i></i><span>Atualização automática</span><span class="short">Horários</span></a>
   <a id="download" download="resonance-demo.json" data-icon="download">Exportar cenário</a>
-</header>
+<a id="desk-cta" href="#mesa" data-en="Risk desk ↗">Mesa de análise ↗</a></header>
 <main id="conteudo" tabindex="-1">
-  <section class="opening" data-page="projeto">
-    <div class="welcome">
-      <div class="kicker">Project Resonance　/　01 de 03</div>
-      <h1>Quando o setor financeiro dos EUA cai, o que muda no Brasil?</h1>
-      <p>Uma empresa brasileira precisa pagar uma compra em dólares. Se a cotação subir, a mesma conta vai custar mais reais.</p>
-      <p>O Resonance investiga como o dólar e a bolsa brasileira se movem em dias de choque nos EUA, o impacto nas carteiras e até onde conseguimos antecipar o risco.</p>
-      <div class="actions"><a href="#mesa">Testar minhas exposições →</a><a href="#gestores">Comparar mercados agora →</a><a href="#analise">Entender o que analisamos →</a></div>
-      <p class="origin">Desenvolvi o Resonance com amigos da minha pós em Modelagem Financeira na Wharton.</p>
+  <div id="studio" data-page="projeto">
+  <div id="ocean">
+    <div class="introcopy">
+      <div class="overline" data-en="Financial research lab">Laboratório de pesquisa financeira</div>
+      <h1><span data-en="A shock in the US.">Um choque nos EUA.</span> <em data-en="What changes in Brazil?">O que muda no Brasil?</em></h1>
+      <p data-en="Follow the impact on the dollar and the Ibovespa, then test how much your portfolio or cash flow could change.">Acompanhe os efeitos no dólar e no Ibovespa. Teste quanto sua carteira ou o caixa da sua empresa mudaria.</p>
+      <div class="o-actions"><a class="solid" href="#mesa"><span data-en="Test my exposure">Testar minha exposição</span> ↗</a><button id="explore"><span data-en="Explore the study">Explorar o estudo</span> ↓</button></div>
     </div>
-    <div class="first-example">
+    <div class="artwork">
+      <canvas id="sculpture" aria-hidden="true"></canvas>
+      <div class="halo-caption"><i></i><span data-en="Financial sector · US">Setor financeiro · EUA</span> <b>≤ −5%</b></div>
+      <div id="glasspanel">
+        <div class="steps-hero" role="group" aria-label="Período / Horizon">
+          <button data-window="0" aria-pressed="true" data-en="Same day">Mesmo dia</button>
+          <button data-window="1" aria-pressed="false" data-en="+1 day">+1 pregão</button>
+          <button data-window="2" aria-pressed="false" data-en="+5 days">+5 pregões</button>
+        </div>
+        <a class="reading" href="#painel"><span class="signature" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M2 20L8 13L15 18L22 9L30 13M2 26L8 19L15 24L22 15L30 19M2 14L8 7L15 12L22 3L30 7"/></svg></span>
+          <span aria-live="polite"><strong id="home-price"></strong><small id="home-detail"></small></span><span class="diag">↗</span>
+        </a>
+      </div>
+      <div class="figlabel"><span data-en="Median · 37 events · 2003–2018">Mediana · 37 eventos · 2003–2018</span><button id="still" aria-label="Pausar / Pause">Ⅱ</button></div>
+    </div>
+  </div>
+  <div id="ribbon" aria-label="Mercados / Markets"></div>
+  <div class="studio-sheet" id="workbench">
+    <div class="section-head"><div><div class="overline" data-en="01 / In practice">01 / Na prática</div><h2 data-en="What would you like to test?">O que você quer testar?</h2></div><a href="#dados" class="fresh"><span id="stamp"></span> ↗</a></div>
+    <div id="work-grid">
+      <div class="quick">
+        <div class="quick-heading"><span data-en="One-day stress test">Estresse de um dia</span><a href="#mesa" data-en="Full risk desk ↗">Mesa completa ↗</a></div>
+        <p data-en="R$500k in the index · US$50k payable at R$5.00 per dollar">R$ 500 mil no índice · US$ 50 mil a pagar a R$ 5,00 por dólar</p>
+        <strong id="sum" aria-live="polite"></strong><div id="subtotal"></div>
+        <div class="quick-row"><label for="qEquity">Ibovespa</label><input type="range" id="qEquity" min="-20" max="20" step=".5" value="-5"><output for="qEquity"></output></div>
+        <div class="quick-row"><label for="qDollar" data-en="USD/BRL">Dólar</label><input type="range" id="qDollar" min="-20" max="20" step=".5" value="3"><output for="qDollar"></output></div>
+        <div class="quick-row"><label for="qHedge" data-en="FX hedge">Proteção</label><input type="range" id="qHedge" min="0" max="100" step="5" value="0"><output for="qHedge"></output></div>
+        <div class="quick-heading"><small data-en="Example · perfect, costless hedge">Exemplo · proteção perfeita, sem custos</small><button id="carry" data-en="Use in desk →">Levar à mesa →</button></div>
+      </div>
+      <div class="quick compare">
+        <div class="quick-heading"><span data-en="Portfolio comparison">Comparar carteiras</span><a href="#gestores" data-en="Benchmarks ↗">Referências ↗</a></div>
+        <div class="switch-country"><button aria-pressed="true" data-market="br" data-en="Brazil">Brasil</button><button data-market="us" aria-pressed="false" data-en="US">EUA</button></div>
+        <div id="twin"></div><div id="lines-legend"></div>
+        <div class="quick-heading"><small data-en="Selection · 20 sessions ending 16 Dec 2026">Formação · 20 pregões até 16/12/2026</small><a id="stocks-link" href="#b3" data-en="Explore stocks →">Ver ações →</a></div>
+      </div>
+    </div>
+    <div class="shortcuts"><a href="#caixa"><span data-en="Calculate invoice costs">Calcular o custo da fatura</span> ↗</a><a href="#cenarios"><span data-en="Run 201 scenarios">Simular 201 cenários</span> ↗</a><a href="#brasil"><span data-en="Assess Ibovespa forecasts">Avaliar a previsão do Ibovespa</span> ↗</a></div>
+  </div>
+  <div id="atlas">
+    <div class="section-head"><div><div class="overline" data-en="02 / Interactive lab">02 / Laboratório interativo</div><h2 data-en="From shock to forecast.">Do choque à previsão.</h2></div><button type="button" id="gallery-motion"></button><a href="#modelos" data-en="Explore US validation ↗">Ver validação nos EUA ↗</a></div>
+    <div id="gallery">
+      <a href="#crise"><div class="mini" id="mini-graph"></div><b data-en="Anatomy of a crisis ↗">Anatomia de uma crise ↗</b><p data-en="Disable connections between sectors and compare the results.">Desligue as conexões entre os setores e compare os resultados.</p></a>
+      <a href="#rede"><div class="mini" id="mini-net"></div><b data-en="Neural network ↗">Rede neural ↗</b><p data-en="Follow the signals from 45 inputs to an estimated loss.">Siga os sinais de 45 entradas até a estimativa de perda.</p></a>
+      <a href="#treino"><div class="mini" id="mini-terrain"></div><b data-en="3D training ↗">Treinamento 3D ↗</b><p data-en="Rotate the loss surface and replay the 100 epochs.">Gire a superfície de perda e percorra as 100 épocas.</p></a>
+    </div>
+  </div>
+  <div id="research-home" class="studio-sheet">
+    <div class="overline" data-en="03 / The research">03 / A pesquisa</div>
+    <div class="evidence">
+      <div><h2 data-en="Timing changes the answer.">O prazo muda a resposta.</h2><p data-en="Of 3,837 matched dates, 37 saw US financial stocks drop at least 5%. Switch between the event day and the next session. The pattern alone cannot establish causality.">Em 3.837 datas comparáveis, encontramos 37 quedas de pelo menos 5% no setor financeiro dos EUA. Alterne entre a data do choque e o pregão seguinte. Essa relação não demonstra causalidade.</p>
+        <div class="o-actions"><a href="#analise" data-en="What we study ↗">O que analisamos ↗</a><a href="#metodo" data-en="Methodology ↗">Metodologia ↗</a></div>
+      </div>
+      <div class="first-example">
       <small>Ibovespa　/　2003–2018</small>
       <h3>Quando o setor financeiro americano caiu 5% ou mais, em quantos casos o Ibovespa caiu?</h3>
       <div class="switch-time" role="group" aria-label="Quando observar a bolsa brasileira">
@@ -87,17 +142,12 @@
       </div>
       <div aria-live="polite"><div class="figure-line"><strong id="first-total"></strong><svg id="resonance-mark" viewBox="0 -30 228 164" fill="none" aria-hidden="true"></svg></div><div aria-hidden="true" id="first-dots"></div><p id="first-text">Carregando a comparação…</p></div>
     </div>
-  </section>
-  <section id="tasks" data-page="projeto">
-    <a href="#mesa"><small>01　/　Risco</small><b>Meu limite seria atingido? →</b><span>Informe suas posições e reproduza um dia de estresse recente.</span></a>
-    <a href="#gestores"><small>02　/　Desempenho</small><b>Superei a referência? →</b><span>Compare o seu retorno com ações, juros ou fundos no mesmo período.</span></a>
-    <a href="#caixa"><small>03　/　Tesouraria</small><b>Quanto muda a fatura? →</b><span>Converta uma variação do dólar em custo ou receita em reais.</span></a>
-  </section>
-  <section class="guide start-note" data-page="projeto">
-    <h2>O que esse exemplo ensina?</h2>
-    <p>O prazo muda a resposta. Uma queda frequente no mesmo dia pode dizer pouco sobre o dia seguinte. Os dois mercados também podem reagir à mesma notícia. Por isso, separamos o que aconteceu, o que poderia acontecer e o que conseguimos prever.</p>
-  </section>
-  <section id="chapter" hidden><small></small><h1></h1><p></p></section>
+
+    </div>
+    <div id="credits"><p class="origin">Desenvolvi o Resonance com amigos da minha pós em Modelagem Financeira na Wharton.</p><a href="#dados" data-en="Data and schedule ↗">Dados e horários ↗</a></div>
+  </div>
+</div>
+<section id="chapter" hidden><small></small><h1></h1><p></p></section>
   <section class="folio" id="desk" data-page="mesa"></section>
   <section class="story" data-page="analise">
     <article><small>01　/　Mercados</small><h3>O que aconteceu com a bolsa e o dólar?</h3>
@@ -487,7 +537,22 @@
   </section>
   <details data-page="cenarios" class="study-info"><summary>Ver os 12 setores da carteira</summary><div id="sectors"></div></details>
   <div id="next" role="navigation" aria-label="Sequência de leitura"></div>
-  <footer><a href="https://yucavalcante.com/#project-resonance">← Portfólio</a><a href="https://github.com/YUCAVALCANTE/project-resonance">GitHub ↗</a></footer>
+  <footer id="rights">
+ <div class="signature-row">
+  <div><strong>© 2026 Project Resonance</strong>
+   <div><span data-en="Created by">Criado por</span> <a href="https://yucavalcante.com/">Yury Cavalcante</a></div>
+  </div>
+  <div class="author-links"><a href="https://yucavalcante.com/">yucavalcante.com ↗</a><a href="https://github.com/YUCAVALCANTE/project-resonance">GitHub ↗</a></div>
+ </div>
+ <div class="terms-row">
+  <a class="nc" rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/"><b>CC</b> BY-NC 4.0 ↗</a>
+  <span data-en="Original writing and illustrations · Attribution required, noncommercial use only.">Textos e ilustrações autorais · Uso não comercial com atribuição.</span>
+ </div>
+ <div class="code-notice" data-en="Software · You may inspect the code and run or adapt it for personal or internal professional use. Selling, reselling or commercially distributing the software or its adaptations requires prior written permission.">Software · Você pode consultar o código, executar e adaptar o programa para uso pessoal ou profissional interno. A venda, a revenda e a distribuição comercial do software ou de suas adaptações exigem autorização prévia por escrito.</div>
+ <div class="reserved" data-en="All rights not expressly granted are reserved. Third-party data, fonts and components remain subject to their respective terms.">Todos os direitos não concedidos expressamente estão reservados. Dados, fontes e componentes de terceiros seguem seus próprios termos.</div>
+</footer>
+
+
 </main>
 </div>
 </body></html>
