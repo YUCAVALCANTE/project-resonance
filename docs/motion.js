@@ -38,7 +38,7 @@
   function enter(){
     if(reduced.matches||chapter.hidden)return;
     chapter.querySelectorAll('small,h1,p').forEach((node,i)=>{
-      node.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
+      node.animate([{transform:'translateY(7px)'},{opacity:1,transform:'none'}],
         {duration:320,delay:i*42,easing:'cubic-bezier(.2,.75,.3,1)',fill:'backwards'});
     });
     if(panels.getClientRects().length){

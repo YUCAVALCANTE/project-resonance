@@ -7,7 +7,11 @@ const active=()=>all('#primary a').forEach((a,i)=>a.classList.toggle('current',$
 active();document.addEventListener('viewchange',active);
 function press(q,b){all(q).forEach(a=>a.setAttribute('aria-pressed',a===b))}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-$('#explore').onclick=()=>$('#research-home').scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
+$('#explore').onclick=()=>{
+ const section=$('#research-home');
+ section.focus({preventScroll:true});
+ section.scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
+};
 const files=['events.json','portfolios.json','income.json','crisis.json','landscape.json','sources.json','markets.json'];
 const studioData=Object.fromEntries(await Promise.all(files.map(async file=>{
  const response=await fetch(file);
@@ -63,7 +67,7 @@ function chart(b){
  let s='';
  for(let i=0;i<5;i++)s+=line([[2,12+35.5*i],[498,12+35.5*i]],'#e5e9f6');
  s+=line([[2,y(1)],[498,y(1)]],'#97a5bf');
- paths.forEach((p,i)=>s+=line(p.map((v,j)=>[2+496*j/(p.length-1),y(v)]),i?'#ff5929':'#113ac9',3));
+ paths.forEach((p,i)=>s+=line(p.map((v,j)=>[2+496*j/(p.length-1),y(v)]),i?'#cb451d':'#113ac9',3).replace('<polyline ',i?'<polyline stroke-dasharray="6 4" ':'<polyline '));
  $('#twin').innerHTML=svg(s,500,165);
  $('#lines-legend').innerHTML=[t('8 ações · pesos iguais','8 stocks · equal weights'),br?'Ibovespa':'SPY'].map((l,i)=>'<span>'+l+' <b>'+pct((paths[i].at(-1)-1)*100)+'</b></span>').join('');
  $('#stocks-link').href=br?'#b3':'#carteiras';

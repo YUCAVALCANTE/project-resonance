@@ -163,7 +163,7 @@ body header #desk-cta,body header #toggle{border-radius:50px}
 #orbit g[data-node]:hover{opacity:1}
 #orbit g[data-node]:hover circle:nth-of-type(2){stroke:#ffbb85;stroke-width:3}
 #orbit .connected{stroke-dasharray:6 5}
-@media(prefers-reduced-motion:no-preference){#orbit .connected{animation:wireFlow 1.6s linear infinite}#orbit .picked circle:first-of-type{animation:pingFlow 2s ease-in-out infinite}}
+@media(prefers-reduced-motion:no-preference){#orbit.playing .connected{animation:wireFlow 1.6s linear infinite}#orbit.playing .picked circle:first-of-type{animation:pingFlow 2s ease-in-out infinite}}
 @keyframes wireFlow{to{stroke-dashoffset:-33}}
 @keyframes pingFlow{50%{opacity:.8}}
 #transport,#keysFlow,#delta,#crisis label[for=step]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -192,3 +192,33 @@ body[data-view=projeto] .workspace main #rights{border-radius:0;padding:40px var
 #rights .nc b{border:1px solid currentColor;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:10px}
 #rights .code-notice{max-width:103ch}
 #rights .reserved{color:#a8bce9;font-size:12px}
+/* Keyboard access, touch targets and narrow screens */
+body .skip{z-index:60}
+body .skip:focus{top:8px;outline:3px solid #ffb440}
+html{scroll-padding-top:var(--head,74px)}
+body :is(header,#ocean,#atlas,#rights) :focus-visible{outline:3px solid #ffbf63;outline-offset:2px;box-shadow:0 0 0 2px #061333}
+body #research-home:focus{outline:none}
+.map-top>div{display:flex;flex-wrap:wrap;gap:6px}
+.map-top button,#transport button,#wave button,#studio #still,header #languages a{min-width:40px;min-height:40px}
+#studio .quick-heading :is(button,a),#credits a,#rights .author-links a{display:inline-flex;align-items:center;min-height:36px}
+#studio #lines-legend span+span:before{background:transparent;border-top:3px dashed #cb451d;border-radius:0;width:16px;height:0;vertical-align:middle}
+#studio #lines-legend span:first-child:before{width:16px;height:3px;border-radius:0;vertical-align:middle}
+#studio .steps-hero{background:#06133375;border-radius:26px}
+#studio .steps-hero button[aria-pressed=true]{background:white;color:#061333}
+#studio .steps-hero button{min-height:40px}
+@media(max-width:450px){
+ body .workspace header{padding-inline:10px;gap:4px}
+ header #languages a{min-width:31px}
+ #studio .quick-row input{min-height:36px}
+ #studio .figlabel{font-size:9px;letter-spacing:0}
+ #studio #glasspanel{width:100%}
+ #studio .steps-hero button{white-space:normal}
+ #studio .halo-caption{font-size:9px}
+ #studio .quick-heading{gap:4px}
+ #studio .reading{padding:18px 10px}
+ #studio .reading .signature{display:none}
+ #studio .reading #home-price{font-size:17px}
+ #studio #ribbon small{overflow-wrap:anywhere}
+ #crisis #transport button{padding:9px 11px}
+ #crisis #transport #rateFlow{min-width:125px}
+}

@@ -6,7 +6,7 @@
 <meta name="description" content="Investigue o que aconteceu com o Ibovespa e o dólar em dias de choque no setor financeiro americano. Compare cenários e calcule o impacto no caixa.">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="network.css">
-<script src="english.js?v=19" defer></script>
+<script src="english.js?v=21" defer></script>
 <script src="locale.js?v=18" defer></script>
 <script src="app.js?v=20" defer></script>
 <script src="study.js?v=20" defer></script>
@@ -23,16 +23,16 @@
 
 <link rel="stylesheet" href="research.css">
 <link rel="stylesheet" href="crisis.css">
-<script src="crisis.js?v=20" defer></script>
+<script src="crisis.js?v=21" defer></script>
 <script src="final.js?v=18" defer></script>
-<script src="landscape.js?v=18" defer></script>
+<script src="landscape.js?v=21" defer></script>
 <link rel="stylesheet" href="guide.css">
 <link rel="preload" as="font" type="font/woff2" href="fonts/space-grotesk.woff2" crossorigin>
 <link rel="stylesheet" href="identity.css?v=18">
 <link rel="stylesheet" href="motion.css?v=19">
-<script src="motion.js?v=19" defer></script>
-<link rel="stylesheet" href="studio.css?v=20">
-<script src="studio.js?v=20" defer></script>
+<script src="motion.js?v=21" defer></script>
+<link rel="stylesheet" href="studio.css?v=21">
+<script src="studio.js?v=21" defer></script>
 <meta name="author" content="Yury Cavalcante">
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -98,7 +98,7 @@
       <div class="figlabel"><span data-en="Median · 37 events · 2003–2018">Mediana · 37 eventos · 2003–2018</span><button id="still" aria-label="Pausar / Pause">Ⅱ</button></div>
     </div>
   </div>
-  <div id="ribbon" aria-label="Mercados / Markets"></div>
+  <div id="ribbon" role="group" aria-label="Mercados / Markets"></div>
   <div class="studio-sheet" id="workbench">
     <div class="section-head"><div><div class="overline" data-en="01 / In practice">01 / Na prática</div><h2 data-en="What would you like to test?">O que você quer testar?</h2></div><a href="#dados" class="fresh"><span id="stamp"></span> ↗</a></div>
     <div id="work-grid">
@@ -128,7 +128,7 @@
       <a href="#treino"><div class="mini" id="mini-terrain"></div><b data-en="3D training ↗">Treinamento 3D ↗</b><p data-en="Rotate the loss surface and replay the 100 epochs.">Gire a superfície de perda e percorra as 100 épocas.</p></a>
     </div>
   </div>
-  <div id="research-home" class="studio-sheet">
+  <div id="research-home" tabindex="-1" class="studio-sheet">
     <div class="overline" data-en="03 / The research">03 / A pesquisa</div>
     <div class="evidence">
       <div><h2 data-en="Timing changes the answer.">O prazo muda a resposta.</h2><p data-en="Of 3,837 matched dates, 37 saw US financial stocks drop at least 5%. Switch between the event day and the next session. The pattern alone cannot establish causality.">Em 3.837 datas comparáveis, encontramos 37 quedas de pelo menos 5% no setor financeiro dos EUA. Alterne entre a data do choque e o pregão seguinte. Essa relação não demonstra causalidade.</p>
@@ -252,7 +252,7 @@
     <div class="lab">
       <div class="viewport">
         <div class="map">
-          <div class="map-top"><span>Superfície de perda</span><div><button id="rotate" title="Girar para a esquerda" aria-label="Girar para a esquerda">↶</button><button id="view2d">Vista superior</button><button id="restore">Restaurar</button></div></div>
+          <div class="map-top"><span>Superfície de perda</span><div><button id="rotate" title="Girar para a esquerda" aria-label="Girar para a esquerda">↶</button><button id="turn-right" aria-label="Girar para a direita" title="Girar para a direita">↷</button><button id="tilt-up" aria-label="Aumentar inclinação" title="Aumentar inclinação">↑</button><button id="tilt-down" aria-label="Diminuir inclinação" title="Diminuir inclinação">↓</button><button id="view2d">Vista superior</button><button id="restore">Restaurar</button></div></div>
           <canvas id="surface" tabindex="0" aria-label="Superfície de perda do treino. Arraste ou use as setas para girar. A linha laranja mostra a trajetória projetada."></canvas>
           <div class="map-key"><span>Menor erro</span><i></i><span>Maior erro</span><b>Trajetória</b></div>
         </div>
