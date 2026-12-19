@@ -24,11 +24,11 @@
   const tr=(a,b)=>inEnglish?b:a;
   const slider=$('#step'),orbit=$('#orbit');
   let timer=0,speed=650;
-  slider.insertAdjacentHTML('beforebegin','<div id="transport"><button id="goFlow"></button><button id="restartFlow">↺ '+tr('Reiniciar','Reset')+'</button><button id="rateFlow" aria-label="'+tr('Velocidade','Speed')+'">1×</button></div>');
+  slider.insertAdjacentHTML('beforebegin','<div id="transport"><button id="goFlow"></button><button id="restartFlow">↺ '+tr('Reiniciar','Reset')+'</button><button id="rateFlow" title="'+tr('Velocidade','Speed')+'">'+tr('Velocidade','Speed')+' 1×</button></div>');
   $('#wave').insertAdjacentHTML('beforebegin','<div id="delta"></div><div id="trend"></div><div id="keysFlow"></div>');
   const go=$('#goFlow');
   function stopFlow(){
-   clearInterval(timer);timer=0;
+   clearInterval(timer);timer=0;orbit.classList.remove('playing');
    go.textContent=+slider.value===20?tr('▶ Repetir','▶ Replay'):tr('▶ Simular','▶ Play');
    $('#wave').setAttribute('aria-live','polite')
   }
@@ -37,14 +37,14 @@
    if(timer)return stopFlow();
    if(+slider.value===20)seekFlow(1);
    $('#wave').setAttribute('aria-live','off');
-   go.textContent=tr('Ⅱ Pausar','Ⅱ Pause');
+   orbit.classList.add('playing');go.textContent=tr('Ⅱ Pausar','Ⅱ Pause');
    timer=setInterval(()=>seekFlow(+slider.value+1),speed)
   }
   go.onclick=runFlow;
   $('#restartFlow').onclick=()=>{stopFlow();seekFlow(1)};
   $('#rateFlow').onclick=e=>{
    speed=speed===650?325:speed===325?1300:650;
-   e.currentTarget.textContent=(650/speed).toLocaleString(uiLocale)+'×';
+   e.currentTarget.textContent=tr('Velocidade ','Speed ')+(650/speed).toLocaleString(uiLocale)+'×';
    if(timer){stopFlow();runFlow()}
   };
   slider.value=1;stopFlow();

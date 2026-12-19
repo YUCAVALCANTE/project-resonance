@@ -182,6 +182,9 @@
   $('#view2d').onclick=()=>view(!plan);
   $('#restore').onclick=()=>{angle=.55;tilt=.44;zoom=1;view(false);};
   $('#rotate').onclick=()=>{angle-=Math.PI/8;view(false);};
+  $('#turn-right').onclick=()=>{angle+=Math.PI/8;view(false);};
+  $('#tilt-up').onclick=()=>{tilt=clamp(tilt+.08,.15,1.35);view(false);};
+  $('#tilt-down').onclick=()=>{tilt=clamp(tilt-.08,.15,1.35);view(false);};
   canvas.onpointerdown=e=>{
     canvas.setPointerCapture(e.pointerId);
     drag=[e.clientX,e.clientY,angle,tilt];
