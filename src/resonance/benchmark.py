@@ -5,7 +5,7 @@ from time import perf_counter_ns
 
 import numpy as np
 
-from .features import SCHEMAS, scenario, simulate
+from .features import GAMMA, SCHEMAS, scenario, simulate
 from .french import FILES, block, read_csv
 from .mlp import predict
 from .research import split
@@ -34,7 +34,7 @@ def measure(folder, directory):
                     else:
                         _ = features@coef[1:] + coef[0]
                 else:
-                    changes = pulse(network(x), -.05, sector=sector)
+                    changes = pulse(network(x), -.05, sector=sector, gamma=GAMMA)
                     simulate(x, [day, i, 4], int(method[2:]), changes)
                 elapsed = (perf_counter_ns()-start)/1e6
                 if i:

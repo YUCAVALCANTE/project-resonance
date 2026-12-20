@@ -5,9 +5,9 @@ from pathlib import Path
 
 import numpy as np
 
-from .features import SCHEMAS, scenario
+from .features import GAMMA, SCHEMAS, scenario
 from .mlp import forward, predict
-from .simulation import SECTORS, SHOCKS, synthetic
+from .simulation import SECTORS, SHOCKS, run, synthetic
 
 
 def links(signal, weight, groups=None):
@@ -38,8 +38,12 @@ def trace(model, seed=42):
                       links(h, params[2]), links(g, params[4])],
             "var95": round(100*float(pred), 6)
         }
+    # A rede A aprendeu com a onda do protocolo 1. A comparação no site usa o
+    # Monte Carlo com o mesmo atrito, e não o simulador público atual.
+    reference = run(seed, gamma=GAMMA)["scenarios"]
     return {"model": "A", "seed": int(model["seed"]), "cutoff": int(model["training_cutoff"]),
-            "synthetic_seed": seed, "cases": cases}
+            "synthetic_seed": seed, "gamma": GAMMA, "cases": cases,
+            "reference": {str(n): reference[n]["var95"] for n in SHOCKS}}
 
 
 if __name__ == "__main__":

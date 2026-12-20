@@ -15,7 +15,7 @@
     if (!state || !trace) return;
     const {data, shock} = state;
     const sample = trace.cases[shock];
-    const mc = data.scenarios[shock].var95;
+    const mc = trace.reference ? trace.reference[shock] : data.scenarios[shock].var95;
     const active = sample.layers.map(layer => layer.filter(n => n>0).length);
     const narrow = svg.clientWidth < 520;
     const width = Math.max(svg.clientWidth, 280);
@@ -116,7 +116,7 @@
   };
   document.addEventListener('scenario', e => {state=e.detail; paint();});
   new ResizeObserver(paint).observe(svg);
-  fetch('trace.json?v=8').then(r=>r.json()).then(t=>{ trace=t; paint(); })
+  fetch('trace.json?v=9').then(r=>r.json()).then(t=>{ trace=t; paint(); })
     .catch(()=>$('#readout').textContent=translateCopy('Não foi possível carregar a rede.'));
 })();
 

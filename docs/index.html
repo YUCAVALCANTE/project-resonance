@@ -202,7 +202,7 @@
     <article hidden>
       <h3>Quanto uma carteira pode perder em 20 pregões?</h3>
       <p><b>Carteira.</b> Dividimos US$ 100 igualmente entre 12 setores. Os pesos voltam a 1/12 a cada pregão, sem custos. O histórico é sintético, com 800 pregões. Usamos os 126 finais para estimar a covariância e as relações entre setores.</p>
-      <p><b>Propagação.</b> Cada setor seleciona até três correlações positivas mais fortes. As ligações são simétricas. Aplicamos o choque uma vez ao setor financeiro e propagamos a perturbação com uma equação de onda amortecida. A correlação define as ligações, sem demonstrar contágio causal.</p>
+      <p><b>Propagação.</b> Cada setor seleciona até três correlações positivas mais fortes. As ligações são simétricas. Aplicamos o choque uma vez ao setor financeiro e propagamos a perturbação com uma equação de onda amortecida. O atrito é o mínimo necessário para que nenhum setor oscile, então uma queda nunca vira alta. A correlação define as ligações, sem demonstrar contágio causal.</p>
       <p><b>Simulação.</b> O movimento browniano geométrico gera 4.096 trajetórias correlacionadas com taxa de crescimento anual hipotética de 5%. Repetimos os sorteios em 201 cenários para isolar o efeito do choque. O VaR é o percentil 95 da perda final e o ES é a média da cauda a partir desse limite.</p>
       <a href="#cenarios">Testar uma carteira →</a>
     </article>

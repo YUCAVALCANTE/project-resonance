@@ -2,7 +2,12 @@
 import numpy as np
 
 from .french import FILES, block, digest, read_csv
-from .simulation import DAYS, DT, GAMMA, KAPPA, SECTORS, network
+from .simulation import DAYS, DT, KAPPA, SECTORS, network
+
+# Atrito da onda congelado no protocolo 1. O simulador público passou a usar o
+# amortecimento crítico (simulation.critical_damping), mas os estudos A e B
+# foram registrados e avaliados com este valor e não podem mudar.
+GAMMA = 0.08
 
 HISTORY = ([f"return20_{s}" for s in SECTORS] + [f"vol20_{s}" for s in SECTORS]
            + ["vol60", "drawdown126", "mean_corr", "max_eigen"])

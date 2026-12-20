@@ -11,7 +11,7 @@ Este é um projeto de estudo. Nada aqui é previsão de mercado ou recomendaçã
 1. **A reação acontece no mesmo dia.** Em 37 dias de queda de 5% ou mais no setor financeiro dos EUA, o Ibovespa caiu em 34 (92%). Em dias comuns, ele cai em 47% das vezes. No pregão seguinte, a proporção volta para perto da média (19 de 37, 51%). Ou seja, a bolsa brasileira absorve a notícia rápido, e saber da queda americana ajuda pouco a prever o dia seguinte.
 2. **Uma crise domina a amostra.** 31 dos 37 eventos aconteceram em 2008 e 2009. Os números descrevem esse período e não valem como probabilidade para o futuro.
 3. **As redes neurais não justificaram a complexidade.** No teste final, com dados de 2019 a 2025 que os modelos nunca tinham visto, a rede errou o risco simulado quatro vezes mais que um Monte Carlo curto (1,76 contra 0,44 ponto percentual). Na previsão de volatilidade, ficou praticamente empatada com a média exponencial (5,99 contra 6,03), sem diferença estatisticamente confiável, e atrás de dois modelos clássicos, o GARCH e o HAR.
-4. **As conexões entre setores quase não mudaram o risco simulado.** Desligar a propagação do choque entre os 12 setores alterou o VaR da carteira sintética em menos de 0,01 ponto percentual.
+4. **As conexões entre setores quase não mudaram o risco simulado.** Desligar a propagação do choque entre os 12 setores alterou o VaR da carteira sintética em menos de 0,01 ponto percentual. Isso é esperado: numa carteira com pesos iguais, a propagação só redistribui a queda entre os setores, sem aumentá-la.
 
 Os detalhes e as tabelas estão em [VALIDATION.md](VALIDATION.md).
 
