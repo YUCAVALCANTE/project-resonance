@@ -2,7 +2,7 @@
 
 O histórico fictício combina fatores normais de mercado, grupo e setor. A matriz dos últimos 126 retornos diários determina a covariância do movimento browniano geométrico e o grafo. Cada nó seleciona até três correlações positivas, com simetrização pelo máximo. Correlação não demonstra causalidade.
 
-O pulso log(1 + choque) começa em Money com velocidade zero. Após o primeiro passo de Taylor, a onda amortecida usa diferenças centrais. O incremento do campo entra uma vez no log-retorno, com beta 1. O tempo da onda é experimental. O drift anual de 5% é uma hipótese arbitrária, com 252 sessões por ano.
+O pulso log(1 + choque) começa em Money com velocidade zero. Após o primeiro passo de Taylor, a onda amortecida usa diferenças centrais. O atrito é o amortecimento crítico do modo mais rápido da rede, γ = 2 √(κ λmáx), com κ = 0,25 e λmáx o maior autovalor do Laplaciano. Assim nenhum modo oscila e uma queda não vira alta. Os estudos A e B usam o valor anterior, γ = 0,08, congelado no protocolo 1. O incremento do campo entra uma vez no log-retorno, com beta 1. O tempo da onda é experimental. O drift anual de 5% é uma hipótese arbitrária, com 252 sessões por ano.
 
 A carteira é rebalanceada diariamente sem custos. O VaR é o quantil linear de 95% da perda terminal em 20 passos. O ES é a média das perdas iguais ou superiores ao quantil. A faixa diária mostra quantis marginais, sem garantir cobertura de uma trajetória inteira. Diferenças são calculadas antes do arredondamento.
 
@@ -14,7 +14,7 @@ A MLP em NumPy tem duas camadas ocultas de 32 e 16 unidades ReLU com inicializa�
 
 As 28 colunas comuns incluem retorno composto e volatilidade anualizada de 20 pregões por setor, volatilidade da carteira em 60, drawdown atual em 126, correlação média fora da diagonal e maior autovalor em 126. As taxas entram como frações. A carteira usa pesos iguais entre setores ponderados internamente por valor de mercado.
 
-- **A · 45 entradas**. Adiciona 12 choques simples, κ, γ, β, pico absoluto fora da origem e energia final. O rótulo é o VaR de 4.096 trajetórias em 20 passos. O choque entra na onda em log-retorno. Os parâmetros fixos não sustentam extrapolação para outras dinâmicas.
+- **A · 45 entradas**. Adiciona 12 choques simples, κ, γ (0,08, do protocolo 1), β, pico absoluto fora da origem e energia final. O rótulo é o VaR de 4.096 trajetórias em 20 passos. O choque entra na onda em log-retorno. Os parâmetros fixos não sustentam extrapolação para outras dinâmicas.
 - **B · 32 entradas em M4**. Adiciona VaR e ES de 1.000 trajetórias sem choque manual e duas médias de onda com pulsos padronizados de −5% nos 12 setores. O alvo é o desvio amostral anualizado dos retornos dos próximos 20 pregões. M1 usa apenas o histórico, M2 acrescenta VaR e ES, M3 acrescenta as ondas e M4 inclui ambos.
 
 As simulações usam covariância dos últimos 126 pregões com 10⁻¹⁰ na diagonal. Cada data tem fluxos aleatórios separados por tarefa. A volatilidade e a perda simulada são alvos distintos. Nenhuma previsão histórica é usada no painel de cenários.

@@ -43,3 +43,8 @@ def test_published_trace():
         for edges, m, n in zip(sample["links"], [6, 32, 16], [32, 16, 1]):
             assert all(0 <= i < m and 0 <= j < n for i, j, _ in edges)
             assert len(edges) <= 3*n
+    from resonance.features import GAMMA
+    from resonance.simulation import run
+    assert trace["gamma"] == GAMMA
+    reference = run(demo["seed"], gamma=GAMMA)["scenarios"]
+    assert trace["reference"] == {str(k): v["var95"] for k, v in reference.items()}

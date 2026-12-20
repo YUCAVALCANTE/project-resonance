@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from resonance.features import SCHEMAS, forecast, scenario
+from resonance.features import GAMMA, SCHEMAS, forecast, scenario
 from resonance.mlp import fit, forward, gradients, predict
 from resonance.research import interval, split
 from resonance.simulation import network, pulse
@@ -14,7 +14,7 @@ def test_contracts():
     assert len(a) == len(SCHEMAS["A"]) == 45
     assert len(b) == len(SCHEMAS["M4"]) == 32
     np.testing.assert_array_equal(a[:28], b[:28])
-    np.testing.assert_allclose(change, pulse(network(x), -.05), atol=1e-15)
+    np.testing.assert_allclose(change, pulse(network(x), -.05, gamma=GAMMA), atol=1e-15)
     assert b[29] >= b[28]
     with pytest.raises(ValueError):
         forecast(x[:-1], 5)

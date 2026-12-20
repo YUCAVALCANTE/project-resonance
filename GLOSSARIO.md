@@ -50,7 +50,7 @@ Os termos que aparecem no site e nos documentos, explicados com exemplos. Quando
 
 **Rede de correlações (grafo).** Cada setor é um ponto. Ele se liga aos três setores com que tem a maior correlação positiva nos últimos 126 dias. O choque se espalha por essas ligações.
 
-**Onda amortecida.** A regra que espalha o choque pela rede. Imagine cada setor como uma bola presa às vizinhas por molas, com rigidez proporcional à correlação. Puxar a bola "financeiro" para baixo arrasta as outras, e o atrito (o amortecimento) faz o movimento perder força com o tempo. Os parâmetros κ (rigidez) e γ (atrito) estão em `src/resonance/simulation.py`.
+**Onda amortecida.** A regra que espalha o choque pela rede. Imagine cada setor como uma bola presa às vizinhas por molas, com rigidez proporcional à correlação. Puxar a bola "financeiro" para baixo arrasta as outras, e o atrito (o amortecimento) faz o movimento perder força com o tempo. O simulador usa o menor atrito que impede as bolas de passar do ponto de equilíbrio e voltar (amortecimento crítico), para que uma queda nunca vire alta. Os parâmetros κ (rigidez) e γ (atrito) estão em `src/resonance/simulation.py`.
 
 **Rede neural (MLP).** Uma função com muitos parâmetros ajustáveis que aprende, a partir de exemplos, a transformar entradas em uma estimativa. A do projeto tem duas camadas, de 32 e 16 unidades, e foi escrita só com NumPy.
 

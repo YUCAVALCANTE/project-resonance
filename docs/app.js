@@ -119,7 +119,7 @@ function show(data, shock) {
   $('#download').href = '#';
 }
 
-fetch('demo.json?v=8').then(r => r.json()).then(data => {
+fetch('demo.json?v=9').then(r => r.json()).then(data => {
   const names = [translateCopy('Consumo básico'),translateCopy('Bens duráveis'),translateCopy('Manufatura'),translateCopy('Energia'),translateCopy('Química'),translateCopy('Equipamentos'),
     translateCopy('Telecomunicações'),translateCopy('Serviços públicos'),translateCopy('Comércio'),translateCopy('Saúde'),translateCopy('Financeiro'),translateCopy('Outros')];
   $('#sectors').innerHTML = data.sectors.map((id,i) =>

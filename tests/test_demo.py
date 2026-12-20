@@ -30,3 +30,14 @@ def test_paired():
     assert s[0]["var95"] < s[-5]["var95"] <= s[-5]["es95"]
     for scenario in s.values():
         assert np.all(np.diff(scenario["bands"], axis=0) >= 0)
+
+
+def test_no_overshoot():
+    # Com amortecimento crítico, uma queda nunca vira alta em nenhum setor e o
+    # setor de origem volta ao equilíbrio sem oscilar.
+    for seed in range(50):
+        w = network(np.random.default_rng(seed).normal(size=(126, 12)))
+        for sector in range(12):
+            field = pulse(w, -.05, sector=sector).cumsum(axis=0)
+            assert field.max() <= 1e-12
+            assert np.all(np.diff(field[:, sector]) >= -1e-12)

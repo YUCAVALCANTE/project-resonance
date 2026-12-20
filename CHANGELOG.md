@@ -4,6 +4,7 @@ As versões seguem a data de publicação. A lista completa de mudanças está n
 
 ## Não publicado
 
+- **Correção do simulador.** A onda passou a usar amortecimento crítico. Antes, com atrito 0,08, uma queda de −10% no setor financeiro virava alta de +4,4% depois de 14 passos. Mudaram `docs/demo.json` e a parte sintética de `docs/crisis.json`. Os estudos A e B continuam com o valor congelado do protocolo 1. Detalhes em [VALIDATION.md](VALIDATION.md).
 - README reescrito para quem chega pela primeira vez, com mapa das seis partes do projeto e ordem de leitura.
 - Novo [glossário](GLOSSARIO.md) com exemplos numéricos.
 - Comandos de reprodução movidos para [REPRODUZIR.md](REPRODUZIR.md).
