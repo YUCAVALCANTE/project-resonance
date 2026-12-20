@@ -7,11 +7,6 @@ const active=()=>all('#primary a').forEach((a,i)=>a.classList.toggle('current',$
 active();document.addEventListener('viewchange',active);
 function press(q,b){all(q).forEach(a=>a.setAttribute('aria-pressed',a===b))}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-$('#explore').onclick=()=>{
- const section=$('#research-home');
- section.focus({preventScroll:true});
- section.scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
-};
 const files=['events.json','portfolios.json','income.json','crisis.json','landscape.json','sources.json','markets.json'];
 const studioData=Object.fromEntries(await Promise.all(files.map(async file=>{
  const response=await fetch(file);

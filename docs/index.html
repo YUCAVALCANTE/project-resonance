@@ -39,34 +39,28 @@
 <aside id="sidebar" aria-label="Navegação do projeto">
   <a href="#projeto" class="brand"><i aria-hidden="true"></i>Resonance</a>
   <nav aria-label="Seções" class="tabs">
-    <div class="navset"><h2>Comece aqui</h2>
-    <a href="#projeto" data-icon="home">O projeto</a>
-    <a href="#mesa" data-icon="grid">Mesa de análise</a>
-    <a href="#analise" data-icon="grid">O que analisamos</a>
-    <a href="#metodo" data-icon="book">Como analisamos</a>
-    </div><div class="navset"><h2>01 · Mercados</h2>
-    <a href="#painel" data-icon="grid">EUA e Brasil</a>
-    <a href="#caixa" data-icon="wallet">Impacto no caixa</a>
-    </div><div class="navset"><h2>02 · Carteiras</h2>
-    <a href="#gestores" data-icon="book">Comparativos</a>
-    <a href="#carteiras" data-icon="layers">Carteiras EUA</a>
-    <a href="#b3" data-icon="wallet">Carteiras da B3</a>
-    </div><div class="navset"><h2>03 · Laboratório</h2>
-    <a href="#crise" data-icon="net">Anatomia de uma crise</a>
-    <a href="#cenarios" data-icon="layers">Simular uma carteira</a>
-    <a href="#rede" data-icon="net">Rede neural</a>
-    <a href="#treino" data-icon="wave">Treinamento 3D</a>
-    </div><div class="navset"><h2>04 · Resultados</h2>
-    <a href="#modelos" data-icon="table">Validação nos EUA</a>
-    <a href="#brasil" data-icon="table">Modelo brasileiro</a>
-    <a href="#dados" data-icon="db">Dados e horários</a>
+    <div class="navset"><h2>Início</h2>
+    <a href="#projeto" data-icon="home" data-views="projeto">O projeto</a>
+    </div><div class="navset"><h2>A história</h2>
+    <a href="#analise" data-icon="book" data-views="analise">1 · A pergunta</a>
+    <a href="#painel" data-icon="grid" data-views="painel">2 · O que aconteceu</a>
+    <a href="#metodo" data-icon="book" data-views="metodo">3 · Quando e por quê</a>
+    <a href="#modelos" data-icon="table" data-views="modelos brasil">4 · Dá para prever?</a>
+    <a href="#conclusao" data-icon="book" data-views="conclusao">5 · O que aprendemos</a>
+    </div><div class="navset"><h2>Laboratório</h2>
+    <a href="#cenarios" data-icon="layers" data-views="cenarios crise">Simulador de choques</a>
+    <a href="#rede" data-icon="net" data-views="rede treino">Por dentro da rede neural</a>
+    </div><div class="navset"><h2>Ferramentas</h2>
+    <a href="#mesa" data-icon="grid" data-views="mesa caixa">Mesa de análise</a>
+    <a href="#gestores" data-icon="wallet" data-views="gestores carteiras b3">Carteiras em acompanhamento</a>
+    <a href="#dados" data-icon="db" data-views="dados">Dados e horários</a>
   </div></nav>
   <div class="bottom"><a href="https://yucavalcante.com/#project-resonance" data-icon="home">Portfólio</a>
   <a href="https://github.com/YUCAVALCANTE/project-resonance" data-icon="code">Repositório ↗</a></div>
 </aside>
 <div class="workspace">
 <header><a class="brand" href="#projeto"><i></i>Resonance</a>
-<nav id="primary"><a href="#painel" data-en="Markets">Mercados</a><a href="#gestores" data-en="Portfolios">Carteiras</a><a href="#crise" data-en="Lab">Laboratório</a><a href="#modelos" data-en="Results">Resultados</a></nav>
+<nav id="primary"><a href="#analise" data-en="The story">A história</a><a href="#cenarios" data-en="Lab">Laboratório</a><a href="#mesa" data-en="Tools">Ferramentas</a></nav>
   <button id="toggle" aria-controls="sidebar" aria-label="Alternar menu lateral" aria-expanded="true" data-icon="panel"></button>
   <div class="crumb"><span>Project Resonance　/　</span><b id="pageTitle">O projeto</b></div>
   <div id="languages" role="group" aria-label="Idioma / Language"><a lang="pt-BR" hreflang="pt" aria-label="PT · Português">PT</a><a lang="en" hreflang="en" aria-label="EN · English">EN</a></div>
@@ -80,7 +74,7 @@
       <div class="overline" data-en="Financial research lab">Laboratório de pesquisa financeira</div>
       <h1><span data-en="A shock in the US.">Um choque nos EUA.</span> <em data-en="What changes in Brazil?">O que muda no Brasil?</em></h1>
       <p data-en="Follow the impact on the dollar and the Ibovespa, then test how much your portfolio or cash flow could change.">Acompanhe os efeitos no dólar e no Ibovespa. Teste quanto sua carteira ou o caixa da sua empresa mudaria.</p>
-      <div class="o-actions"><a class="solid" href="#mesa"><span data-en="Test my exposure">Testar minha exposição</span> ↗</a><button id="explore"><span data-en="Explore the study">Explorar o estudo</span> ↓</button></div>
+      <div class="o-actions"><a class="solid" href="#analise"><span data-en="Start reading">Começar a leitura</span> →</a><a id="explore" href="#mesa"><span data-en="Test my exposure">Testar minha exposição</span> ↗</a></div>
     </div>
     <div class="artwork">
       <canvas id="sculpture" aria-hidden="true"></canvas>
@@ -148,6 +142,7 @@
   </div>
 </div>
 <section id="chapter" hidden><small></small><h1></h1><p></p></section>
+<nav id="subnav" hidden></nav>
   <section class="folio" id="desk" data-page="mesa"></section>
   <section class="story" data-page="analise">
     <article><small>01　/　Mercados</small><h3>O que aconteceu com a bolsa e o dólar?</h3>
@@ -171,7 +166,7 @@
     </article>
     <article><small>Terceiro passo　/　Interpretar</small><h3>O que podemos concluir?</h3>
       <p>Nos dias selecionados, a bolsa brasileira caiu com mais frequência que no conjunto das datas. No pregão seguinte, a proporção ficou próxima da metade. Isso acontece porque a B3 e a bolsa de Nova York ficam abertas quase ao mesmo tempo: a notícia americana chega ao Ibovespa no mesmo dia, e saber dela ajuda pouco a prever o dia seguinte. Esses números descrevem o passado. Eles não demonstram que a queda americana causou a brasileira.</p>
-      <p class="case">No próximo painel, comece com −5% e alterne entre o mesmo dia e o pregão seguinte. Depois, exclua 2008 e observe quantos casos restam. A mediana que aparece ali é o valor do meio quando ordenamos as variações.</p>
+      <p class="case">No painel do capítulo 2, comece com −5% e alterne entre o mesmo dia e o pregão seguinte. Depois, exclua 2008 e observe quantos casos restam. A mediana que aparece ali é o valor do meio quando ordenamos as variações.</p>
       <div class="actions"><a href="#painel" id="repeat">Reproduzir o exemplo →</a></div>
     </article>
   </section>
@@ -294,8 +289,8 @@
     </a>
   </section>
   <section data-page="cenarios" class="folio-link"><b>Seis meses de acompanhamento</b><a href="#gestores">Estudar gestores →</a><a href="#carteiras">Comparar carteiras dos EUA →</a><a href="#b3">Explorar ações da B3 →</a></section>
-  <section data-page="crise" class="folio" id="crisis">
-    <h2>01　/　O que foi observado · 2003–2018</h2>
+  <section data-page="metodo" class="folio" id="crisis-history">
+    <h2>O que foi observado · 2003–2018</h2>
     <h3>Quanto da história depende de 2008?</h3>
     <p id="years">Conferindo os 37 dias de queda de pelo menos 5% no setor financeiro americano…</p>
     <div class="controls">
@@ -305,7 +300,10 @@
     <div id="observations" aria-live="polite"></div>
     <p>Na mesma data, comparamos fechamentos com o dia anterior. Depois dela, contamos a partir do fechamento do evento. A cotação de venda do BCB e os fechamentos de São Paulo e Nova York têm horários diferentes. A metodologia da Ptax mudou em julho de 2011. Os resultados descrevem movimentos conjuntos e não demonstram causalidade.</p>
     <p id="matching"></p>
-    <h2>02　/　Experimento sintético · 12 setores dos EUA</h2>
+    <p class="folio-link"><a href="#cenarios">Ver o experimento com as conexões entre setores no Laboratório →</a></p>
+  </section>
+  <section data-page="crise" class="folio" id="crisis">
+    <h2>Experimento sintético · 12 setores dos EUA</h2>
     <h3>Até onde chega o choque financeiro?</h3>
     <p>Agora isolamos um mecanismo hipotético. Cada linha conecta setores com retornos correlacionados. Desligue as conexões e observe o que permanece. As posições dos setores são fixas.</p>
     <div class="controls">
@@ -323,7 +321,7 @@
       <p>Valores de −1 a +1. Azul indica correlação positiva e laranja, negativa. Cada setor seleciona até três vizinhos de correlação positiva. Uma escolha em qualquer direção cria uma ligação. A matriz original permanece igual nos três testes.</p>
       <div id="matrix" tabindex="0" role="region" aria-label="Correlações por setor"></div>
     </details>
-    <h2>03　/　Risco no fim de 20 passos</h2>
+    <h2>Risco no fim de 20 passos</h2>
     <h3>O que muda sem o setor financeiro?</h3>
     <div class="controls">
       <label>Peso financeiro<select id="mix"><option>Igual aos demais · 1/12</option><option>Sem financeiro · 0%</option><option>Concentrada · 40%</option></select></label>
@@ -536,6 +534,14 @@
     <p>As datas indicam o período de referência de cada fonte. O estudo brasileiro usa séries históricas do Banco Central. O simulador americano continua com dados sintéticos.</p>
   </section>
   <details data-page="cenarios" class="study-info"><summary>Ver os 12 setores da carteira</summary><div id="sectors"></div></details>
+  <section class="story" data-page="conclusao" id="conclusao">
+    <article><small>Conclusão 1</small><h3>A bolsa brasileira reage no mesmo dia</h3><p>Nos 37 dias em que o setor financeiro americano caiu 5% ou mais entre 2003 e 2018, o Ibovespa caiu em 34. Em dias comuns, cai em 47%. No pregão seguinte, a proporção volta para perto da média: 19 de 37. As duas bolsas negociam quase no mesmo horário, então a maior parte da notícia chega ao Brasil no mesmo dia.</p></article>
+    <article><small>Conclusão 2</small><h3>Uma crise pesa muito na amostra</h3><p>31 dos 37 dias são de 2008 e 2009. Sem 2008, restam 21. Os números descrevem principalmente aquele período e não valem como probabilidade para o futuro.</p></article>
+    <article><small>Conclusão 3</small><h3>Modelos sofisticados não garantem previsões melhores</h3><p>Nos EUA, com regras fixadas antes do teste, a rede neural errou o risco simulado quatro vezes mais que um Monte Carlo curto e empatou com a média exponencial na volatilidade, atrás do GARCH e do HAR. No Brasil, as redes erraram menos que as referências simples na primeira execução, mas dólar, Selic e IPCA não melhoraram a previsão.</p></article>
+    <article><small>Limites</small><h3>O que não dá para afirmar</h3><p>Que a queda americana causou a brasileira: as duas podem reagir à mesma notícia. Que o padrão vai se repetir: a amostra é pequena e concentrada numa crise. Que os horários coincidem: o dólar do BCB e os fechamentos das bolsas são apurados em momentos diferentes.</p></article>
+    <article><small>O que continua</small><h3>O teste segue até junho de 2027</h3><p>Carteiras montadas em 18/12/2026 e previsões diárias da volatilidade do Ibovespa estão sendo registradas antes dos resultados e serão avaliadas depois, sem ajustes no caminho.</p><p><a href="#gestores">Acompanhar as carteiras →</a> <a href="#dados">Ver as previsões e fontes →</a></p></article>
+    <article><small>Para ir além</small><h3>Explore o mecanismo</h3><p>No Laboratório, o simulador mostra como um choque se espalha entre setores de um mercado inventado, e a rede neural pode ser examinada camada por camada.</p><p><a href="#cenarios">Abrir o simulador →</a> <a href="#rede">Ver a rede neural →</a></p></article>
+  </section>
   <div id="next" role="navigation" aria-label="Sequência de leitura"></div>
   <footer id="rights">
  <div class="signature-row">
