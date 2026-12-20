@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Se usar este projeto em um trabalho, cite-o com os dados abaixo."
+title: "Project Resonance: choques no setor financeiro dos EUA, Ibovespa e dólar"
+type: software
+authors:
+  - given-names: Yury
+    family-names: Cavalcante
+    website: "https://yucavalcante.com/"
+repository-code: "https://github.com/YUCAVALCANTE/project-resonance"
+url: "https://yucavalcante.com/project-resonance/"
+version: 0.1.0
+date-released: "2026-12-17"
+license-url: "https://github.com/YUCAVALCANTE/project-resonance/blob/main/LICENSE.md"
+keywords:
+  - estudo de eventos
+  - risco de mercado
+  - previsão de volatilidade
+  - Ibovespa

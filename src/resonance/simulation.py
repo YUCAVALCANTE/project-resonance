@@ -1,14 +1,39 @@
+"""Simulador de choques num mercado sintético de 12 setores.
+
+Roteiro de leitura, na ordem em que ``run`` chama as funções:
+
+1. ``synthetic`` inventa 800 dias de retornos com fatores de mercado, grupo e setor.
+2. ``network`` liga cada setor aos três mais correlacionados nos últimos 126 dias.
+3. ``pulse`` espalha um choque no setor financeiro (Money) pela rede como uma
+   onda amortecida: cada setor é uma massa presa às vizinhas por molas.
+4. ``run`` soma esse choque a 4.096 caminhos de Monte Carlo e mede VaR, ES e
+   faixas de 5%, 50% e 95% da carteira ao longo de 20 dias.
+
+Os dados são inventados. O resultado ilustra o mecanismo e não descreve o
+mercado real. Veja MODEL_CARD.md e GLOSSARIO.md.
+"""
 import hashlib
 
 import numpy as np
 
 SECTORS = "NoDur Durbl Manuf Enrgy Chems BusEq Telcm Utils Shops Hlth Money Other".split()
+# Número de caminhos de Monte Carlo e horizonte em pregões.
 PATHS, DAYS = 4096, 20
+# 201 choques de −10% a +10% em passos de 0,1 p.p. (inteiros sem casa decimal).
 SHOCKS = tuple(i//10 if i % 10 == 0 else i/10 for i in range(-100, 101))
+# Parâmetros da onda, escolhidos à mão e sem calibração em dados reais:
+# DT é o passo de tempo numérico, KAPPA a rigidez das "molas" entre setores e
+# GAMMA o atrito. Com GAMMA tão baixo, a onda é pouco amortecida e o choque
+# oscila: uma queda inicial pode virar alta alguns passos depois.
 DT, KAPPA, GAMMA = 0.4, 0.25, 0.08
 
 
 def network(history):
+    """Matriz de ligações entre setores a partir dos últimos 126 dias.
+
+    Cada setor mantém só as três maiores correlações positivas. A matriz é
+    simetrizada pelo máximo, então uma ligação vale nos dois sentidos.
+    """
     corr = np.corrcoef(history[-126:].T)
     weights = np.maximum(corr, 0)
     np.fill_diagonal(weights, 0)
@@ -17,9 +42,18 @@ def network(history):
 
 
 def pulse(weights, shock, dt=DT, steps=DAYS, sector=SECTORS.index("Money")):
+    """Incrementos diários de log-retorno causados por um choque em ``sector``.
+
+    Resolve a equação da onda amortecida u'' + GAMMA u' = −KAPPA L u na rede,
+    em que L é o Laplaciano (quanto cada setor difere das vizinhas). O dia 0
+    recebe o choque inteiro no setor de origem. O primeiro passo usa expansão
+    de Taylor com velocidade zero e os seguintes usam diferenças centrais.
+    Devolve a variação de u a cada dia, que ``run`` soma aos retornos.
+    """
+    # Laplaciano do grafo: grau de cada nó na diagonal menos as ligações.
     lap = np.diag(weights.sum(axis=1)) - weights
     if dt <= 0 or dt * np.sqrt(KAPPA * np.linalg.eigvalsh(lap).max()) >= 2:
-        raise ValueError("Passo instável")
+        raise ValueError("Passo instável")  # condição de estabilidade do esquema
     u = np.zeros((steps, len(weights)))
     u[0, sector] = np.log1p(shock)
     u[1] = u[0] - 0.5 * dt**2 * KAPPA * lap @ u[0]
@@ -30,6 +64,7 @@ def pulse(weights, shock, dt=DT, steps=DAYS, sector=SECTORS.index("Money")):
 
 
 def portfolio(gross):
+    """Valor de uma carteira com pesos iguais, rebalanceada todo dia, a partir de 1."""
     return gross.mean(axis=-1).cumprod(axis=-1)
 
 
@@ -42,6 +77,11 @@ def bootstrap(history, seed, paths=PATHS):
 
 
 def synthetic(seed):
+    """800 dias inventados de retornos diários para 12 setores.
+
+    Soma três fatores normais: um de mercado comum a todos, um de grupo
+    compartilhado por blocos de três setores e um próprio de cada setor.
+    """
     hist_rng = np.random.default_rng(np.random.SeedSequence(seed).spawn(2)[0])
     return (hist_rng.normal(0.0002, 0.006, (800, 1))
                + hist_rng.normal(0, 0.005, (800, 4)).repeat(3, axis=1)
@@ -49,6 +89,11 @@ def synthetic(seed):
 
 
 def run(seed):
+    """Gera o arquivo docs/demo.json: VaR, ES e faixas para cada um dos 201 choques.
+
+    Os mesmos sorteios aleatórios são reutilizados em todos os choques, então
+    a diferença entre dois cenários vem só do tamanho do choque.
+    """
     history = synthetic(seed)
     sim_rng = np.random.default_rng(np.random.SeedSequence(seed).spawn(2)[1])
     w = network(history)

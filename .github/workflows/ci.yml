@@ -6,14 +6,19 @@ on:
 permissions:
   contents: read
 jobs:
-  demo:
+  tests:
+    name: tests (${{ matrix.python }})
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python }}
       - run: pip install '.[test]'
       - run: pytest -q
       - run: |
@@ -37,3 +42,11 @@ jobs:
           node --check docs/final.js
           node --check docs/crisis.js
           node --check docs/ledger.js
+  # Check obrigatório da main. Agrega a matriz acima num único status "demo".
+  demo:
+    needs: tests
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: test "${{ needs.tests.result }}" = success
