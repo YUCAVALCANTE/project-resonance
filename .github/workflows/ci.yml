@@ -6,7 +6,8 @@ on:
 permissions:
   contents: read
 jobs:
-  demo:
+  tests:
+    name: tests (${{ matrix.python }})
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
@@ -41,3 +42,11 @@ jobs:
           node --check docs/final.js
           node --check docs/crisis.js
           node --check docs/ledger.js
+  # Check obrigatório da main. Agrega a matriz acima num único status "demo".
+  demo:
+    needs: tests
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: test "${{ needs.tests.result }}" = success
