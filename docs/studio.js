@@ -22,9 +22,10 @@ let horizon=0;
 function readWindow(b){
  press('[data-window]',b);
  horizon=Number(b.dataset.window);
- const stats=studioData['events.json'].all['-5'].stats, ib=stats[horizon*2];
+ const events=studioData['events.json'].all, shock=events['-5'], stats=shock.stats, ib=stats[horizon*2];
+ const base=events['0'].stats[horizon*2], share=Math.round(100*base[3]/(base[3]+base[4]));
  $('#home-price').textContent='Ibovespa '+pct(ib[1]);
- $('#home-detail').textContent=t('Dólar ','USD ')+pct(stats[horizon*2+1][1])+' · '+ib[3]+'/37 '+t('quedas','declines');
+ $('#home-detail').replaceChildren(t('Caiu em ','Fell on ')+ib[3]+t(' de ',' of ')+shock.n+t(' choques',' shocks')+' · '+t('dólar ','USD ')+pct(stats[horizon*2+1][1]),document.createElement('br'),t('Em dias comuns, caiu em ','On ordinary days: ')+share+'%');
 }
 all('[data-window]').forEach(b=>b.onclick=()=>readWindow(b));readWindow($('[data-window]'));
 $('.reading').onclick=()=>{

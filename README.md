@@ -1,89 +1,89 @@
 # Project Resonance
 
-[Investigar como o Ibovespa e o dólar se moveram em dias de choque nos EUA](https://yucavalcante.com/project-resonance/)
+**Quando as ações dos bancos americanos despencam, o que acontece com a bolsa brasileira e com o dólar?**
 
-O estudo de eventos compara bolsa e câmbio em 3.837 datas elegíveis de 2003 a 2018. O simulador usa uma carteira fictícia de 12 setores, com 201 variações de −10% a +10% e os mesmos sorteios. A demonstração não constitui previsão nem recomendação financeira.
+O Resonance investiga essa pergunta com dados reais de 2003 a 2018 e depois usa simulações e redes neurais para testar se dá para estimar o risco antes da perda. Tudo pode ser explorado no site, sem instalar nada: [yucavalcante.com/project-resonance](https://yucavalcante.com/project-resonance/).
 
-Para reproduzir o estudo após obter os arquivos locais dos EUA, rode `python -m resonance.events --online --output private/events.json`. O comando baixa os fechamentos da B3 e as cotações do BCB para private/br. Omita --online para usar os arquivos já salvos. Confira os agregados e os hashes antes de atualizar docs/events.json. A consulta de indicadores atuais é automática. O estudo histórico permanece congelado.
+Este é um projeto de estudo. Nada aqui é previsão de mercado ou recomendação de investimento.
 
-## Reproduzir
+## O que encontramos, em quatro frases
 
-Use Python 3.11 em ambiente virtual. A instalação baixa dependências. A simulação e os testes são locais.
+1. **A reação acontece no mesmo dia.** Em 37 dias de queda de 5% ou mais no setor financeiro dos EUA, o Ibovespa caiu em 34 (92%). Em dias comuns, ele cai em 47% das vezes. No pregão seguinte, a proporção volta para perto da média (19 de 37, 51%). Ou seja, a bolsa brasileira absorve a notícia rápido, e saber da queda americana ajuda pouco a prever o dia seguinte.
+2. **Uma crise domina a amostra.** 31 dos 37 eventos aconteceram em 2008 e 2009. Os números descrevem esse período e não valem como probabilidade para o futuro.
+3. **As redes neurais não justificaram a complexidade.** No teste final, com dados de 2019 a 2025 que os modelos nunca tinham visto, a rede errou o risco simulado quatro vezes mais que um Monte Carlo curto (1,76 contra 0,44 ponto percentual). Na previsão de volatilidade, ficou praticamente empatada com a média exponencial (5,99 contra 6,03), sem diferença estatisticamente confiável, e atrás de dois modelos clássicos, o GARCH e o HAR.
+4. **As conexões entre setores quase não mudaram o risco simulado.** Desligar a propagação do choque entre os 12 setores alterou o VaR da carteira sintética em menos de 0,01 ponto percentual.
+
+Os detalhes e as tabelas estão em [VALIDATION.md](VALIDATION.md).
+
+## Mapa do projeto
+
+O projeto tem seis partes. A diferença mais importante entre elas é a coluna **Dados**: o estudo de eventos e os modelos usam dados reais. O simulador usa um mercado **inventado**, criado pelo próprio programa, e serve para entender o mecanismo, não para medir o mundo.
+
+| # | Pergunta | Dados | Método | No site | Código |
+|---|---|---|---|---|---|
+| 1 | O que aconteceu com o Ibovespa e o dólar nos dias de choque nos EUA? | **Reais**, 2003–2018 (EUA, B3, BCB) | Estudo de eventos: contar quedas e altas e calcular medianas | [O projeto](https://yucavalcante.com/project-resonance/), [Como analisamos](https://yucavalcante.com/project-resonance/#metodo), [Anatomia de uma crise](https://yucavalcante.com/project-resonance/#crise) | `events.py`, `crisis.py` |
+| 2 | Como um choque num setor se espalha pelos outros? | **Sintéticos**, 800 dias e 12 setores | Onda amortecida numa rede de correlações e 4.096 simulações de Monte Carlo | [Simulação](https://yucavalcante.com/project-resonance/#cenarios) | `simulation.py` |
+| 3 | Uma rede neural consegue estimar o risco ou a volatilidade futura? | **Reais**, setores dos EUA de 1998 a 2025 | Rede neural em NumPy comparada com métodos simples, com protocolo registrado antes do teste | [Validação](https://yucavalcante.com/project-resonance/#modelos), [Rede neural](https://yucavalcante.com/project-resonance/#rede), [Treino em 3D](https://yucavalcante.com/project-resonance/#treino) | `features.py`, `mlp.py`, `research.py`, `final.py`, `landscape.py`, `trace.py` |
+| 4 | Indicadores como dólar, Selic e IPCA ajudam a prever a volatilidade do Ibovespa? | **Reais**, B3, BCB e IBGE | A mesma rede, treinada todo mês e comparada com métodos simples | [Brasil](https://yucavalcante.com/project-resonance/#brasil) | `br_train.py`, `brasil.py` |
+| 5 | Como carteiras montadas hoje se comportam nos próximos seis meses? | **Reais**, atualizados automaticamente | Acompanhamento prospectivo de 18/12/2026 a 18/06/2027, com regras fixadas antes | [Carteiras](https://yucavalcante.com/project-resonance/#gestores), [Dados e horários](https://yucavalcante.com/project-resonance/#dados) | `portfolios.py`, `stocks.py`, `income.py`, `forecast.py`, `snapshot.py`, `sessions.py`, `markets.py` |
+| 6 | Quanto um choque custaria para a minha carteira ou para o caixa da minha empresa? | Os que você digitar | Calculadora de cenário, sem previsão | [Mesa de análise](https://yucavalcante.com/project-resonance/#mesa) | `docs/desk.js` |
+
+```mermaid
+flowchart LR
+  R[Dados reais<br>EUA, B3, BCB] --> E[1 · Estudo de eventos]
+  R --> M[3 · Redes nos EUA]
+  R --> B[4 · Modelo Brasil]
+  R --> C[5 · Carteiras]
+  S[Mercado sintético<br>800 dias, 12 setores] --> W[2 · Simulador de choques]
+  W -->|gera exemplos de treino| M
+  E --> P[Site em docs/]
+  W --> P
+  M --> P
+  B --> P
+  C --> P
+```
+
+A seta do simulador para as redes existe porque o estudo A treina a rede para imitar o resultado do simulador. A [regra do projeto](AGENTS.md) é nunca misturar os cenários inventados com as entradas das previsões históricas.
+
+## Rodar em dois minutos
+
+Só precisa de Python 3.11 ou mais recente. Esta parte não baixa dados de mercado.
 
 ```sh
+python -m venv .venv && source .venv/bin/activate   # no Windows: .venv\Scripts\activate
 python -m pip install -e ".[test]"
 python -m pytest -q
-python -m resonance demo --seed 42 --output docs/demo.json
 python -m http.server 8000 --directory docs
 ```
 
-Abra http://localhost:8000. Para experimentar outras sementes, use outro arquivo de saída. A página publicada e a CI usam 42.
+Abra http://localhost:8000 e você verá o mesmo site publicado. Para refazer a simulação sintética do zero, rode `python -m resonance demo --seed 42 --output demo.json` e compare com `docs/demo.json`: os arquivos devem ser idênticos.
 
-## Pesquisa histórica dos EUA
+Os estudos com dados reais pedem arquivos que ficam fora do Git, em `private/`, porque as fontes não permitem redistribuir as séries. Os comandos de cada estudo estão em [REPRODUZIR.md](REPRODUZIR.md).
 
-Confira os [termos e os formatos](DATA_SOURCES.md). A primeira chamada consulta o catálogo oficial e grava os dois arquivos em private/us. A segunda usa as cópias locais. Use --folder para outro diretório privado.
+## O que ler, e em que ordem
 
-```sh
-python -m resonance refresh --profile research_us --online
-python -m resonance refresh --profile research_us
+| Arquivo | Para quê |
+|---|---|
+| [GLOSSARIO.md](GLOSSARIO.md) | Comece aqui se algum termo travar a leitura: VaR, volatilidade, EWMA, MAE, pregão, Monte Carlo. Cada um vem com um exemplo em reais. |
+| [MODEL_CARD.md](MODEL_CARD.md) | Como o simulador e as redes funcionam, e onde eles deixam de valer. |
+| [VALIDATION.md](VALIDATION.md) | Todos os resultados, com as tabelas de erro de cada modelo. |
+| [PROTOCOL.md](PROTOCOL.md) | As regras do teste final e das carteiras, escritas **antes** de ver os resultados. |
+| [DATA_SOURCES.md](DATA_SOURCES.md) | De onde vem cada série, em que unidade e com quais termos de uso. |
+| [REPRODUZIR.md](REPRODUZIR.md) | Os comandos para refazer cada estudo. |
+| [RUNBOOK.md](RUNBOOK.md) | Como as atualizações automáticas funcionam e como recuperar uma versão anterior. |
+| [UI_UX.md](UI_UX.md) | A auditoria de usabilidade e acessibilidade do site. |
+| [CONTRIBUTING.md](CONTRIBUTING.md) e [CHANGELOG.md](CHANGELOG.md) | Como contribuir e o que mudou em cada versão. |
+
+## Estrutura das pastas
+
 ```
-
-O estado compara impressões digitais por data. Os eventos são initial (primeira coleta), unchanged (mesmas observações), append (novas datas) e revision (alteração, remoção ou inclusão histórica). Execute uma coleta por vez. O comando não treina modelos nem altera a demonstração.
-
-## Plano por fases
-
-Estimativa inicial de oito semanas, condicionada à validação de cada entrega.
-
-1. **Semanas 1–2 · Simulador offline.** Carteira, propagação no grafo, Monte Carlo, painel estático e reprodução em CI.
-2. **Semanas 3–4 · Dados dos EUA.** Validar arquivos locais de French e fatores, unidades, calendários, revisões e permissões. Adicionar bootstrap e testes de convergência.
-3. **Semanas 5–6 · Modelos.** Separar emulação de cenários (45 entradas) e previsão de volatilidade (32 entradas). Comparar MLP em NumPy com referências em janelas temporais, com avaliação final registrada em PROTOCOL.md.
-4. **Semanas 7–8 · Operação.** Validar fontes brasileiras separadamente, implementar atualização e recuperação de snapshots, testar reversão e documentar lacunas antes da publicação de resultados.
-
-Consulte [método](MODEL_CARD.md), [fontes](DATA_SOURCES.md), [operação](RUNBOOK.md) e [validação](VALIDATION.md).
-
-## Validação de modelos
-
-Após obter os arquivos locais de pesquisa, execute em Python 3.11 ou superior, com NumPy 2.2.0. Uma única thread de BLAS reduz a variação de tempo. Em PowerShell, use `$env:OPENBLAS_NUM_THREADS="1"`.
-
-```sh
-python -m resonance validate
-python -m resonance.benchmark
+src/resonance/   código Python, um módulo por estudo (veja a coluna Código no mapa)
+tests/           testes automáticos, todos sem acesso à internet
+docs/            o site publicado: HTML, CSS, JavaScript e os resultados em JSON
+.github/         CI, atualização diária dos indicadores e treino mensal
+private/         seus dados locais (não existe no Git e nunca deve ser enviado)
 ```
-
-Use --folder para localizar o ZIP setorial e --directory para escolher uma pasta privada de trabalho. O primeiro comando calcula as entradas, treina e avalia os modelos, gravando features.npz, report.json e os pesos da última janela em private/research. O segundo mede o tempo de consulta do estudo A. A execução completa pode levar alguns minutos. Somente o relatório agregado, revisado e copiado para docs/validation.json, alimenta a [comparação pública](https://yucavalcante.com/project-resonance/#modelos).
-
-O [protocolo](VALIDATION.md) descreve os cortes temporais. Os pesos e as observações individuais devem ficar fora do repositório.
-
-## Rede neural interativa
-
-[Explore o estudo A](https://yucavalcante.com/project-resonance/#rede). A demonstração usa o modelo da janela de 2018, semente de treino 11, em 201 cenários da carteira sintética de semente 42. Os números são pré-calculados. Não há treinamento no navegador. Para reproduzir após validate, execute `python -m resonance.trace private/research/A-11.npz docs/trace.json` e confira os testes antes de publicar.
-
-## Atualizações
-
-A [Action de indicadores](https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/refresh.yml) consulta os EUA e o BCB. O [painel de dados](https://yucavalcante.com/project-resonance/#dados) mostra a última referência de cada fonte. Veja o [procedimento de recuperação](RUNBOOK.md).
-
-## Brasil
-
-[Comparar modelos do Ibovespa](https://yucavalcante.com/project-resonance/#brasil) · [Treino mensal](https://github.com/YUCAVALCANTE/project-resonance/actions/workflows/train.yml)
-
-Execute `python -m resonance.br_train --online` para baixar os insumos e treinar. Sem --online, o módulo usa os arquivos locais. O modelo brasileiro é independente dos estudos A e B dos EUA. Consulte [fontes](DATA_SOURCES.md), [validação](VALIDATION.md) e [recuperação](RUNBOOK.md).
-
-### [Treinamento em 3D](https://yucavalcante.com/project-resonance/#treino)
-
-A [apresentação do projeto](https://yucavalcante.com/project-resonance/#projeto) e a [metodologia](https://yucavalcante.com/project-resonance/#metodo) situam este recorte no estudo A. Após validar, execute `python -m resonance.landscape`. Use `--folder` se os arquivos privados estiverem em outra pasta. O programa repete o treino da janela de 2018 com semente 11, confere os pesos finais com A-11.npz e grava docs/landscape.json. O gráfico reproduz um experimento fixo, independente da atualização automática das cotações.
-
-O plano contém os pesos inicial e final e a direção de maior variação ortogonal restante. A grade de 81 × 81 pontos mede o erro quadrático médio do alvo padronizado nos 432 exemplos de treino. A altura usa escala logarítmica. Cada linha de `path` contém as duas coordenadas, o erro no plano, o erro nos pesos reais e o erro absoluto médio do VaR em pontos percentuais nos dez cenários de validação. As 101 linhas incluem a inicialização. Os pontos intermediários podem perder informação na projeção. Para avaliar generalização, consulte todas as janelas e sementes em Modelos.
-
-## Resultados e acompanhamento
-
-[Anatomia de uma crise](https://yucavalcante.com/project-resonance/#crise) separa o estudo de eventos da simulação por setor. A [avaliação temporal](https://yucavalcante.com/project-resonance/#modelos) segue o protocolo registrado. Acompanhe as [emissões prospectivas](https://yucavalcante.com/project-resonance/#dados) e consulte [os resumos versionados](https://github.com/YUCAVALCANTE/project-resonance/tree/snapshots). As amostras estáticas têm hashes em docs/manifest.json.
-
-## Uso profissional
-
-- [Mesa de análise](https://yucavalcante.com/project-resonance/#mesa) para medir impacto diário, testar proteção cambial e exportar premissas em texto.
-- [Comparativos](https://yucavalcante.com/project-resonance/#gestores) para medir a diferença entre o retorno informado e uma referência na mesma janela e moeda.
-- [English risk desk](https://yucavalcante.com/project-resonance/?lang=en#mesa). The header switches between English and Portuguese. Only the language preference persists. A reload resets the example positions.
 
 ## Autoria e licença
 
-Criado por [Yury Cavalcante](https://yucavalcante.com/). Consulte os [termos de uso do software e a licença dos textos e ilustrações](LICENSE.md). A venda, a revenda e a distribuição comercial do software ou de adaptações exigem autorização prévia por escrito.
+Criado por [Yury Cavalcante](https://yucavalcante.com/). Para citar, use [CITATION.cff](CITATION.cff). Consulte os [termos de uso do software e a licença dos textos e ilustrações](LICENSE.md). A venda, a revenda e a distribuição comercial do software ou de adaptações exigem autorização prévia por escrito.
