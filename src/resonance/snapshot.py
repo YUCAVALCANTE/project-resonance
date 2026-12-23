@@ -14,7 +14,7 @@ from .brasil import latest
 from .portfolios import track
 from .stocks import observe
 from .markets import update
-from .sessions import feed
+from .sessions import Unsettled, feed, patient
 from .income import total_return
 from .forecast import refresh, LOCAL
 
@@ -97,6 +97,7 @@ def main():
     for market in ('us','br'):
         held = prior.get(market,{})
         raw = {}
+        wait = patient(market,local,held)
         def load():
             values = observe(market,through,[] if held.get('verified') is False else held.get('rows',[]),raw=raw,
                              reconcile=local.weekday()==5 or os.getenv('RECONCILE')=='true')
@@ -109,10 +110,10 @@ def main():
                 except Exception as exc:
                     print('Proventos',type(exc).__name__)
                     raw.clear()
-                    if large:
+                    if large or (wait and isinstance(exc,Unsettled)):
                         raise
             return values
-        item = feed(market,through,held,load)
+        item = feed(market,through,held,load,wait)
         if market=='br' and item['ok'] and item['rows']:
             if 'verified' in raw:
                 item.update(raw)
