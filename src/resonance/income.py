@@ -5,6 +5,7 @@ import json
 from math import isfinite, prod
 
 from .french import fetch
+from .sessions import Unsettled
 from .stocks import BR, normalize
 
 
@@ -36,6 +37,8 @@ def read(blob, symbol, dates):
         dividends[d] = dividends.get(d,0)+row['amount']*future(d)
     if any(dates[0]<t<=dates[-1] and t not in dates for t in ratios.keys() | dividends.keys()):
         raise ValueError('Data ex fora do calendário')
+    if quotes.get(dates[-1]) is None and all(quotes.get(d) is not None for d in dates[:-1]):
+        raise Unsettled('Último fechamento ausente')
     return {d:(quotes[d]*future(d), ratios.get(d,1), dividends.get(d,0)) for d in dates}
 
 

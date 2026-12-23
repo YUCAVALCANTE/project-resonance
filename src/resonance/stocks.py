@@ -1,6 +1,6 @@
 """Fixed selection, independent calendars. Publish relative indices only."""
 import json
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from math import isfinite
 from pathlib import Path
 from urllib.request import Request
@@ -8,7 +8,7 @@ from urllib.request import Request
 from .brasil import B3, WATCH, cotahist, index_prices, index_url
 from .french import fetch
 from .portfolios import START, END
-from .sessions import calendar, check
+from .sessions import Unsettled, calendar, check
 
 BR = dict(WATCH, PRIO3="BRPRIOACNOR1", RDOR3="BRRDORACNOR8",
           EMBJ3="BREMBJACNOR1", SBSP3="BRSBSPACNOR5")
@@ -44,7 +44,7 @@ def america(through, cache=None):
             url = "https://query1.finance.yahoo.com/v8/finance/chart/"+symbol+"?range=1y&interval=1d"
             blob = fetch(Request(url, headers={"User-Agent": "Mozilla/5.0"}))
         tables[symbol] = quotes(blob, symbol)
-    return {d: [tables[s][d] for s in US] for d in sorted(tables["SPY"]) if d <= through and (cache or d>=START)}
+    return {d: [tables[s].get(d) for s in US] for d in sorted(tables["SPY"]) if d <= through and (cache or d>=START)}
 
 
 def brazil(through, cache=None, previous=None):
@@ -85,6 +85,10 @@ def observe(market, through, previous, *, raw=None, reconcile=False):
     until = date.fromisoformat(calendar(market,through)[-1])
     data = brazil(until, previous=None if reconcile else previous) if market == "br" else america(until)
     observed = {d:v for d,v in data.items() if START<=d<=until}
+    if market == "us" and None in observed.get(until, [None]):
+        earlier = normalize({d: v for d, v in observed.items() if d < until})
+        check(market, earlier, until-timedelta(days=1))
+        raise Unsettled("Último fechamento ausente")
     rows = normalize(observed)
     check(market,rows,through)
     if raw is not None:
