@@ -84,7 +84,7 @@ def main():
     if any("date" not in data[k] for k in ("11", "1", "433", "us")):
         raise ValueError("Não há versão anterior válida")
     for key, item in data.items():
-        ttl = {'us':75,'433':55}.get(key,5)
+        ttl = 75 if key in ('us','433') else 5
         item['max_age_days'] = ttl
         item['fresh'] = 'date' in item and (datetime.fromisoformat(now).astimezone(LOCAL).date() -
                         datetime.fromisoformat(item['date']).date()).days <= ttl
