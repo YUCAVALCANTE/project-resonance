@@ -26,7 +26,7 @@ def held():
                 br=dict(rows=br, adjusted=br, events=[], verified=True, ok=True, state='active'))
 
 
-def run(monkeypatch, tmp_path, now, closes, prior):
+def run(monkeypatch, tmp_path, now, closes, prior, ipca='2026-12-22'):
     class Clock(datetime):
         @classmethod
         def now(cls, tz=None):
@@ -39,7 +39,8 @@ def run(monkeypatch, tmp_path, now, closes, prior):
     raw = {datetime.fromisoformat(d).date(): [10.]*(len(BR)+1) for d in DAYS}
     monkeypatch.setattr('sys.argv', ['snapshot', str(path)])
     monkeypatch.setattr(snapshot, 'datetime', Clock)
-    monkeypatch.setattr(snapshot, 'collect', lambda *_: {k: dict(source) for k in ('11', '1', '433', 'us', 'b3')})
+    monkeypatch.setattr(snapshot, 'collect', lambda *_: {
+        k: dict(source, date=ipca if k == '433' else source['date']) for k in ('11', '1', '433', 'us', 'b3')})
     monkeypatch.setattr(snapshot, 'track', lambda *_: [[d, 1, 1, 1] for d in DAYS])
     monkeypatch.setattr(snapshot, 'refresh', lambda *_: {})
     monkeypatch.setattr(snapshot, 'update', lambda *_: {})
@@ -82,3 +83,11 @@ def test_outdated_series_fails_overnight(monkeypatch, tmp_path):
     prior['br']['verified'] = False
     report = run(monkeypatch, tmp_path, OVERNIGHT, [10., 10., None], prior)
     assert not report['us']['ok'] and not report['br']['verified']
+
+
+@pytest.mark.parametrize('day,fresh', [(12, True), (16, False)])
+def test_november_ipca_is_current_until_the_december_release(monkeypatch, tmp_path, day, fresh):
+    # The December index is due on 2027-01-12, 72 days after the November reference date.
+    now = datetime(2027, 1, day, 11, 17, tzinfo=timezone.utc)
+    report = run(monkeypatch, tmp_path, now, [10.]*3, held(), ipca='2026-11-01')
+    assert report['sources']['433']['fresh'] is fresh
