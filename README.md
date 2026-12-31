@@ -2,7 +2,7 @@
 
 **Quando as ações dos bancos americanos despencam, o que acontece com a bolsa brasileira e com o dólar?**
 
-O Resonance investiga essa pergunta com dados reais de 2003 a 2018 e depois usa simulações e redes neurais para testar se dá para estimar o risco antes da perda. Tudo pode ser explorado no site, sem instalar nada: [yucavalcante.com/project-resonance](https://yucavalcante.com/project-resonance/).
+O Resonance investiga essa pergunta com dados reais de 2003 a 2018 e depois usa simulações e redes neurais para testar se dá para estimar o risco antes da perda. Tudo pode ser explorado no site, sem instalar nada: [yucavalcante.com/project-resonance](https://yucavalcante.com/project-resonance/). O site conta a história em cinco capítulos e separa o **Laboratório** (simulador e rede neural, com dados inventados) das **Ferramentas** (mesa de análise, carteiras e fontes).
 
 Este é um projeto de estudo. Nada aqui é previsão de mercado ou recomendação de investimento.
 
@@ -21,11 +21,11 @@ O projeto tem seis partes. A diferença mais importante entre elas é a coluna *
 
 | # | Pergunta | Dados | Método | No site | Código |
 |---|---|---|---|---|---|
-| 1 | O que aconteceu com o Ibovespa e o dólar nos dias de choque nos EUA? | **Reais**, 2003–2018 (EUA, B3, BCB) | Estudo de eventos: contar quedas e altas e calcular medianas | [O projeto](https://yucavalcante.com/project-resonance/), [Como analisamos](https://yucavalcante.com/project-resonance/#metodo), [Anatomia de uma crise](https://yucavalcante.com/project-resonance/#crise) | `events.py`, `crisis.py` |
-| 2 | Como um choque num setor se espalha pelos outros? | **Sintéticos**, 800 dias e 12 setores | Onda amortecida numa rede de correlações e 4.096 simulações de Monte Carlo | [Simulação](https://yucavalcante.com/project-resonance/#cenarios) | `simulation.py` |
-| 3 | Uma rede neural consegue estimar o risco ou a volatilidade futura? | **Reais**, setores dos EUA de 1998 a 2025 | Rede neural em NumPy comparada com métodos simples, com protocolo registrado antes do teste | [Validação](https://yucavalcante.com/project-resonance/#modelos), [Rede neural](https://yucavalcante.com/project-resonance/#rede), [Treino em 3D](https://yucavalcante.com/project-resonance/#treino) | `features.py`, `mlp.py`, `research.py`, `final.py`, `landscape.py`, `trace.py` |
-| 4 | Indicadores como dólar, Selic e IPCA ajudam a prever a volatilidade do Ibovespa? | **Reais**, B3, BCB e IBGE | A mesma rede, treinada todo mês e comparada com métodos simples | [Brasil](https://yucavalcante.com/project-resonance/#brasil) | `br_train.py`, `brasil.py` |
-| 5 | Como carteiras montadas hoje se comportam nos próximos seis meses? | **Reais**, atualizados automaticamente | Acompanhamento prospectivo de 18/12/2026 a 18/06/2027, com regras fixadas antes | [Carteiras](https://yucavalcante.com/project-resonance/#gestores), [Dados e horários](https://yucavalcante.com/project-resonance/#dados) | `portfolios.py`, `stocks.py`, `income.py`, `forecast.py`, `snapshot.py`, `sessions.py`, `markets.py` |
+| 1 | O que aconteceu com o Ibovespa e o dólar nos dias de choque nos EUA? | **Reais**, 2003–2018 (EUA, B3, BCB) | Estudo de eventos: contar quedas e altas e calcular medianas | [O que aconteceu](https://yucavalcante.com/project-resonance/#painel), [Quando e por quê](https://yucavalcante.com/project-resonance/#metodo) | `events.py`, `crisis.py` |
+| 2 | Como um choque num setor se espalha pelos outros? | **Sintéticos**, 800 dias e 12 setores | Onda amortecida numa rede de correlações e 4.096 simulações de Monte Carlo | [Simulador de choques](https://yucavalcante.com/project-resonance/#cenarios) | `simulation.py` |
+| 3 | Uma rede neural consegue estimar o risco ou a volatilidade futura? | **Reais**, setores dos EUA de 1998 a 2025 | Rede neural em NumPy comparada com métodos simples, com protocolo registrado antes do teste | [Dá para prever?](https://yucavalcante.com/project-resonance/#modelos), [Por dentro da rede neural](https://yucavalcante.com/project-resonance/#rede) | `features.py`, `mlp.py`, `research.py`, `final.py`, `landscape.py`, `trace.py` |
+| 4 | Indicadores como dólar, Selic e IPCA ajudam a prever a volatilidade do Ibovespa? | **Reais**, B3, BCB e IBGE | A mesma rede, treinada todo mês e comparada com métodos simples | [Dá para prever? · Brasil](https://yucavalcante.com/project-resonance/#brasil) | `br_train.py`, `brasil.py` |
+| 5 | Como carteiras montadas hoje se comportam nos próximos seis meses? | **Reais**, atualizados automaticamente | Acompanhamento prospectivo de 18/12/2026 a 18/06/2027, com regras fixadas antes | [Carteiras em acompanhamento](https://yucavalcante.com/project-resonance/#gestores), [Dados e horários](https://yucavalcante.com/project-resonance/#dados) | `portfolios.py`, `stocks.py`, `income.py`, `forecast.py`, `snapshot.py`, `sessions.py`, `markets.py` |
 | 6 | Quanto um choque custaria para a minha carteira ou para o caixa da minha empresa? | Os que você digitar | Calculadora de cenário, sem previsão | [Mesa de análise](https://yucavalcante.com/project-resonance/#mesa) | `docs/desk.js` |
 
 ```mermaid
