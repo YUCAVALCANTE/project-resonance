@@ -71,3 +71,12 @@ main :is(a,button,input,select,summary,canvas,section){scroll-margin-block:72px 
 #shock-help:not(:empty){display:block;max-width:190px;color:#903c1e;font-size:13px}
 .folio .lines svg{width:36px;height:10px;margin-right:6px}
 @media(max-width:720px){[data-view=projeto] #next{display:flex}}
+/* Abas das seções que reúnem mais de uma tela */
+#subnav{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 4px;align-items:center}
+#subnav .lab-note{flex-basis:100%;margin:8px 0 0}
+#subnav[hidden]{display:none}
+#subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #c9d5ee;border-radius:999px;background:white;color:#14274c;font-weight:600;font-size:14px;text-decoration:none}
+#subnav a[aria-current=page]{background:#1548d2;border-color:#1548d2;color:white}
+#subnav a:hover:not([aria-current]){background:#eef3ff}
+/* Aviso fixo das telas com dados sintéticos */
+.lab-note{margin:0 0 18px;padding:12px 16px;border-left:3px solid #e8582c;background:#fff4ef;color:#4a2a1c;font-size:14px;line-height:1.5}

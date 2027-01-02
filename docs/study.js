@@ -2,22 +2,28 @@
   const pages = {
     projeto: [],
     mesa: inEnglish?['Risk desk · Scenario analysis','What would move my P&L?','Enter your exposure, set a loss limit and replay a recent session or test a hypothetical move. The figures below are editable examples.']:['Mesa de análise · Cenários','O que mais pesa no meu resultado?', 'Informe suas exposições, defina um limite de perda e reproduza um pregão recente ou teste uma hipótese. Os valores iniciais são exemplos editáveis.'],
-    analise: [translateCopy('O que analisamos　/　02 de 03'), translateCopy('Do movimento dos mercados ao risco de uma carteira'), translateCopy('Seguimos três perguntas. Os exemplos em reais são hipotéticos e servem para mostrar como uma mesma mudança pode ter efeitos diferentes.')],
+    analise: [translateCopy('A história　/　1 de 5'), translateCopy('Do movimento dos mercados ao risco de uma carteira'), translateCopy('Seguimos três perguntas. Os exemplos em reais são hipotéticos e servem para mostrar como uma mesma mudança pode ter efeitos diferentes.')],
     gestores: [translateCopy('Pesquisa · Carteiras públicas'),translateCopy('Como as estratégias se comparam hoje?'), translateCopy('Nos EUA, compare dois fundos que seguem posições de gestores com o SPY, que acompanha o S&P 500. No Brasil, compare bolsa e juros. Cada quadro mostra as datas disponíveis na última consulta.')],
     carteiras: [translateCopy('Ações · Estados Unidos'),translateCopy('Oito ações, três formas de distribuir US$ 10 mil'),translateCopy('Escolhemos dois bancos, duas empresas de tecnologia e duas de consumo. Acrescentamos TKO e ORKA, duas posições divulgadas pelo GURU em 11/12/2026, para incluir entretenimento e biotecnologia. Teste o choque financeiro e explore a rede e o treino 3D logo abaixo.')],
     b3: [translateCopy('Ações · Brasil'),translateCopy('Como oito ações se comportam frente ao Ibovespa?'), translateCopy('Partimos dos quatro papéis monitorados pelo projeto e acrescentamos as quatro ações locais da Top 5 do Itaú de dezembro. Excluímos o BDR da XP. Os pesos são nossos. Cada carteira começa com R$ 10 mil virtuais.')],
-    metodo: [translateCopy('Como analisamos　/　03 de 03'), translateCopy('Como chegamos ao resultado da abertura?'), translateCopy('Comparamos os dias de choque com a frequência de quedas em todo o período. Também separamos o que ocorreu na mesma data do que veio depois.')],
+    metodo: [translateCopy('A história　/　3 de 5'), translateCopy('A queda continua no dia seguinte?'), translateCopy('Comparamos os dias de choque com a frequência de quedas em todo o período. Também separamos o que ocorreu na mesma data do que veio depois e medimos quanto o resultado depende de 2008.')],
+    conclusao: [translateCopy('A história　/　5 de 5'), translateCopy('O que aprendemos'), translateCopy('Três conclusões, três limites e o que ainda está sendo testado.')],
     painel: [],
     caixa: [translateCopy('Mercados · Aplicação'), translateCopy('O que muda no caixa de uma empresa?'), translateCopy('Escolha o movimento nos EUA e o prazo. Aplicamos a variação histórica do dólar ou do índice a um valor que você define. Também é possível testar uma hipótese manual.')],
-    crise: [translateCopy('Laboratório · Anatomia de uma crise'),translateCopy('Quando o setor financeiro cai, o que se espalha?'), translateCopy('Primeiro, verifique como o Brasil se comportou em dias de estresse nos EUA. Depois, use um mercado simulado para testar o papel das conexões entre setores.')],
+    crise: [translateCopy('Laboratório · Simulador de choques'),translateCopy('Quando o setor financeiro cai, o que se espalha?'), translateCopy('Use um mercado simulado para testar o papel das conexões entre setores. Desligue as ligações e compare o resultado.')],
     cenarios: [translateCopy('Laboratório · Simulação'), translateCopy('Quanto pode perder uma carteira de US$ 100?'), translateCopy('Aqui o choque é aplicado exatamente uma vez ao setor financeiro de uma carteira fictícia americana. Compare o limite de perda com e sem o choque.')],
     rede: [translateCopy('Laboratório · Estudo A'), translateCopy('Como a rede calcula o risco?'), translateCopy('A rede estima a perda que só 5% das simulações ultrapassam, chamada VaR de 95%. Escolha uma variação e acompanhe como a rede combina 45 informações para chegar à estimativa.')],
     treino: [translateCopy('Laboratório · Estudo A'), translateCopy('Superfície de perda em 3D'), translateCopy('Cada época é uma passagem por todos os exemplos de treino. Siga a linha amarela para ver como os ajustes dos pesos mudaram o erro.')],
-    modelos: [translateCopy('Resultados · Estados Unidos'), translateCopy('Quando vale a pena usar a rede?'), translateCopy('No estudo A, procuramos reproduzir um cálculo simulado. No estudo B, tentamos antecipar a volatilidade observada. Compare os métodos dentro de cada estudo e veja se a conclusão muda por ano.')],
-    brasil: [translateCopy('Resultados · Brasil'), translateCopy('Prever o risco do Ibovespa'), translateCopy('Este teste mensal investiga se dólar, juros e inflação acrescentam informação ao histórico do índice. O modelo tenta prever a intensidade das oscilações, sem indicar uma direção de compra ou venda.')],
+    modelos: [translateCopy('A história　/　4 de 5 · Estados Unidos'), translateCopy('Quando vale a pena usar a rede?'), translateCopy('No estudo A, procuramos reproduzir um cálculo simulado. No estudo B, tentamos antecipar a volatilidade observada. Compare os métodos dentro de cada estudo e veja se a conclusão muda por ano.')],
+    brasil: [translateCopy('A história　/　4 de 5 · Brasil'), translateCopy('Prever o risco do Ibovespa'), translateCopy('Este teste mensal investiga se dólar, juros e inflação acrescentam informação ao histórico do índice. O modelo tenta prever a intensidade das oscilações, sem indicar uma direção de compra ou venda.')],
     dados: [translateCopy('Monitoramento'), translateCopy('Fontes, datas e atualizações'), translateCopy('As consultas são automáticas. A data de cada indicador mostra a última observação disponível, que pode ser anterior à consulta.')]
   };
   const links = [...document.querySelectorAll('.tabs a')];
+  // Cada item do menu reúne uma ou mais vistas, mostradas como abas.
+  const groups = links.map(link=>link.dataset.views.split(' '));
+  const tabNames = {modelos:'Estados Unidos', brasil:'Brasil', cenarios:'Simular uma carteira', crise:'Conexões entre setores',
+    rede:'Rede neural', treino:'Treinamento 3D', mesa:'Mesa de análise', caixa:'Impacto no caixa',
+    gestores:'Comparativos', carteiras:'Carteiras EUA', b3:'Carteiras da B3'};
   function route() {
     const key = location.hash.slice(1);
     const view = new Map([['historico','metodo'],['pregoes','cenarios'],['observado','painel']]).get(key)
@@ -28,7 +34,12 @@
     for (const el of document.querySelectorAll('[data-page]')) {
       el.hidden = !el.dataset.page.split(' ').includes(view);
     }
-    const index = links.findIndex(link=>link.hash==='#'+view);
+    const index = groups.findIndex(views=>views.includes(view));
+    const tabs = groups[index];
+    $('#subnav').hidden = tabs.length<2;
+    $('#subnav').setAttribute('aria-label', translateCopy('Partes desta seção'));
+    $('#subnav').innerHTML = tabs.length<2 ? '' : tabs.map(v=>'<a href="#'+v+'"'+(v===view?' aria-current="page"':'')+'>'+translateCopy(tabNames[v])+'</a>').join('')
+      + (['cenarios','crise','rede','treino'].includes(view) ? translateCopy('<p class="lab-note"><b>Dados sintéticos.</b> Os números do Laboratório vêm de um mercado inventado pelo programa e não descrevem o mercado real.</p>') : '');
     links.forEach((link,i)=>{
       if (i===index) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
@@ -38,7 +49,7 @@
     $('#chapter').hidden=!pages[view].length;
     pages[view].forEach((t,i)=>$('#chapter').children[i].textContent=t);
     $('#download').hidden=!['painel','caixa','cenarios','rede'].includes(view);
-    const next=links[index+1], prev=links[index-1];
+    const next=links[index+1], prev=index>1?links[index-1]:null;
     $('#next').innerHTML=(prev?'<a href="'+prev.hash+'">← '+prev.textContent+'</a>':'')+
       (next?'<a href="'+next.hash+translateCopy('">Continuar para ')+next.textContent+' →</a>':translateCopy('<a href="#projeto">Voltar à apresentação ↑</a>'));
     if (compact.matches) menu(false);
